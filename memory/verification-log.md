@@ -45,6 +45,21 @@ Next Action:
 
 ## History
 
+### 旧红点删除专项核验
+
+Date: 2026-09-07
+Step: global
+Scope: global
+Local URL / File: http://127.0.0.1:8876/index.html; /tmp/recharge-annotation-cleared.js; /tmp/recharge-review-step02.js
+Tool: prototype-verifier / playwright-cli / verification-before-completion
+Command / Check: 按D-022验证旧数据删除、缓存隔离和页面切换；复跑充值提交回归；JS语法、文档生成同步、git diff --check、冻结基线校验。
+Passed: 正式标注数据为空，缓存版本21；独立浏览器模拟20/21两版本缓存仍为0标注点、0标注弹窗，仅保留1个工具开关。1366×768首页、开关切换、租户列表、充值抽屉/表单、当前试用租户首页、日用量、任务明细及390×844任务明细共10项观察通过。原step-02试用/话费包、时分手改、原因校验、失败/冲突/核对、账号快照、重复提交回归通过。
+Failed: none
+Evidence: /tmp/recharge-annotation-cleared-form.png、/tmp/recharge-annotation-cleared-mobile.png已查看；JS运行错误0，HTTP失败0，控制台仅既有密码框非form的VERBOSE提示，无error。文档同步、语法、当前差异空白及冻结manifest校验通过。前一提交冻结Markdown原件的20处双空格为原有硬换行，未改变冻结内容。
+Result: pass
+Consecutive Failures: 0
+Next Action: 提交并推送本轮修改；此结论仅覆盖删除与回归，不将空数据判定为新版正式标注或final完成，保留人工回写待办。
+
 ### step-02确认充值反馈修复通过
 
 Date: 2026-09-07

@@ -1,8 +1,9 @@
 {
   "threshold": 3,
   "failures": [
+    { "stepId": "global", "checkpoint": "old-annotations-removal", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
     { "stepId": "step-02", "checkpoint": "submit-feedback-visible", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
-    { "stepId": "final", "checkpoint": "historical-annotations", "consecutiveFailures": 2, "lastError": "原正式标注与本轮来源、字段和目标冲突；仅允许人工独立生成审核后明确回写。新提示词/文档/52锚点合同已通过，保持S9，不重复无变化检查。", "updatedAt": "2026-09-07" },
+    { "stepId": "final", "checkpoint": "historical-annotations", "consecutiveFailures": 2, "lastError": "原正式标注与本轮来源、字段和目标冲突；仅允许人工独立生成审核后明确回写。新提示词/文档/52锚点合同已通过，保持S9，不重复无变化检查。", "resolutionNote": "D-022已授权暂时删除旧红点，删除专项验证通过；本条保留历史终检结果，新版正式数据尚未回写，不以空数据重跑或宣称final通过。", "updatedAt": "2026-09-07" },
     { "stepId": "s9-documents", "checkpoint": "document-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
     { "stepId": "step-02", "checkpoint": "drawer-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
     { "stepId": "global", "checkpoint": "global-extra", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },

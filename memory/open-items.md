@@ -18,4 +18,4 @@
 
 | ID | Status | Summary | Next action |
 | --- | --- | --- | --- |
-| PROTO-ANNO-001 | awaiting_manual_writeback | S8原型已通过，S9文档/52锚点提示词已通过；保留的旧正式标注来源、字段与目标仍属旧版，final未通过。当前资料和字段本身齐全，门禁的通用S3回流建议不代表可重造旧来源来兼容。 | 按D-020及annotation-generator，由PM使用memory/annotation-prompt.md独立生成并审核新版数据，明确要求回写后再验证正式标注与final；不得清空旧文件、关闭标注开关或继承旧ID骗过门禁。 |
+| PROTO-ANNO-001 | awaiting_manual_writeback | S8原型已通过，S9文档/52锚点提示词已通过；按D-022用户确认暂时删除旧红点，当前正式数据为空，新版尚未生成，不据此宣称final完成。 | 按annotation-generator，由PM使用memory/annotation-prompt.md独立生成并审核新版数据，明确要求回写后再验证正式标注与final；空数据仅表示待回写，不关闭标注开关或继承旧ID绕过门禁。 |
