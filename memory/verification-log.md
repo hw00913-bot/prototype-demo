@@ -45,6 +45,21 @@ Next Action:
 
 ## History
 
+### step-02话费包起止控件只读验证
+
+Date: 2026-09-07
+Step: step-02
+Scope: step
+Local URL / File: http://127.0.0.1:8876/index.html; /tmp/recharge-pack-readonly.js; /tmp/recharge-review-step02.js
+Tool: prototype-verifier / playwright-cli / verification-before-completion
+Command / Check: s7预检；只读属性和键盘修改检查、类型切换、提交入账、原充值回归；node --check；文档生成同步；git diff --check。
+Passed: 话费包开始/结束均不可编辑，方向键和退格不改变值；开始为系统操作时分，结束匹配租户到期。价格/数量/分钟仍可编辑；切换标准版后起止可编辑，切回话费包重新锁定；充值成功新增一条流水且保存正确起止。
+Failed: none
+Evidence: 1366×900；/tmp/recharge-pack-readonly.png已查看，两项灰底只读；专项返回readonly/start/end、typeSwitch/pass、submission/pass；运行错误0、HTTP错误0。共享服务算法未修改。
+Result: pass
+Consecutive Failures: 0
+Next Action: 本地交付此控件限制；不推进工作流、不生成标注、不自动推送GitHub。
+
 ### 旧红点删除专项核验
 
 Date: 2026-09-07
