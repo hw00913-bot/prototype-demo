@@ -16,14 +16,21 @@
     "pmApprovalEvidence": null,
     "approvedStartupPlanSha256": null,
     "approvedClaudeSha256": null,
+    "approvedRequirementAnalysisManifestSha256": null,
     "planApprovalVersion": null,
     "planApprovalId": null,
-    "startupPlanFrozenAt": null
+    "startupPlanFrozenAt": null,
+    "requestedDeliverables": {
+      "interactionDoc": false,
+      "annotations": false
+    }
   },
   "artifacts": {
     "decisions": "docs/decisions.md",
     "projectMemory": "memory/project.md",
     "businessRules": "memory/business-rules.md",
+    "featureList": "memory/feature-list.md",
+    "requirementAnalysis": "config/requirement-analysis.json",
     "fieldMap": "memory/field-map.md",
     "taskPlan": "memory/task-plan.md",
     "executionSteps": "memory/execution-steps.md",
@@ -49,7 +56,7 @@
     "checkNavigation": true,
     "checkCoreFlows": true,
     "checkResponsive": true,
-    "checkAnnotations": true
+    "checkAnnotationsWhenRequested": true
   },
   "gates": {
     "requirePreflight": true,
@@ -58,8 +65,8 @@
     "requireVerificationLog": true,
     "requireLocalEvidence": true,
     "requireArtifactReconciliation": true,
-    "requireGlobalVerificationBeforeAnnotations": true,
-    "requireAnnotationCoverage": true,
+    "requireGlobalVerificationBeforeOptionalDeliverables": true,
+    "requireOptionalDeliverablesOnlyWhenRequested": true,
     "requireValidationBeforeHandoff": true
   }
 }

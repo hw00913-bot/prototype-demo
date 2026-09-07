@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "mode": "imported",
+  "status": "verified",
+  "baselineId": "ra-智能外呼充值业务评审调整-1f8d50570fd1f220",
+  "baselineRoot": "inputs/requirement-analysis/ra---1f8d50570fd1f220",
+  "manifestSha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+  "baselineFingerprint": "1f8d50570fd1f2206bae207b8ec904f417ef522fff5e48cb24fa1413d9011b01",
+  "handoffContract": {
+    "name": "requirement-analysis-to-prototype",
+    "version": "1.0"
+  },
+  "project": {
+    "name": "智能外呼充值业务评审调整",
+    "version": "0.2.0"
+  },
+  "importedAt": "2026-09-07T11:35:03+08:00",
+  "materializedAt": "2026-09-07T11:42:04+08:00",
+  "materializedManifestSha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+  "diagramPublication": {
+    "manifestSha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+    "publishedAt": "2026-09-07T12:31:56+08:00",
+    "businessSourceSha256": "dad2821ed124d4f4811c79c363f8590ec541ef9a235c8138b9b2cd5c7eeccc41",
+    "sequenceSourceSha256": "bdb9526b0347d21deb77b00798427c4a8f8a6775eb6075b6b5594e1fdd6a1e95",
+    "mode": "reuse-with-provenance-adapter"
+  }
+}

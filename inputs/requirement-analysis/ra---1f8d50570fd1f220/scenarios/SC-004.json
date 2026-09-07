@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-004",
+  "name": "冻结、释放并结算通讯额度",
+  "scope": "out_of_scope",
+  "status": "baseline_preserved",
+  "summary": "冻结释放结算只做回归",
+  "actors": [],
+  "trigger": null,
+  "preconditions": [],
+  "main_flow": [],
+  "alternate_flows": [],
+  "postconditions": [],
+  "acceptance_points": [],
+  "source_story_ids": [
+    "US-004",
+    "US-005"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-024",
+    "inputs/source-index.json#SRC-025"
+  ],
+  "notes": [
+    "保留统一分钟池及计量公式，不增加冻结结算展示区；新服务状态的准入联动包含在区间场景。",
+    "仅保留已确认排除/回归范围的引用说明，不生成本期泳道、时序、功能或页面。"
+  ]
+}

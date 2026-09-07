@@ -1,0 +1,75 @@
+@startuml
+title SC-005 · 按真实操作账号核对充值与调整流水
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #D19724
+  DiamondFontColor #754B00
+  BackgroundColor<<event>> #F4EDFF
+  BorderColor<<event>> #8A5AC2
+  FontColor<<event>> #5D348D
+  BackgroundColor<<start_label>> #EEF2FF
+  BorderColor<<start_label>> #315EFB
+  BackgroundColor<<end_label>> #F2F4F7
+  BorderColor<<end_label>> #667085
+  BackgroundColor<<failure>> #FFF0F3
+  BorderColor<<failure>> #C9364F
+  FontColor<<failure>> #8F1930
+}
+skinparam swimlaneBorderColor #BAC5D5
+skinparam swimlaneTitleBackgroundColor #E9EDF3
+skinparam swimlaneTitleFontColor #344054
+skinparam swimlaneTitleFontSize 13
+!pragma useVerticalIf on
+|#EDF4FF|lane_1| 超级管理员
+|#EFFAF5|lane_2| 外呼中台
+|lane_1|
+start
+:进入流水核对; <<start_label>>
+|lane_1|
+:选择租户与充值或调整记录;
+|lane_2|
+if (超管且目标范围合法？) then (是)
+|lane_2|
+:读取流水与写入时账号快照;
+|lane_2|
+switch (读取结果？)
+case (成功且有记录)
+|lane_2|
+:按每条记录解析操作账号;
+|lane_2|
+if (记录有账号名快照？) then (有)
+|lane_2|
+:显示写入时登录账号名;
+else (无 · ALT-004)
+|lane_2|
+:缺账号名：用已知ID或明确缺失;
+endif
+|lane_1|
+:核对区间、调整量及分钟前后值;
+|lane_1|
+:完成核对；账号快照保持不变; <<end_label>>
+stop
+case (成功但无记录 · ALT-002)
+|lane_2|
+:展示无流水空态，不伪造记录; <<failure>>
+stop
+case (读取失败 · ALT-003)
+|lane_2|
+:保留查询条件，显示失败及重试; <<failure>>
+stop
+endswitch
+else (否 · ALT-001)
+|lane_2|
+:阻止读取，提示无权限或范围错误; <<failure>>
+stop
+endif
+@enduml

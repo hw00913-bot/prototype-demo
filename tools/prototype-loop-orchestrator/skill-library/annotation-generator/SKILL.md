@@ -1,17 +1,17 @@
 ---
 name: annotation-generator
-description: PM 原型 loop 的手动标注提示词准备技能。Use after global verification passes, to prepare a PM-copyable annotation prompt, interaction explanations, and annotation coverage based on acceptance-map, execution steps, changed files, source materials, field map, and verified prototype pages.
+description: PM 原型 loop 的 S9 可选交付生成技能。Use after global verification passes only when the workflow explicitly requests an interaction document or annotation prompt; otherwise return control for finalization without generating them.
 ---
 
-# 手动标注提示词准备
+# 按需说明文档与标注准备
 
-使用本技能，在 S9 阶段准备可由 PM 手动投喂给标注生成器的提示词、交互说明和覆盖清单。
+使用本技能，在 S9 阶段读取 `config/workflow.json#currentIteration.requestedDeliverables`，只生成被明确请求的说明文档或标注准备产物。两项默认都不生成，也都不是原型交付完成条件。
 
 第一版不强制自动写入 `annotations/annotations.js`。自动标注内容生成暂时停用，避免 Agent 在字段事实不充分时生成大量“待确认”标注。
 
 ## 适用阶段
 
-- S9 标注提示词准备
+- S9 按需补充与收尾
 
 ## 调用前置条件
 
@@ -22,8 +22,9 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 - `python3 tools/loop_run.py check . --preflight-stage s9` 通过。
 - `memory/acceptance-map.md` 存在并覆盖本轮核心验收页面。
 - `memory/change-log.md` 和实际修改文件一致，或差异已解释。
+- `requestedDeliverables.interactionDoc` 或 `requestedDeliverables.annotations` 至少一项为 `true`。
 
-如果以上任一条件不满足，不要生成标注。
+如果两个开关均为 `false` 或字段不存在，不生成 `docs/interaction.html`、`memory/annotation-prompt.md`、`memory/annotation-coverage.md`，直接把“本轮无可选交付请求，可执行 final”反馈给总控。不得自行把开关改成 true。
 
 ## 输入
 
@@ -32,14 +33,17 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 - `memory/change-log.md`
 - `memory/verification-log.md`
 - `memory/project-startup-plan.md`（只读溯源）
+- `config/workflow.json`（只读，用于判断两个可选开关）
 - `memory/project.md`
+- `memory/feature-list.md`
+- `memory/requirement-analysis-baseline.json`（导入模式）
 - `memory/source-materials.md`
 - `memory/field-map.md`
 - `docs/decisions.md`
 - 实际修改文件清单
 - 页面中的 `data-anno` 锚点
 
-锚点输入要求：
+以下锚点输入要求只在 `requestedDeliverables.annotations=true` 时生效：
 
 - S9 必须扫描当前源码中的 `data-anno` 锚点，并在 `memory/annotation-prompt.md` 写入 `## 可用 data-anno 锚点清单`。
 - 清单必须使用稳定格式：page: 页面标识 | data-anno: 锚点值 | selector: [data-anno="锚点值"] | label: 功能名称 | kind: action/field/status/region/table/dialog/chart/filter | fieldRefs: FLD-* 或 none | file: 文件路径。
@@ -57,14 +61,13 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 
 ## 输出
 
-必须生成或更新：
+- `interactionDoc=true`：仅生成或更新 `docs/interaction.html`。
+- `annotations=true`：仅生成或更新 `memory/annotation-prompt.md` 与 `memory/annotation-coverage.md`；不自动写 `annotations/annotations.js`。
+- 两项都为 true：生成以上三项。
+- 两项都为 false：不创建上述文件，只反馈“本轮无可选交付请求，可执行 final”。
+- 请求项完成后，把“S9 已请求产物就绪、可收尾”反馈给总控，由总控运行 final 并完成 S9（技能不写 `complete`）。
 
-- `memory/annotation-prompt.md`
-- `docs/interaction.html`
-- `memory/annotation-coverage.md`
-- 标注提示词和交互说明完成后，把"S9 产物已就绪、可收尾"反馈给总控，由总控运行收尾终检并完成 S9（技能不写 `complete`）
-
-## 提示词规则
+## 提示词规则（仅 annotations=true）
 
 提示词必须要求每条标注说明：
 
@@ -87,13 +90,14 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 
 - 标注对象只从本轮 `acceptance-map.md` 和 `field-map.md` 明确涉及的列表页、详情页、操作按钮、弹窗、表单输入项、状态标签、数据图表、筛选与页签中选择；不得扩展到范围外页面，也不得对无业务含义的普通文本或装饰元素生成标注。
 - 只基于提示词中列出的本轮页面、验收项、`SRC-*` 来源和 `FLD-*` 字段生成标注。
+- 导入模式下同时保留验收映射中的 `AC-*`、`FUNC-*`、`PAGE-*`、`ACTION-*`，功能名称和说明优先取自冻结 `memory/feature-list.md`。
 - 不复用、续写或补全任何历史标注。
 - 不沿用旧项目的标注 ID、页面说明、来源引用或字段引用。
 - 所有标注按当前文件全局顺序编号：第一条 `id: "1"`，第二条 `id: "2"`，直到 `id: "N"`；跨页面继续递增。
 - 如果输入资料不足，输出缺口说明，不生成“待确认”占位标注。
 - 标注的 sections.functionName 必须与源码锚点的 data-anno-label 一致；fieldRefs 必须与锚点声明的 data-anno-fields 一致。
 
-## 交互说明要求
+## 交互说明要求（仅 interactionDoc=true）
 
 `docs/interaction.html` 必须以 `loop-project-scaffolder/assets/templates/docs/interaction.html` 为唯一结构与视觉基线，不得自行改成 Hero、卡片看板、标签墙或营销页。生成时只替换占位内容并按实际功能复制功能小节，保留基线的容器、标题、表格、分隔线和蓝色跳转按钮样式。
 
@@ -119,11 +123,12 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 
 - `superpowers-pm-prototype/skills/systematic-debugging`：锚点扫描、资料追溯、字段映射或手动回写校验失败且原因不清时使用。
 
-## 覆盖规则
+## 覆盖规则（仅 annotations=true）
 
 - 每个本轮核心验收页面至少有一条标注。
 - 本轮验收范围内被标记为核心、且源码已有唯一 `data-anno` 的对象必须覆盖；需要覆盖但缺少锚点时回到 S7 补锚点，不在 S9 临时修改源码或使用模糊选择器。
 - `acceptance-map.md` 中标记为 pass 的核心验收点必须能追溯到标注或交互说明。
+- 导入模式下，交互说明和标注覆盖必须能回指 `acceptance-map.md` 的上游 Source IDs，不得把原型内部 `R-*` 当成唯一需求来源。
 - 标注 `id` 必须在整个 `annotations/annotations.js` 全局唯一，且必须是从 `"1"` 开始到 `"N"` 的连续数字字符串；不能按页面重新从 1 开始，不能使用 `001`、`anno-1`、`page-001` 或 slug。
 - 每条标注应包含 `sourceRefs`，引用 `memory/source-materials.md` 中的 `SRC-*` 编号；确无外部资料时使用 `SRC-000`。
 - 如果 `memory/field-map.md` 存在 `FLD-*` 字段行，每条字段相关标注必须包含 `fieldRefs`，并引用真实存在的 `FLD-*` 编号。
@@ -149,13 +154,13 @@ description: PM 原型 loop 的手动标注提示词准备技能。Use after glo
 
 ## 专门 Agent 边界
 
-本技能在 prototype loop 中承担 S9 标注提示词准备专门 Agent。
+本技能在 prototype loop 中承担 S9 可选说明文档与标注准备专门 Agent。
 
 ### 本 Agent 负责
 
-- 扫描当前源码中的 `data-anno` 锚点并生成可用锚点清单。
-- 基于当前验收、来源、字段和验证记录生成手动标注提示词。
-- 生成标注覆盖清单和交互说明。
+- 先读取两个显式开关，不推定用户需要可选产物。
+- annotations=true 时扫描当前源码锚点，生成手动标注提示词和覆盖清单。
+- interactionDoc=true 时生成固定结构的功能说明文档。
 
 ### 本 Agent 不负责
 

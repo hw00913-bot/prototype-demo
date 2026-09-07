@@ -36,6 +36,7 @@ description: PM 原型 loop 的验证协调技能。Use after each implementatio
 - 当前步骤声明的验证方式
 - 当前步骤声明的验证技能
 - 当前步骤连续失败次数
+- 当前步骤引用的冻结基础事实与 SC/SEQ 约束（导入模式，按 ID 定位）
 - `memory/circuit-state.json`
 
 必须检查：
@@ -45,6 +46,7 @@ description: PM 原型 loop 的验证协调技能。Use after each implementatio
 - 当前步骤验收标准逐项有结果。
 - 当前步骤要求的页面可以打开。
 - 当前步骤相关 DOM、数据或交互状态符合预期。
+- 涉及时序时，检查基线要求的消息先后、请求反馈、异步回调、超时及异常分支在原型中的可观察行为，并在证据摘要记录对应 SC/SEQ；不能只检查图页存在。
 - 当前步骤相关资源没有阻塞性 404。
 - 当前步骤没有新增阻塞性 console error。
 - `memory/change-log.md` 已记录本步骤变更。
@@ -106,6 +108,7 @@ description: PM 原型 loop 的验证协调技能。Use after each implementatio
 - `memory/circuit-state.json`
 - 项目入口页面
 - 核心导航和核心用户路径
+- 冻结基础事实、业务流程/泳道和交互时序、接口核验结论及其对应结构化入口（导入模式）
 
 必须检查：
 
@@ -116,15 +119,18 @@ description: PM 原型 loop 的验证协调技能。Use after each implementatio
 - 本地资源没有阻塞性 404。
 - JavaScript 没有阻塞性语法或运行错误。
 - 核心导航可用。
-- “原型页面 / 说明文档 / 业务流程图 / 时序交互图 / 关联系统展示”五个交付视图在桌面端和移动端可见，并在当前页面内切换；切换后外层页面不跳转，hash 与选中项一致，嵌入页不重复生成顶部导航。
+- “原型页面 / 业务流程图 / 时序交互图 / 关联系统展示”四个核心交付视图在桌面端和移动端可见，并在当前页面内切换；只有 `requestedDeliverables.interactionDoc=true` 时才额外验证“说明文档”视图。切换后外层页面不跳转，hash 与选中项一致，嵌入页不重复生成顶部导航。
 - 业务流程图直接加载 `flowcharts/business-process.html`，至少包含角色泳道、两个业务节点和一条流转关系；时序交互图直接加载 `flowcharts/sequence-interaction.html`，至少包含两个参与者和一条消息，并与项目记忆和核心用户路径一致。
 - 关联系统展示直接加载 `related-systems/index.html`；有关联系统时逐项展示其角色和关系，没有关联系统时允许明确空态。三类页面均不得依赖 ProcessOn 或远程 iframe。
 - 核心用户路径可走通。
+- 页面权限、系统责任和状态转换与基础确认事实一致；按本期 SC/SEQ 核对正常与异常交互，未核验接口及接受风险保留上游边界。冻结图文或结论冲突须回需求分析，不用页面实现倒推修改基线。
 - 核心数据渲染符合验收标准。
 - `memory/execution-steps.md`、`memory/change-log.md` 和实际修改文件一致，或差异已解释。
 - 对账时默认排除 `tools/prototype-loop-orchestrator/`；该目录只作为项目内总控工具包记录存在，不计入业务交付差异。
 - 桌面端和移动端布局可接受。
-- 标注运行时兼容，且不会破坏页面交互。
+- 只有 `requestedDeliverables.annotations=true` 时才验证标注运行时、源码锚点、提示词与覆盖清单；未请求标注时这些内容不影响全局通过。
+- 若为导入模式，运行 `python3 tools/import_analysis.py verify .`，确认 manifest、逐文件哈希、handoff、三个人工门禁与基线指纹未漂移。
+- 若为导入模式，确认验收映射完整覆盖冻结 `AC-*`、`FUNC-*`、`PAGE-*`、`ACTION-*`，且两个图页的 baseline meta、fingerprint 和 `reuse-with-provenance-adapter` 发布记录匹配当前 manifest。
 
 输出：
 
@@ -135,8 +141,8 @@ description: PM 原型 loop 的验证协调技能。Use after each implementatio
 
 门禁：
 
-- 全局验证失败时，不能进入 S9 标注提示词准备。
-- 全局验证未通过时，不能进入 S9 标注提示词准备；通过后把结果反馈给总控，由总控推进（技能不写 `complete`）。
+- 全局验证失败时，不能进入 S9 按需补充与收尾。
+- 全局验证通过后把结果反馈给总控，由总控推进；S9 只处理已明确请求的可选交付，未请求时直接收尾（技能不写 `complete`）。
 - 如果失败可定位到具体步骤，回到 S7 修复该步骤。
 - 如果失败来自拆分遗漏或验收错误，回到 S6 修订拆分。
 

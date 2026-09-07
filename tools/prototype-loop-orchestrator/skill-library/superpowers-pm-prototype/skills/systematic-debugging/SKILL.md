@@ -15,7 +15,7 @@ description: 面向 PM 原型 loop 的失败定位技能。Use when prototype ge
 
 - S7 实现与单步验证循环
 - S8 全局验证
-- S9 标注提示词准备
+- S9 按需补充与收尾
 
 ## 失败分类
 

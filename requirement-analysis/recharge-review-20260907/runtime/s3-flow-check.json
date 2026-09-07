@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T02:49:20.561Z",
+  "stage": "S3",
+  "status": "pass",
+  "readiness_check": {
+    "command": "loop.readiness_errors(root, S3)",
+    "errors": []
+  },
+  "scope_count": 7,
+  "business_flow_count": 4,
+  "plantuml_count": 11,
+  "native_baseline_count": 11,
+  "scenarios": [
+    {
+      "id": "SC-002",
+      "lanes": 2,
+      "nodes": 22,
+      "edges": 21,
+      "main_steps": 7,
+      "alternate_paths": 8,
+      "acceptance_points": 8
+    },
+    {
+      "id": "SC-003",
+      "lanes": 2,
+      "nodes": 19,
+      "edges": 18,
+      "main_steps": 7,
+      "alternate_paths": 6,
+      "acceptance_points": 7
+    },
+    {
+      "id": "SC-005",
+      "lanes": 2,
+      "nodes": 14,
+      "edges": 14,
+      "main_steps": 5,
+      "alternate_paths": 4,
+      "acceptance_points": 6
+    },
+    {
+      "id": "SC-008",
+      "lanes": 2,
+      "nodes": 20,
+      "edges": 19,
+      "main_steps": 8,
+      "alternate_paths": 6,
+      "acceptance_points": 10
+    },
+    {
+      "id": "SC-009",
+      "lanes": 2,
+      "nodes": 22,
+      "edges": 22,
+      "main_steps": 7,
+      "alternate_paths": 7,
+      "acceptance_points": 7
+    },
+    {
+      "id": "SC-010",
+      "lanes": 2,
+      "nodes": 22,
+      "edges": 21,
+      "main_steps": 7,
+      "alternate_paths": 8,
+      "acceptance_points": 8
+    },
+    {
+      "id": "SC-011",
+      "lanes": 2,
+      "nodes": 14,
+      "edges": 15,
+      "main_steps": 7,
+      "alternate_paths": 2,
+      "acceptance_points": 6
+    }
+  ],
+  "reference_errors": [],
+  "preservation": {
+    "checked_files": 241,
+    "changed_files": []
+  },
+  "visual_review": {
+    "method": "逐张检查本地PlantUML内嵌SVG的纯静态PNG；不运行HTML脚本",
+    "renderer": "PlantUML 1.2026.7 + rsvg-convert",
+    "result": "11张图均已检查。合并同属中台的内部职责泳道后，未见节点重叠、连线穿节点或文字截断；复杂场景横向较宽，可使用图集原始尺寸/缩放查看。",
+    "assets": "runtime/static-review/",
+    "browser_preview": "blocked_by_local_url_policy；未绕过、未验证浏览器控件交互",
+    "fixed": "SC-005初版三泳道跨栏线碰终点；两泳道版完整保留节点/分支/业务责任后复核已消除"
+  },
+  "limits": [
+    "S3通过仅代表流程建模与绘图核验；不是G2业务批准或原型验收。",
+    "ISSUE-019与BR-025/BR-029/BR-037仍待G2决策。"
+  ]
+}

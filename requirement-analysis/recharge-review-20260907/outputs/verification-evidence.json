@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-09-07T03:28:07.810Z",
+  "kind": "delivery_review_evidence",
+  "manual_browser_review": {
+    "schema_version": "1.0",
+    "recorded_at": "2026-09-07T03:24:08.373Z",
+    "kind": "user_reported_manual_browser_review",
+    "status": "pass",
+    "reviewer": "用户",
+    "user_message": "以上检查项我已手工确认，没有异常",
+    "context_question": "是否已在浏览器检查业务流程/泳道图、时序图和页面结构图，显示、缩放及目录跳转均正常？",
+    "checks": [
+      "三份图集显示无异常",
+      "缩放无异常",
+      "目录跳转无异常"
+    ],
+    "artifacts": [
+      {
+        "path": "outputs/business-scenario-atlas.html",
+        "sha256": "dad2821ed124d4f4811c79c363f8590ec541ef9a235c8138b9b2cd5c7eeccc41"
+      },
+      {
+        "path": "outputs/interaction-sequence-atlas.html",
+        "sha256": "bdb9526b0347d21deb77b00798427c4a8f8a6775eb6075b6b5594e1fdd6a1e95"
+      },
+      {
+        "path": "outputs/page-structure-atlas.html",
+        "sha256": "1c30297af9206e6f2cc7f7103a4072ea1f6cb8111673d5876b7e2973b1fdcc5c"
+      }
+    ],
+    "browser_name": null,
+    "browser_version": null,
+    "screenshot_paths": [],
+    "limitations": [
+      "结果来自用户明确的手工检查反馈，非代理浏览器自动化证据。",
+      "未收到截图；未推断具体浏览器、视口或操作时间。",
+      "没有重绘已检查图集，没有绕过浏览器安全策略。",
+      "本次确认仅结清ISSUE-023，不视为G3最终冻结批准。"
+    ],
+    "resolved_issue_ids": [
+      "ISSUE-023"
+    ]
+  },
+  "s8_verification_snapshot": {
+    "schema_version": "1.0",
+    "generated_at": "2026-09-07T11:25:21+08:00",
+    "status": "pass",
+    "summary": {
+      "input_sources": {
+        "total": 11,
+        "llm_wiki": 0
+      },
+      "user_stories": {
+        "in_scope": 5,
+        "covered": 5
+      },
+      "business_scenarios": {
+        "in_scope": 7,
+        "with_sequence": 7
+      },
+      "sequence_diagrams": {
+        "required": 7,
+        "valid": 7
+      },
+      "business_process_diagrams": {
+        "required": 4,
+        "valid": 4
+      },
+      "swimlane_diagrams": {
+        "required": 7,
+        "valid": 7
+      },
+      "plantuml_diagrams": {
+        "present": 7,
+        "complete": true
+      },
+      "plantuml_business_process_diagrams": {
+        "present": 4,
+        "complete": true
+      },
+      "plantuml_sequence_diagrams": {
+        "present": 7,
+        "complete": true
+      },
+      "interfaces": {
+        "referenced": 0,
+        "resolved": 3
+      },
+      "features": {
+        "total": 5,
+        "new": 0,
+        "iteration": 5,
+        "with_page": 5
+      },
+      "ui_scenarios": {
+        "required": 7,
+        "with_page": 7
+      },
+      "pages": 7,
+      "actions": 21,
+      "trace_links": 383,
+      "blocking_open_items": []
+    },
+    "errors": [],
+    "warnings": []
+  },
+  "original_file_preservation": {
+    "count": 241,
+    "changed": []
+  },
+  "g3_user_authorization": {
+    "user_message": "进入",
+    "preceding_question": "请确认是否冻结0.2.0需求基线。确认后生成原型输入包；原型和原说明文档目前仍未改动。",
+    "interpretation": "用户同意按已展示G3范围冻结0.2.0并生成原型输入包。",
+    "scope": "冻结需求包；不等于本轮已实现原型或批准生产部署/GitHub推送。"
+  },
+  "authority_note": "本文件为核验与用户确认的交付审计证据；正式G1/G2/G3状态以prototype-handoff.json为准。"
+}

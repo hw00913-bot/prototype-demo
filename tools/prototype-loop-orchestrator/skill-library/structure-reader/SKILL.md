@@ -54,10 +54,9 @@ description: PM 原型 loop 的项目结构读取技能。Use at S5, after proje
 - `mock/data.js`：mock 数据源。
 - `config/project.json`：项目配置。
 
-## 标注与交互说明位置
-- 源码锚点：业务页面或组件中的 `data-anno`。
-- 标注运行时：`annotations/`。
-- 交互说明：`docs/interaction.html`。
+## 可选交付与流程图位置
+- 标注运行时：`annotations/`（基础设施可存在；只有明确请求标注时才纳入实现与验证边界）。
+- 交互说明：`docs/interaction.html`（只有明确请求时才应存在）。
 - 业务流程图：`flowcharts/business-process.html`。
 - 时序交互图：`flowcharts/sequence-interaction.html`。
 - 关联系统展示：`related-systems/index.html`（页面壳必选，内容可为空）。
@@ -73,7 +72,7 @@ description: PM 原型 loop 的项目结构读取技能。Use at S5, after proje
 1. 读真实文件树，不臆测——以磁盘实际存在的文件为准。
 2. **排除** `tools/prototype-loop-orchestrator/`：它是项目内总控工具包，不属于业务可编辑文件，不进入拆分边界、不计入实现步骤落点。
 3. 区分「可编辑业务文件」与「框架/配置/工具文件」，标清后续拆分应落点的目录（`js/pages/`、`js/components/`、`mock/data.js`、`config/nav.json` 等）。
-4. 记录页面入口、导航结构、mock 数据与标注运行时的真实位置。
+4. 记录页面入口、导航结构、mock 数据与可选交付位置；文件不存在时记录“本轮未请求”，不得为了补结构摘要而创建。
 5. 完成后不写 `complete`；把"结构已读取、可编辑边界已建立"反馈给总控，由总控推进。
 
 ## 禁止事项

@@ -1,0 +1,94 @@
+@startuml
+title SC-008 · 查看当前租户服务期与无模型字段的按日及任务消耗
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #D19724
+  DiamondFontColor #754B00
+  BackgroundColor<<event>> #F4EDFF
+  BorderColor<<event>> #8A5AC2
+  FontColor<<event>> #5D348D
+  BackgroundColor<<start_label>> #EEF2FF
+  BorderColor<<start_label>> #315EFB
+  BackgroundColor<<end_label>> #F2F4F7
+  BorderColor<<end_label>> #667085
+  BackgroundColor<<failure>> #FFF0F3
+  BorderColor<<failure>> #C9364F
+  FontColor<<failure>> #8F1930
+}
+skinparam swimlaneBorderColor #BAC5D5
+skinparam swimlaneTitleBackgroundColor #E9EDF3
+skinparam swimlaneTitleFontColor #344054
+skinparam swimlaneTitleFontSize 13
+!pragma useVerticalIf on
+|#EDF4FF|lane_1| 租户用户
+|#EFFAF5|lane_2| 外呼中台
+|lane_1|
+start
+:查看套餐与使用情况; <<start_label>>
+|lane_2|
+:识别角色及当前登录租户;
+|lane_2|
+if (租户用户且目标为当前租户？) then (是)
+|lane_1|
+:从账户下拉进入使用情况;
+|lane_2|
+:读取当前服务与按日消耗;
+|lane_2|
+switch (服务与日明细读取结果？)
+case (成功且有日明细)
+|lane_2|
+:展示有效期、可用分钟及按日消耗;
+|lane_1|
+:选择某日查看任务分钟;
+|lane_2|
+:读取该租户当日任务消耗;
+|lane_2|
+switch (任务明细读取结果？)
+case (成功且有任务)
+|lane_2|
+:核对任务合计等于当日消耗;
+|lane_2|
+if (明细与当日合计一致？) then (是)
+|lane_1|
+:查看无模型字段的任务明细;
+|lane_1|
+:完成当前租户使用核对; <<end_label>>
+stop
+else (否 · ALT-006)
+|lane_2|
+:提示数据待核对，允许刷新，不伪改合计; <<failure>>
+stop
+endif
+case (成功但无任务 · ALT-004)
+|lane_2|
+:显示当日任务空态；日值异常则提示重查; <<failure>>
+stop
+case (读取失败 · ALT-005)
+|lane_2|
+:保留日期和返回入口，可重新加载; <<failure>>
+stop
+endswitch
+case (成功但无日明细 · ALT-002)
+|lane_2|
+:仍展示服务及余额，日明细为空态; <<failure>>
+stop
+case (读取失败 · ALT-003)
+|lane_2|
+:区分加载失败与0余额；保留重试; <<failure>>
+stop
+endswitch
+else (否 · ALT-001)
+|lane_2|
+:隐藏/拦截明细；其他管理员仅首页只读; <<failure>>
+stop
+endif
+@enduml

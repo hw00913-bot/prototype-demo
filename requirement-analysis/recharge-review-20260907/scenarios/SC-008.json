@@ -1,0 +1,427 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-008",
+  "name": "查看当前租户服务期与无模型字段的按日及任务消耗",
+  "summary": "起止到时分，待生效/有效/到期正确；日任务合计一致，无大小模型字段，跨租户/无权限拦截",
+  "actors": [
+    "租户用户",
+    "外呼中台"
+  ],
+  "trigger": "从账户下拉了解服务状态并下钻某日任务消耗",
+  "preconditions": [
+    "已登录；当前会话已绑定当前租户。",
+    "从账户下拉进入明细仅允许tenant_user；超管及其他管理员无明细权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外呼中台",
+      "action": "识别角色及当前登录租户",
+      "system_response": "首页对无充值权限账号仅显示绑定租户真实套餐、起止和状态，不展示充值动作。",
+      "rule_ids": [
+        "BR-022",
+        "BR-033"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "租户用户",
+      "action": "从账户下拉进入使用情况",
+      "system_response": "超管及其他管理员无使用明细入口；直接访问也校验角色和租户范围。",
+      "rule_ids": [
+        "BR-033"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼中台",
+      "action": "读取当前服务与按日消耗",
+      "system_response": "取实际套餐、起止至时分、同一业务时钟状态、可用分钟及日消耗；不跨租户混算。",
+      "rule_ids": [
+        "BR-025",
+        "BR-033",
+        "BR-035"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "展示有效期、可用分钟及按日消耗",
+      "system_response": "余额只显示可用分钟，日明细日期和消耗分钟；无大小模型列和小计。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "租户用户",
+      "action": "选择某日查看任务分钟",
+      "system_response": "二级详情保留当前租户和所选日期条件。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "外呼中台",
+      "action": "读取该租户当日任务消耗",
+      "system_response": "不依赖模型字段；只取任务ID/名、接通/未接通数、消耗分钟与当日合计。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "外呼中台",
+      "action": "核对任务合计等于当日消耗",
+      "system_response": "列表、合计、表头和空态跨列同步；不通过隐藏模型改变总消耗。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    },
+    {
+      "step": 8,
+      "actor": "租户用户",
+      "action": "查看无模型字段的任务明细",
+      "system_response": "可返回日列表并保留原查询上下文；跨租户切换先清旧数据再加载。",
+      "rule_ids": [
+        "BR-033",
+        "BR-034"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-001",
+      "condition": "否",
+      "steps": [
+        "隐藏/拦截明细；其他管理员仅首页只读"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "condition": "成功但无日明细",
+      "steps": [
+        "仍展示服务及余额，日明细为空态"
+      ]
+    },
+    {
+      "id": "ALT-003",
+      "condition": "读取失败",
+      "steps": [
+        "区分加载失败与0余额；保留重试"
+      ]
+    },
+    {
+      "id": "ALT-004",
+      "condition": "成功但无任务",
+      "steps": [
+        "显示当日任务空态；日值异常则提示重查"
+      ]
+    },
+    {
+      "id": "ALT-005",
+      "condition": "读取失败",
+      "steps": [
+        "保留日期和返回入口，可重新加载"
+      ]
+    },
+    {
+      "id": "ALT-006",
+      "condition": "否",
+      "steps": [
+        "提示数据待核对，允许刷新，不伪改合计"
+      ]
+    }
+  ],
+  "postconditions": [
+    "日和任务消耗均不显示大小模型，合计口径一致。",
+    "仅当前租户数据可见；状态和实际套餐与首页一致。",
+    "查询及异常提示均不改写账户或消耗。"
+  ],
+  "acceptance_points": [
+    "AC-019：使用情况入口保留在账户下拉，仅租户用户可用；超管及其他管理员不因此获得明细权限。",
+    "AC-020：首页、租户概览与使用情况按同一配置开始/结束时间显示至时分；未来开始为待生效，期间禁止新外呼，到期后状态同步变化。",
+    "AC-021：使用情况将当前租户统一分钟池余额展示为可用分钟数，数值单位为“分钟”，不以金额表示。",
+    "AC-022：使用明细一级页面按日列出当前租户的通话分钟数消耗，每条至少展示日期和当日消耗分钟数。",
+    "AC-023：页面仅返回当前租户的使用数据，不得混入其他租户的有效期、余额或明细。",
+    "AC-024：按日明细或任务明细没有数据时展示明确空状态；数据加载失败时给出失败提示和重试入口。",
+    "AC-025：某日可进入任务明细，展示任务ID/名称、已接通/未接通及消耗分钟，不展示大小模型列，任务消耗合计必须等于当日日汇总。",
+    "AC-026：超级管理员账号不展示或提供右上角“使用情况”及其明细入口。",
+    "AC-040：一级和二级使用明细都不提供大小模型字段或模型维度小计，不影响其他外呼模块选模型的功能。",
+    "AC-041：移除模型列后表头、每行和合计行仍对齐，分钟值、日任务一致性、空态、失败重试与租户隔离保持不变。"
+  ],
+  "source_story_ids": [
+    "US-007"
+  ],
+  "issue_ids": [],
+  "notes": [
+    "图示一次业务尝试；校验或写入失败保留输入，用户修正/重试为新的尝试，并重新经过权限、版本及幂等检查。没有取消业务重试能力。",
+    "泳道是内部业务职责划分，不代表已验证的生产服务或外部接口。",
+    "账户、内部流水与查询均属外呼中台内部职责，不作为额外系统泳道；节点仍保留各自业务责任。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "user",
+        "name": "租户用户",
+        "kind": "actor"
+      },
+      {
+        "id": "console",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "user",
+        "type": "start",
+        "order": 1,
+        "label": "查看套餐与使用情况"
+      },
+      {
+        "id": "CONTEXT",
+        "lane_id": "console",
+        "type": "action",
+        "order": 2,
+        "label": "识别角色及当前登录租户",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 3,
+        "label": "租户用户且目标为当前租户？"
+      },
+      {
+        "id": "ENTRY",
+        "lane_id": "user",
+        "type": "action",
+        "order": 4,
+        "label": "从账户下拉进入使用情况",
+        "step_ref": 2
+      },
+      {
+        "id": "DENIED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 5,
+        "label": "隐藏/拦截明细；其他管理员仅首页只读"
+      },
+      {
+        "id": "LOAD",
+        "lane_id": "console",
+        "type": "action",
+        "order": 6,
+        "label": "读取当前服务与按日消耗",
+        "step_ref": 3
+      },
+      {
+        "id": "LOAD_RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 7,
+        "label": "服务与日明细读取结果？"
+      },
+      {
+        "id": "DAILY",
+        "lane_id": "console",
+        "type": "action",
+        "order": 8,
+        "label": "展示有效期、可用分钟及按日消耗",
+        "step_ref": 4
+      },
+      {
+        "id": "DAILY_EMPTY",
+        "lane_id": "console",
+        "type": "end",
+        "order": 9,
+        "label": "仍展示服务及余额，日明细为空态"
+      },
+      {
+        "id": "DAILY_FAIL",
+        "lane_id": "console",
+        "type": "end",
+        "order": 10,
+        "label": "区分加载失败与0余额；保留重试"
+      },
+      {
+        "id": "DAY",
+        "lane_id": "user",
+        "type": "action",
+        "order": 11,
+        "label": "选择某日查看任务分钟",
+        "step_ref": 5
+      },
+      {
+        "id": "TASKS",
+        "lane_id": "console",
+        "type": "action",
+        "order": 12,
+        "label": "读取该租户当日任务消耗",
+        "step_ref": 6
+      },
+      {
+        "id": "TASK_RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 13,
+        "label": "任务明细读取结果？"
+      },
+      {
+        "id": "TOTAL",
+        "lane_id": "console",
+        "type": "action",
+        "order": 14,
+        "label": "核对任务合计等于当日消耗",
+        "step_ref": 7
+      },
+      {
+        "id": "TASK_EMPTY",
+        "lane_id": "console",
+        "type": "end",
+        "order": 15,
+        "label": "显示当日任务空态；日值异常则提示重查"
+      },
+      {
+        "id": "TASK_FAIL",
+        "lane_id": "console",
+        "type": "end",
+        "order": 16,
+        "label": "保留日期和返回入口，可重新加载"
+      },
+      {
+        "id": "MATCH",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 17,
+        "label": "明细与当日合计一致？"
+      },
+      {
+        "id": "VIEW",
+        "lane_id": "user",
+        "type": "action",
+        "order": 18,
+        "label": "查看无模型字段的任务明细",
+        "step_ref": 8
+      },
+      {
+        "id": "MISMATCH",
+        "lane_id": "console",
+        "type": "end",
+        "order": 19,
+        "label": "提示数据待核对，允许刷新，不伪改合计"
+      },
+      {
+        "id": "END",
+        "lane_id": "user",
+        "type": "end",
+        "order": 20,
+        "label": "完成当前租户使用核对"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "CONTEXT"
+      },
+      {
+        "from": "CONTEXT",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "ENTRY",
+        "label": "是"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENIED",
+        "label": "否",
+        "path_id": "ALT-001",
+        "type": "failure"
+      },
+      {
+        "from": "ENTRY",
+        "to": "LOAD"
+      },
+      {
+        "from": "LOAD",
+        "to": "LOAD_RESULT"
+      },
+      {
+        "from": "LOAD_RESULT",
+        "to": "DAILY",
+        "label": "成功且有日明细"
+      },
+      {
+        "from": "LOAD_RESULT",
+        "to": "DAILY_EMPTY",
+        "label": "成功但无日明细",
+        "path_id": "ALT-002",
+        "type": "failure"
+      },
+      {
+        "from": "LOAD_RESULT",
+        "to": "DAILY_FAIL",
+        "label": "读取失败",
+        "path_id": "ALT-003",
+        "type": "failure"
+      },
+      {
+        "from": "DAILY",
+        "to": "DAY"
+      },
+      {
+        "from": "DAY",
+        "to": "TASKS"
+      },
+      {
+        "from": "TASKS",
+        "to": "TASK_RESULT"
+      },
+      {
+        "from": "TASK_RESULT",
+        "to": "TOTAL",
+        "label": "成功且有任务"
+      },
+      {
+        "from": "TASK_RESULT",
+        "to": "TASK_EMPTY",
+        "label": "成功但无任务",
+        "path_id": "ALT-004",
+        "type": "failure"
+      },
+      {
+        "from": "TASK_RESULT",
+        "to": "TASK_FAIL",
+        "label": "读取失败",
+        "path_id": "ALT-005",
+        "type": "failure"
+      },
+      {
+        "from": "TOTAL",
+        "to": "MATCH"
+      },
+      {
+        "from": "MATCH",
+        "to": "VIEW",
+        "label": "是"
+      },
+      {
+        "from": "MATCH",
+        "to": "MISMATCH",
+        "label": "否",
+        "path_id": "ALT-006",
+        "type": "failure"
+      },
+      {
+        "from": "VIEW",
+        "to": "END"
+      }
+    ]
+  }
+}

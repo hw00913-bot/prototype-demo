@@ -29,6 +29,9 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - `memory/project-startup-plan.md`（只读溯源，不作为后续变更写入位置）
 - `memory/project.md`
 - `memory/business-rules.md`
+- `memory/feature-list.md`
+- `memory/requirement-analysis-baseline.json`（导入模式）
+- 当前功能涉及的冻结基础事实、`FLOW/SC/SEQ` 明细、业务/时序图集、页面结构 HTML 与接口核验结论（从已验证 entrypoints 定位，按相关 ID 读取；历史包未声明页面结构图时不自行补造）
 - `memory/source-materials.md`
 - `memory/field-map.md`
 - `memory/open-items.md`
@@ -41,6 +44,8 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - 标注运行时位置
 
 拆分必须以 S3 初始化后的 `memory/*` 当前事实和 `docs/decisions.md` 为准。
+
+新版基线已按“故事 → 流程 → 接口 → 时序 → 页面结构 → 功能清单”完成上游分析。先对照冻结 `page_structure_atlas/page_index` 确定页面层级，再以最终 FUNC 和 PAGE/ACTION 映射拆分实现；页面的 `sequence_ids` 定位交互依据。不得消费上游 S6 尚未确认功能的中间版本，也不从结构图反推新功能。
 
 如果输入包含 API 文档、字段表、回调文档、参考项目数据结构或截图字段，必须先确认 `memory/field-map.md` 已整理字段级事实。缺少字段级事实时，不要只按页面名粗拆任务。
 
@@ -92,7 +97,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 
 如果需要创建新文件，必须说明为什么已有结构不足。
 
-拆分阶段只判断哪些页面或组件需要标注锚点和标注提示词，不直接生成或编辑 `annotations/annotations.js`；S9 只准备 `memory/annotation-prompt.md`，由 PM 手动投喂标注生成器。若 PM 生成后要求回写，再由 Agent 合并到 `annotations/annotations.js`。
+先读取 `config/workflow.json#currentIteration.requestedDeliverables.annotations`。只有值为 `true` 时，拆分阶段才判断哪些页面或组件需要标注锚点和标注提示词；值为 `false` 或旧项目字段缺失时，不生成标注任务、不要求 Annotation Impact。即使启用标注，也不直接生成或编辑 `annotations/annotations.js`；S9 只准备 `memory/annotation-prompt.md` 和覆盖清单，由 PM 手动投喂标注生成器。
 
 如果项目内存在 `tools/prototype-loop-orchestrator/`，它只能作为总控工具包存在，不能进入业务可编辑文件清单，也不能被写成原型实现步骤的文件落点。除非用户明确要求维护 loop 本身，否则不修改该目录。
 
@@ -118,6 +123,12 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 
 - 根据项目记忆中的角色、核心流程、判断条件、异常和回流生成 `flowcharts/business-process.html`。
 - 根据核心用户路径中的参与者、请求、响应和状态变化生成 `flowcharts/sequence-interaction.html`。
+
+导入需求分析基线时，上述两个步骤必须改为“复用并发布冻结 HTML 图集”：执行 `python3 tools/import_analysis.py publish-diagrams .`，检查来源 meta、语义 data 属性和统一导航；不得重新生成、重新布局或手工修改上游泳道图/时序图几何。
+
+图集发布之外，还必须消费图中的业务与交互约束：相关实现步骤在“需求来源”引用 `SC-*` / `SEQ-*`，按冻结参与方、消息顺序、同步/异步、回调、超时、失败或补偿分支拆出页面状态、Mock 响应和可观察验收。只拆图页发布任务不代表已覆盖时序。没有出现在本期基线中的分支不得自行新增；`partial/missing/conflict` 接口只采用上游明确允许的模拟边界。
+
+`memory/acceptance-map.md` 每行保留原型内部 `R-*`，同时增加 `Source IDs`。业务验收必须引用对应 `AC-*`、`FUNC-*`、`PAGE-*`、`ACTION-*`，纯框架项可写 `LOCAL`；所有冻结的 AC、FUNC、PAGE、ACTION 至少被一行覆盖。
 
 如果 `memory/project.md`、`memory/business-rules.md` 或 `memory/source-materials.md` 明确存在外部平台、上下游或依赖系统，再增加 `related-systems/index.html` 内容生成步骤；没有关联系统时保留脚手架空态，不把它伪造为业务步骤。
 
@@ -155,8 +166,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - 该字段对应哪个 `FLD-*`。
 - 字段中文名、格式、枚举和空值规则。
 - 验证时如何确认字段已正确展示或映射。
-- 标注时应解释哪个字段事实。
-- 需要标注时，写清目标页面、功能名称、锚点类型以及对应 FLD-*；S7 必须据此把锚点挂在最小业务元素，而不是只写 annotation-required: yes。
+- 若本轮明确请求标注：说明标注应解释哪个字段事实，并写清目标页面、功能名称、锚点类型以及对应 FLD-*；S7 必须据此把锚点挂在最小业务元素，而不是只写 annotation-required: yes。
 
 ## 执行步骤模板
 
@@ -200,7 +210,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - Verification Skill: `prototype-verifier`
 - Browser Evidence Tool: `playwright-cli when needed`
 
-### 标注影响
+### 标注影响（仅 requestedDeliverables.annotations=true 时保留）
 - affected-pages: page-key-1, page-key-2 或 None
 - annotation-required: yes | no
 - annotation-targets: 页面 key | 功能名称 | kind | FLD-* 或 none
@@ -217,14 +227,16 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 输出合格的最低标准：
 
 - 每个核心需求都能在 `acceptance-map.md` 中找到验收标准。
+- 每个实现步骤引用所实现的 `FUNC-*`；页面和操作继续引用对应 `PAGE-*`、`ACTION-*`，导入模式下全量上游 ID 覆盖通过确定性门禁。
 - 每个实现步骤都有真实文件路径。
 - 每个实现步骤都排除了 `tools/prototype-loop-orchestrator/` 等总控工具目录。
 - 每个实现步骤都能独立验证。
 - 每个实现步骤都声明验证技能。
+- 只有明确请求标注时，每个相关步骤才声明标注影响；未请求时该章节不作为门禁。
 - 业务流程图与时序交互图各有独立实现步骤和验收项；关联系统内容按项目事实决定是否生成。
 - 涉及字段、枚举、状态、筛选、表单或详情的步骤都引用 `FLD-*`。
 - 步骤之间依赖清晰。
-- 没有把全局验证、标注提示词准备和最终交付混入普通实现步骤。
+- 没有把全局验证、S9 可选交付生成和最终收尾混入普通实现步骤。
 
 ## 禁止事项
 
@@ -242,7 +254,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 ### 本 Agent 负责
 
 - 基于当前项目记忆、字段事实、来源记录和真实项目结构拆分实现步骤。
-- 将需求拆到页面、区域、文件、字段、来源、验收、验证方式和标注影响。
+- 将需求拆到页面、区域、文件、字段、来源、验收和验证方式；仅在明确请求标注时补充标注影响。
 - 输出可被 S7 按步骤执行的任务计划、执行步骤和验收映射。
 
 ### 本 Agent 不负责
@@ -256,5 +268,6 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 ### Token 加载策略
 
 - 默认读取项目记忆、来源记录、字段映射、项目结构摘要和可编辑边界。
+- 通过冻结入口按当前功能读取基础事实与对应 SC/SEQ，而不是只看图集标题或功能名称；不读取 Wiki/query 正文。
 - 不默认读取全量源码；需要判断具体落点时，只按相关文件路径读取局部文件。
 - 不读取旧标注数据作为拆分依据。

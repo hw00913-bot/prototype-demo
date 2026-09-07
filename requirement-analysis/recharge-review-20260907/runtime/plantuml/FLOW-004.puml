@@ -1,0 +1,23 @@
+@startuml
+title FLOW-004 · 定位租户并按起止时间开通服务
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  StartColor #315EFB
+  EndColor #172033
+}
+start
+:SC-011：按名称、业务标记、服务状态和组织类型定位租户;
+:核验超管权限及未开通/已过期条件;
+:商用走SC-002标准版；试用走SC-010试用套餐（互斥分支，不是先后购买）;
+:配置起止至时分、实际价格和分钟，校验并确认;
+:提交成功生成内部流水；未来开始显示待生效并禁止新外呼;
+:SC-005：按真实操作账号核对本次实际区间与入账值;
+stop
+@enduml

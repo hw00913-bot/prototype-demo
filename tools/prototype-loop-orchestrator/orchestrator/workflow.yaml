@@ -1,12 +1,12 @@
 {
-  "version": "2026-06-24",
+  "version": "2026-09-06-analysis-generation-order",
   "authority": "runtime-control",
   "description": "PM 需求到静态演示原型的确定性阶段状态机。docs/ 只解释本文件，不作为运行时源。",
   "stages": [
     {
       "id": "S0",
       "name": "总控启动",
-      "purpose": "判断用户是否要开始计划或继续一个原型项目。",
+      "purpose": "判断用户是否要开始计划或继续一个原型项目；有新增业务事实或 LLM Wiki 材料尚未纳入 G3 冻结包时先路由需求分析 Loop，不在原型阶段查询或消费 Wiki；有冻结包时先验真并导入。",
       "primary_worker": "prototype-loop-orchestrator",
       "outputs": [
         "memory/stage-log.md"
@@ -18,7 +18,7 @@
     {
       "id": "S1",
       "name": "项目讨论",
-      "purpose": "执行 PM Brief Intake，澄清启动所需的目标、范围、非范围、输入材料、迭代方式、页面结构、资料计划、标注策略和验收方向，并只写入启动快照 memory/project-startup-plan.md。",
+      "purpose": "执行 PM Brief Intake；导入模式把业务事实视为只读，只澄清演示目的、受众、视觉、设备、底座和交付决策。功能说明文档与标注是两个独立可选交付项，默认均不生成，只有 PM 明确要求时才记录为 requested，并在启动快照记录基线 ID、fingerprint 与 manifest SHA-256。",
       "primary_worker": "superpowers-pm-prototype/skills/brainstorming",
       "outputs": [
         "memory/project-startup-plan.md",
@@ -31,7 +31,7 @@
     {
       "id": "S2",
       "name": "计划门禁",
-      "purpose": "写入项目级 CLAUDE.md 后，由产品经理显式确认 S1 启动规划；approve-plan 绑定迭代名、确认人、确认依据和两份文件摘要并冻结启动规划。S2 后启动规划只读。",
+      "purpose": "写入项目级 CLAUDE.md 后，由产品经理显式确认 S1 启动规划；approve-plan 绑定迭代名、确认人、确认依据、可选交付开关、两份文件摘要和已导入需求分析 manifest SHA-256。S2 后启动规划与上游基线绑定只读。",
       "primary_worker": "prototype-loop-orchestrator",
       "requires_pm_approval": true,
       "outputs": [
@@ -46,11 +46,12 @@
     {
       "id": "S3",
       "name": "项目记忆生成",
-      "purpose": "基于 S1 启动规划和 S2 CLAUDE.md 初始化当前项目记忆、资料索引、字段映射、业务规则和开放问题。后续变更只更新 memory/*、docs/decisions.md 或 memory/change-log.md，不回改启动规划。",
+      "purpose": "从冻结基线物化已确认基础事实、功能、业务规则和字段，保留角色职责、系统边界、产品结构、状态模型，以及 FLOW/SC/SEQ、页面结构图和接口核验的只读入口；结合 S1/S2 的原型决策生成记忆。LLM Wiki 只在需求分析消费，来源元数据仅用于追溯。",
       "primary_worker": "memory-generator",
       "outputs": [
         "memory/project.md",
         "memory/business-rules.md",
+        "memory/feature-list.md",
         "memory/source-materials.md",
         "memory/field-map.md",
         "memory/open-items.md",
@@ -67,6 +68,7 @@
       "primary_worker": "loop-project-scaffolder",
       "outputs": [
         "standard_project_structure",
+        "tools/import_analysis.py",
         "tools/loop_run.py",
         "tools/loop_preflight.py"
       ],
@@ -90,7 +92,7 @@
     {
       "id": "S6",
       "name": "需求实现拆分",
-      "purpose": "按真实项目结构把确认需求拆成可执行、可验证、可标注追溯的步骤，并为业务流程图、时序交互图及可选关联系统页明确生成任务。",
+      "purpose": "结合已确认基础事实、最终功能清单及页面映射、页面结构图、流程/泳道和时序约束拆分页面、交互、Mock 与验收步骤；保留 AC/FUNC/PAGE/ACTION 来源，并在相关步骤引用 SC/SEQ。冻结 HTML 图集另作只读发布任务，不能代替对其交互逻辑的实现。标注任务仅在明确请求时增加。",
       "primary_worker": "project-decomposer",
       "outputs": [
         "memory/task-plan.md",
@@ -106,7 +108,7 @@
     {
       "id": "S7",
       "name": "实现与单步验证循环",
-      "purpose": "由 prototype-builder 按执行步骤实现业务页面、样式、mock、交互、业务流程图、时序交互图和可选关联系统展示；每步完成后调用 prototype-verifier 做单步验证，并记录变更、验证和熔断状态。",
+      "purpose": "由 prototype-builder 按冻结基础事实及相关 FLOW/SC/SEQ 实现页面、状态、请求反馈、回调与异常模拟；只模拟已确认交互边界。冻结 HTML 图集复用发布、不重算几何。每步调用 prototype-verifier 验证并记录证据。",
       "primary_worker": "prototype-builder",
       "outputs": [
         "flowcharts/business-process.html",
@@ -123,7 +125,7 @@
     {
       "id": "S8",
       "name": "全局验证",
-      "purpose": "所有步骤通过后执行整体验收、页面链路和追溯验证。",
+      "purpose": "验证页面与交互符合已确认基础事实、功能和 FLOW/SC/SEQ 约束，覆盖基线要求的同步/异步、成功与异常分支；同时核对上游 ID、冻结完整性与图集来源，图页可打开不能替代行为验收。",
       "primary_worker": "prototype-verifier",
       "outputs": [
         "memory/verification-log.md",
@@ -135,14 +137,21 @@
     },
     {
       "id": "S9",
-      "name": "标注提示词准备",
-      "purpose": "在全局验证通过后，整理可由 PM 手动投喂给标注生成器的提示词、资料引用和交互说明；不强制自动写入 annotations.js。",
+      "name": "按需补充与收尾",
+      "purpose": "在全局验证通过后，只生成 PM 已明确要求的可选交付物：interactionDoc=true 时生成功能说明文档，annotations=true 时生成手动标注提示词与覆盖清单；两个开关均为 false 时不生成说明文档或标注产物，直接执行 final 收尾终检。标注数据仍不自动写入 annotations.js。",
       "primary_worker": "annotation-generator",
       "outputs": [
-        "memory/annotation-prompt.md",
-        "docs/interaction.html",
-        "memory/annotation-coverage.md"
+        "memory/final-snapshot.json"
       ],
+      "conditional_outputs": {
+        "interactionDoc": [
+          "docs/interaction.html"
+        ],
+        "annotations": [
+          "memory/annotation-prompt.md",
+          "memory/annotation-coverage.md"
+        ]
+      },
       "next": []
     }
   ]

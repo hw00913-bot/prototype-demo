@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-006",
+  "name": "读取并关联外部充值单",
+  "scope": "out_of_scope",
+  "status": "baseline_preserved",
+  "summary": "继续不依赖外部充值单",
+  "actors": [],
+  "trigger": null,
+  "preconditions": [],
+  "main_flow": [],
+  "alternate_flows": [],
+  "postconditions": [],
+  "acceptance_points": [],
+  "source_story_ids": [
+    "US-006"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-024",
+    "inputs/source-index.json#SRC-025"
+  ],
+  "notes": [
+    "没有外部充值单读取/关联或生产支付接口接入。",
+    "仅保留已确认排除/回归范围的引用说明，不生成本期泳道、时序、功能或页面。"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:04:14.498Z",
+  "stage": "S5",
+  "errors": [],
+  "interface_fingerprint": "536f3574441d145cb4db3390812c1360cb7e5fa799466c6924cf15363846cb25",
+  "status": "pass",
+  "scenario_coverage": "7/7",
+  "plantuml_sequences": 7,
+  "external_calls": 0,
+  "api_usage": "全部not_required，used_by_sequence_ids维持空数组，G2接口指纹不变",
+  "checks": [
+    "每个场景有对应时序",
+    "消息端点及编号有效",
+    "正常/取消/错误/冲突/幂等/未知结果核对路径进入消息条件",
+    "当前账号快照和两级用量隔离保留"
+  ],
+  "visual": {
+    "static_images": "7张初版均已检查，文字、条件、自调用和消息顺序清晰；核对路径补全后重新本地渲染",
+    "browser": "未完成；ISSUE-023不豁免"
+  }
+}

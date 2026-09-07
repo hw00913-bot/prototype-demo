@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:17:13.645Z",
+  "stage": "S7",
+  "status": "pass",
+  "features": 5,
+  "current_acceptance_criteria": 37,
+  "covered_acceptance_criteria": 37,
+  "pages": 7,
+  "actions": 21,
+  "readiness_errors": [],
+  "checks": [
+    "5项业务能力均标为iteration，非字段或按钮拆分",
+    "全部本期US/AC/SC均被FUNC覆盖",
+    "PAGE和ACTION的FUNC引用全部回填",
+    "同ID字段定义一致，充值日期与手工按天调整分离",
+    "4个排除场景仅存范围说明，不列为本期新流程"
+  ],
+  "sources": [
+    "memory/feature-list.json",
+    "memory/project-facts.json",
+    "planning/page-index.json",
+    "outputs/field-and-page-details.md"
+  ],
+  "limits": [
+    "浏览器视觉核验ISSUE-023未完成，未冻结、未交接原型"
+  ]
+}

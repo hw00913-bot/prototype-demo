@@ -1,0 +1,22 @@
+@startuml
+title FLOW-007 · 当前租户服务状态与消耗明细下钻
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  StartColor #315EFB
+  EndColor #172033
+}
+start
+:识别当前账号角色和登录租户，首页显示真实套餐与起止时间;
+:仅租户用户从账户下拉进入使用情况；其他管理员仅首页只读;
+:展示当前服务状态和统一可用分钟，禁止跨租户访问;
+:查看按日分钟并进入某日任务明细;
+:任务明细无大小模型字段，合计与当日消耗一致；空态和失败可恢复;
+stop
+@enduml

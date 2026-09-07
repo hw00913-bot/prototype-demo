@@ -3,6 +3,7 @@
 @memory/project.md
 @memory/project-startup-plan.md
 @memory/business-rules.md
+@memory/feature-list.md
 @memory/source-materials.md
 @memory/open-items.md
 
@@ -46,18 +47,22 @@ python3 tools/loop_run.py check . --preflight-stage final
 ## 开始工作前
 
 1. 阅读 `memory/project-startup-plan.md` 了解启动时的初始规划；S2 后该文件只读，不得回改。
-2. 阅读 `memory/project.md`、`memory/business-rules.md`、`memory/source-materials.md`、`memory/field-map.md` 和 `memory/open-items.md`，这些文件是 S3 后的当前项目事实。
-3. 涉及历史变更时阅读 `docs/decisions.md` 和 `memory/change-log.md`。
-4. 涉及页面标注时以 `.clauderules` 为唯一规则源，并优先引用 `memory/source-materials.md` 中的来源编号和 `memory/field-map.md` 中的字段编号。
-5. 先理解现有代码和逻辑；非必要不得修改既有业务板块。
+2. 阅读 `memory/project.md`、`memory/business-rules.md`、`memory/feature-list.md`、`memory/source-materials.md`、`memory/field-map.md` 和 `memory/open-items.md`，这些文件是 S3 后的当前项目事实。
+3. 若 `config/requirement-analysis.json` 的 mode 为 `imported`，读取 `memory/requirement-analysis-baseline.json`，并把冻结基线中的业务事实视为只读。
+4. 涉及历史变更时阅读 `docs/decisions.md` 和 `memory/change-log.md`。
+5. 涉及页面标注时以 `.clauderules` 为唯一规则源，并优先引用 `memory/source-materials.md` 中的来源编号和 `memory/field-map.md` 中的字段编号。
+6. 先理解现有代码和逻辑；非必要不得修改既有业务板块。
 
 ## 项目执行边界
 
 - 未完成 PM 目标、范围、核心流程、数据对象和交付目标确认前，不进入实现。
 - S1 未写入 `memory/project-startup-plan.md` 前，不进入 S2；S2 后不得修改该文件，只能作为溯源读取。
 - S2 未写入本文件的项目级执行规则前，不进入 S3。
-- S3 未初始化项目记忆、业务规则、资料记录、字段映射和开放问题前，不进入拆分或实现。
-- 实现必须以 `memory/project.md`、`memory/business-rules.md`、`memory/source-materials.md`、`memory/field-map.md` 和 `docs/decisions.md` 为准。
+- S3 未初始化项目记忆、业务规则、功能清单、资料记录、字段映射和开放问题前，不进入拆分或实现。
+- 实现必须以 `memory/project.md`、`memory/business-rules.md`、`memory/feature-list.md`、`memory/source-materials.md`、`memory/field-map.md` 和 `docs/decisions.md` 为准。
+- 已导入需求分析基线时，不得在原型 Loop 内改写其范围、规则、功能、接口结论或图形几何；业务变化必须回到需求分析 Loop 重新冻结。
+- 冻结输入不止功能清单：还包括基础确认事实、业务流程/泳道、交互时序及其 SC/SEQ 明细、接口核验和页面规划。按当前步骤从已验证入口读取，将时序与分支落实到页面状态、Mock 和验收；不能只发布图页。
+- LLM Wiki 只由需求分析 Loop 消费。原型不查询知识库、不读取 query/loop-context 正文；新 Wiki 材料先回上游分析。包内原始证据仅供脚本校验完整性，来源元数据只用于追溯。
 - 如果启动规划、资料和项目记忆之间冲突，先回到需求确认或记录 open item，不直接实现。
 
 ## 修改约束
@@ -65,6 +70,7 @@ python3 tools/loop_run.py check . --preflight-stage final
 - 本项目是无构建步骤的静态前端原型，入口为 `index.html`。
 - 可复用 B 端公共组件放入 `js/components/`，页面逻辑放入 `js/pages/`。
 - 修改业务规则后同步更新 `memory/business-rules.md`（该文件已被 CLAUDE.md 自动加载）。
+- 功能范围和说明必须与 `memory/feature-list.md` 中的 `FUNC-*` 一致；原型页和操作保留上游 ID。
 - 新增或使用外部资料后同步更新 `memory/source-materials.md`。
 - 涉及 API 字段、参考项目字段、枚举、表格列、筛选项或详情字段时，同步更新 `memory/field-map.md`。
 - 未确认的问题写入 `memory/open-items.md`（该文件已被 CLAUDE.md 自动加载）。
@@ -73,21 +79,18 @@ python3 tools/loop_run.py check . --preflight-stage final
 - 阶段完成后使用 `tools/loop_run.py complete` 更新阶段状态，不能只在对话上下文中说明。
 - 验证失败和熔断计数必须写入 `memory/circuit-state.json`，不能只写在对话上下文里。
 
-## 本轮迭代：充值功能迭代
-
-- 冻结需求源：`requirement-analysis/recharge-iteration/deliverables/智能外呼中台充值功能迭代-prototype-input-v0.1.0-20260904-183144.zip`；实现期以 S3 蒸馏后的项目记忆为直接事实源，发生冲突时回溯该冻结包和 `memory/project-startup-plan.md`。
-- 基于当前智能外呼中台静态原型迭代，保留既有导航、管理后台视觉、外呼任务流程及额度冻结、释放、消耗规则；不得重写无关业务模块。
-- 租户商用/试用只作标记展示，不得引入差异化套餐、充值、冻结或消耗逻辑。
-- 新充值只支持标准版年包、话费充值包和内部手工调整，不依赖外部充值单号；原型不得把 D智链等外部单查询作为新充值前置步骤。
-- 标准版、充值包和手工分钟调整统一进入租户级分钟池，大/小模型共用；余额统一展示可用分钟数，不展示金额余额。
-- 充值表单中的使用时长按天、入账分钟数均可编辑且必须为大于 0 的整数；任一值偏离默认值时原因必填，不增加额外审批。
-- 手工调增与调减均支持使用时长和可用分钟；调减不得直接修改已有冻结记录，也不得导致可调整值低于合法下限。
-- 右上角使用情况只面向非超级管理员的当前登录租户，一级按日汇总、二级按任务展示，二级合计必须与一级当日值一致。
-- 页面范围限定为启动规划中的 6 个页面/弹窗；具体文件落点必须等 S5 读取真实项目结构后由 S6 拆分确定。
-- 续费叠加、历史外部单号、历史金额调整和 50% 话术边界按启动规划中的默认假设展示，不得擅自实现生产迁移或新计费规则。
-- S9 标注策略固定为人工触发：只准备标注提示词、交互说明和覆盖清单，不自动回写 `annotations/annotations.js`。
-
 ## 安全规则 (Safety Rules)
 
 - **数据与逻辑分离**：所有大型 B 端数据集和 Mock 表格必须存放在 `mock/data.js` 中。严禁在 `js/pages/` 内部硬编码原始数据表。
 - **配置文件架构分离**：CLAUDE.md 严格限定于本地开发/校验命令（运行、测试、语法检查等），而 `.clauderules` 专门用于页面标注系统的安装、维护和运行时规则。
+
+## 本轮执行约束：充值业务评审调整-v0.2.0
+
+- 只读消费 `inputs/requirement-analysis/ra---1f8d50570fd1f220/prototype-handoff.json`，基线 ID 为 `ra-智能外呼充值业务评审调整-1f8d50570fd1f220`；验真与物化使用项目内 `tools/import_analysis.py`，不手改导入事实。
+- 本轮启动规划由用户“开始执行”批准；保持当前项目、技术栈和桌面管理后台风格。新旧时间、字段和权限冲突以已冻结 0.2.0 事实为准，不读取上游原始材料另造规则。
+- 按 S6 拆分逐步修改，每步使用 prototype-verifier 记录实际检查证据；不以图页可打开代替业务交互验收。
+- 业务改动限已冻结的 5 项 FUNC 和 7 个 PAGE；禁止重写无关外呼模块，Mock 与页面代码分离。
+- 保留完整旧说明文档与计算逻辑文档，采取增量修订；不得重复运行 begin-iteration 或破坏性底座重置。旧控制记录留在 `.loop-history/`，不作为本期验收证据。
+- 通过 `python3 tools/import_analysis.py publish-diagrams .` 复用需求分析图集，不重算几何。保留原型导航定制与原说明文档入口。
+- 本轮要求交互文档和人工标注提示词/覆盖清单，保留已有标注及无关锚点；不自动生成或合并正式 `annotations/annotations.js`。旧标注不当作本期新规则验证完成。
+- 未经新授权不提交或推送 GitHub、不部署、不调用生产充值或身份接口；验证受环境限制时如实记录，不绕过安全策略。

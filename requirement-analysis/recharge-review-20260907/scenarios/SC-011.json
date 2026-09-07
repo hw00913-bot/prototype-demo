@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-011",
+  "name": "按业务标记、服务状态和组织类型定位租户",
+  "summary": "名称加商用/试用、四类服务状态、总部/门店组合交集查询，结果总数一致，无结果空态，重置恢复",
+  "actors": [
+    "超级管理员",
+    "外呼中台"
+  ],
+  "trigger": "需要找到符合多项条件的租户",
+  "preconditions": [
+    "管理端列表按既有权限边界展示；正式租户管理属于超管，菜单隔离演示限制保留原说明。",
+    "服务状态来自最新起止时间，不等同租户启停状态。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "超级管理员",
+      "action": "输入名称并选择三个筛选条件",
+      "system_response": "商用/试用；服务状态；总部/门店；各项有全部。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "重置名称及三个筛选为全部",
+      "system_response": "重置后返回既有权限范围内完整列表。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼中台",
+      "action": "保留所选组合条件",
+      "system_response": "查询或刷新均保留当前条件；不静默复用旧状态。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "读取允许范围的最新租户资料",
+      "system_response": "读取业务标记、组织类型、开始/结束和业务时间；不得因为筛选扩大数据权限。",
+      "rule_ids": [
+        "BR-025",
+        "BR-036"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "外呼中台",
+      "action": "重算状态并按全部条件取交集",
+      "system_response": "未开通、待生效、有效、已过期互斥；零时长已过期优先；全部不限制该维度。",
+      "rule_ids": [
+        "BR-025",
+        "BR-036"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "外呼中台",
+      "action": "展示匹配租户和同口径总数",
+      "system_response": "每行套餐、标记、类型和服务状态对应查询结果；不把启停当服务状态。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "超级管理员",
+      "action": "核对结果或修改条件再次查询",
+      "system_response": "充值或手工调整后再次查询使用最新起止与状态；下一次查询为新尝试。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-001",
+      "condition": "否",
+      "steps": [
+        "保留条件，提示失败并可重试"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "condition": "组合条件无匹配结果",
+      "steps": [
+        "显示空态和0条，不回退到全量列表。",
+        "用户修改条件或重置后可重新查询。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "名称和三个维度条件按交集生效。",
+    "结果总数与实际记录一致，清空/重置可恢复，服务改变后重查用新状态。"
+  ],
+  "acceptance_points": [
+    "AC-048：保留租户名称条件，新增商用/试用筛选：全部、商用、试用。",
+    "AC-049：服务状态筛选：全部、未开通、待生效、有效、已过期；服务状态不得使用租户启用/停用替代。",
+    "AC-050：租户类型筛选：全部、总部、门店，与商用/试用保持独立条件。",
+    "AC-051：点击查询按所有已选条件的交集过滤，名称按现有业务约定匹配，列表和结果总数同步；任一条件为全部不限制该维度。",
+    "AC-052：组合无结果显示明确空态，重置清空名称并将三类选择恢复全部，返回完整当前可见租户集。",
+    "AC-053：服务期修改后重新查询按最新计算状态筛选；未来开始租户只属于待生效，不能同时匹配有效或未开通。"
+  ],
+  "source_story_ids": [
+    "US-010"
+  ],
+  "issue_ids": [],
+  "notes": [
+    "图示一次业务尝试；校验或写入失败保留输入，用户修正/重试为新的尝试，并重新经过权限、版本及幂等检查。没有取消业务重试能力。",
+    "泳道是内部业务职责划分，不代表已验证的生产服务或外部接口。",
+    "账户、内部流水与查询均属外呼中台内部职责，不作为额外系统泳道；节点仍保留各自业务责任。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "user",
+        "name": "超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "console",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "user",
+        "type": "start",
+        "order": 1,
+        "label": "定位目标租户"
+      },
+      {
+        "id": "INPUT",
+        "lane_id": "user",
+        "type": "action",
+        "order": 2,
+        "label": "输入名称并选择三个筛选条件",
+        "step_ref": 1
+      },
+      {
+        "id": "ACTION",
+        "lane_id": "user",
+        "type": "decision",
+        "order": 3,
+        "label": "本次列表操作？"
+      },
+      {
+        "id": "RESET",
+        "lane_id": "console",
+        "type": "action",
+        "order": 4,
+        "label": "重置名称及三个筛选为全部",
+        "step_ref": 2
+      },
+      {
+        "id": "KEEP",
+        "lane_id": "console",
+        "type": "action",
+        "order": 5,
+        "label": "保留所选组合条件",
+        "step_ref": 3
+      },
+      {
+        "id": "LOAD",
+        "lane_id": "console",
+        "type": "action",
+        "order": 6,
+        "label": "读取允许范围的最新租户资料",
+        "step_ref": 4
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 7,
+        "label": "资料读取成功？"
+      },
+      {
+        "id": "COMPUTE",
+        "lane_id": "console",
+        "type": "action",
+        "order": 8,
+        "label": "重算状态并按全部条件取交集",
+        "step_ref": 5
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "console",
+        "type": "end",
+        "order": 9,
+        "label": "保留条件，提示失败并可重试"
+      },
+      {
+        "id": "COUNT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 10,
+        "label": "是否存在匹配记录？"
+      },
+      {
+        "id": "ROWS",
+        "lane_id": "console",
+        "type": "action",
+        "order": 11,
+        "label": "展示匹配租户和同口径总数",
+        "step_ref": 6
+      },
+      {
+        "id": "EMPTY",
+        "lane_id": "console",
+        "type": "action",
+        "order": 12,
+        "label": "显示无匹配结果及总数0"
+      },
+      {
+        "id": "NEXT",
+        "lane_id": "user",
+        "type": "action",
+        "order": 13,
+        "label": "核对结果或修改条件再次查询",
+        "step_ref": 7
+      },
+      {
+        "id": "END",
+        "lane_id": "user",
+        "type": "end",
+        "order": 14,
+        "label": "完成定位；可重查或重置"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "INPUT"
+      },
+      {
+        "from": "INPUT",
+        "to": "ACTION"
+      },
+      {
+        "from": "ACTION",
+        "to": "RESET",
+        "label": "重置"
+      },
+      {
+        "from": "ACTION",
+        "to": "KEEP",
+        "label": "查询或刷新"
+      },
+      {
+        "from": "RESET",
+        "to": "LOAD"
+      },
+      {
+        "from": "KEEP",
+        "to": "LOAD"
+      },
+      {
+        "from": "LOAD",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "COMPUTE",
+        "label": "是"
+      },
+      {
+        "from": "RESULT",
+        "to": "FAIL",
+        "label": "否",
+        "path_id": "ALT-001",
+        "type": "failure"
+      },
+      {
+        "from": "COMPUTE",
+        "to": "COUNT"
+      },
+      {
+        "from": "COUNT",
+        "to": "ROWS",
+        "label": "有"
+      },
+      {
+        "from": "COUNT",
+        "to": "EMPTY",
+        "label": "无",
+        "path_id": "ALT-002"
+      },
+      {
+        "from": "ROWS",
+        "to": "NEXT"
+      },
+      {
+        "from": "EMPTY",
+        "to": "NEXT"
+      },
+      {
+        "from": "NEXT",
+        "to": "END"
+      }
+    ]
+  }
+}

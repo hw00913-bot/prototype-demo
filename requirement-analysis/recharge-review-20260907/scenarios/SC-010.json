@@ -1,0 +1,466 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-010",
+  "name": "超级管理员按起止时间开通试用服务",
+  "summary": "仅试用套餐，默认0元/30天跨度/500分钟，保存实际起止区间和分钟，未来开始前待生效",
+  "actors": [
+    "超级管理员",
+    "外呼中台"
+  ],
+  "trigger": "试用租户未开通或原服务已过期，需要配置试用区间",
+  "preconditions": [
+    "已登录；写操作仅允许超级管理员。",
+    "读取目标租户最新业务标记、服务起止、可用分钟、账户版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "超级管理员",
+      "action": "选择租户与充值类型",
+      "system_response": "读取租户资料，按标记提供类型白名单。",
+      "rule_ids": [
+        "BR-022",
+        "BR-027"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "载入0元 / 30天 / 500分钟",
+      "system_response": "开始默认当前业务时间，结束默认加套餐天数；读取账户版本。",
+      "rule_ids": [
+        "BR-023",
+        "BR-024",
+        "BR-028"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "超级管理员",
+      "action": "编辑开始、结束、价格和分钟",
+      "system_response": "起止精确到时分；默认值与实际值分开。非默认价格、跨度或分钟须原因；话费包结束不可独立编辑。",
+      "rule_ids": [
+        "BR-023",
+        "BR-024",
+        "BR-028",
+        "BR-029"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "展示区间、状态和分钟变化",
+      "system_response": "检查起止、金额、整数分钟/数量、偏离原因。话费包开始在服务期内，结束跟随。已改结束不被其他字段覆盖。",
+      "rule_ids": [
+        "BR-024",
+        "BR-025"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "外呼中台",
+      "action": "复核版本并提交账户和账号流水",
+      "system_response": "再次校验权限、范围及账户版本；以幂等业务标识执行账户和流水同次变更，username来自当前会话快照。",
+      "rule_ids": [
+        "BR-027",
+        "BR-032",
+        "BR-037"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "外呼中台",
+      "action": "保存实际区间并增加统一分钟",
+      "system_response": "成功流水包含实际起止、价格、分钟、前后值、操作账号和时间；分钟提交成功即入统一池（BR-029已确认）。",
+      "rule_ids": [
+        "BR-028",
+        "BR-029",
+        "BR-032",
+        "BR-035"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "外呼中台",
+      "action": "刷新服务状态并联动准入",
+      "system_response": "按同一业务时钟计算状态；不改变存量冻结或结算。开始包含、结束不包含，统一北京时间（BR-025已确认）。",
+      "rule_ids": [
+        "BR-025",
+        "BR-026"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-001",
+      "condition": "否",
+      "steps": [
+        "拦截：无权限、类型不匹配或重复开通"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "condition": "否",
+      "steps": [
+        "定位错误、保留输入；修正后可重新提交"
+      ]
+    },
+    {
+      "id": "ALT-003",
+      "condition": "取消",
+      "steps": [
+        "取消本次操作，账户不变"
+      ]
+    },
+    {
+      "id": "ALT-004",
+      "condition": "同次已成功",
+      "steps": [
+        "返回原流水，不重复入账"
+      ]
+    },
+    {
+      "id": "ALT-005",
+      "condition": "账户版本变化",
+      "steps": [
+        "账户未改；刷新并重新预览确认"
+      ]
+    },
+    {
+      "id": "ALT-006",
+      "condition": "写入失败或结果不明",
+      "steps": [
+        "明确失败保留输入重试；未知先核对流水"
+      ]
+    },
+    {
+      "id": "ALT-007",
+      "condition": "未来开始",
+      "steps": [
+        "记录待生效；到开始时重算为有效；新外呼须重验状态。"
+      ]
+    },
+    {
+      "id": "ALT-008",
+      "condition": "结束时点已到",
+      "steps": [
+        "按端点提案在结束时立即到期，不清空已有余额或冻结。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "成功时账户及内部流水一致；实际输入有可追溯快照。",
+    "失败/取消/冲突不产生账户变更；重复业务不重复加分钟。",
+    "首页、使用情况、筛选及新外呼准入读取同一服务状态。"
+  ],
+  "acceptance_points": [
+    "AC-018：充值成功由系统生成内部流水，记录租户、商品、数量、价格、实际开始时间、实际结束时间、入账分钟、前后值、操作账号名、操作时间、原因与状态，不再以手填实际时长为主展示。",
+    "AC-027：充值表单以开始时间和结束时间替代“实际使用时长（天）”，精确至YYYY-MM-DD HH:mm；标准版/试用可配置两个端点，话费包结束跟随租户到期。价格与实际入账分钟仍可编辑。",
+    "AC-028：标准版/试用未手改时结束时间按选定开始时间分别加365天/30天初始化；成功后以用户实际提交的起止时间生效，不用默认跨度覆盖手工配置。",
+    "AC-029：成功充值生成内部流水并记录实际起止时间、价格与入账分钟，分钟进入统一池；账户服务状态决定能否新外呼，不依赖外部充值单号。",
+    "AC-030：充值起止时间必填且可解析，结束必须晚于开始；价格非负且最多两位小数，入账分钟为正整数。实际配置偏离默认值时原因必填；非法表单不写入账户或成功流水。",
+    "AC-042：允许未来开始，开始前状态为待生效且不可发起新外呼；当前时刻到达开始后进入有效，到达结束后进入已过期，列表/首页/使用情况口径一致。",
+    "AC-043：修改开始或结束时间时预览同步显示实际区间；用户已编辑的结束时间不得因其他字段变化被静默覆盖，结束先于开始需明确报错。",
+    "AC-045：已有有效或待生效的服务套餐不能重复开通；需要修正时长仍通过原调增/调减功能，失败或重复提交不重复入账。"
+  ],
+  "source_story_ids": [
+    "US-008",
+    "US-006"
+  ],
+  "issue_ids": [],
+  "notes": [
+    "图示一次业务尝试；校验或写入失败保留输入，用户修正/重试为新的尝试，并重新经过权限、版本及幂等检查。没有取消业务重试能力。",
+    "泳道是内部业务职责划分，不代表已验证的生产服务或外部接口。",
+    "账户、内部流水与查询均属外呼中台内部职责，不作为额外系统泳道；节点仍保留各自业务责任。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "user",
+        "name": "超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "console",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "user",
+        "type": "start",
+        "order": 1,
+        "label": "发起套餐开通"
+      },
+      {
+        "id": "SELECT",
+        "lane_id": "user",
+        "type": "action",
+        "order": 2,
+        "label": "选择租户与充值类型",
+        "step_ref": 1
+      },
+      {
+        "id": "ELIGIBLE",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 3,
+        "label": "超管且允许开通？"
+      },
+      {
+        "id": "DEFAULTS",
+        "lane_id": "console",
+        "type": "action",
+        "order": 4,
+        "label": "载入0元 / 30天 / 500分钟",
+        "step_ref": 2
+      },
+      {
+        "id": "DENIED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 5,
+        "label": "拦截：无权限、类型不匹配或重复开通"
+      },
+      {
+        "id": "EDIT",
+        "lane_id": "user",
+        "type": "action",
+        "order": 6,
+        "label": "编辑开始、结束、价格和分钟",
+        "step_ref": 3
+      },
+      {
+        "id": "VALID",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 7,
+        "label": "字段与时间边界合法？"
+      },
+      {
+        "id": "PREVIEW",
+        "lane_id": "console",
+        "type": "action",
+        "order": 8,
+        "label": "展示区间、状态和分钟变化",
+        "step_ref": 4
+      },
+      {
+        "id": "INVALID",
+        "lane_id": "console",
+        "type": "end",
+        "order": 9,
+        "label": "定位错误、保留输入；修正后可重新提交"
+      },
+      {
+        "id": "CONFIRM",
+        "lane_id": "user",
+        "type": "decision",
+        "order": 10,
+        "label": "确认本次实际值？"
+      },
+      {
+        "id": "COMMIT",
+        "lane_id": "console",
+        "type": "action",
+        "order": 11,
+        "label": "复核版本并提交账户和账号流水",
+        "step_ref": 5
+      },
+      {
+        "id": "CANCEL",
+        "lane_id": "user",
+        "type": "end",
+        "order": 12,
+        "label": "取消本次操作，账户不变"
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 13,
+        "label": "本次提交结果？"
+      },
+      {
+        "id": "SAVED",
+        "lane_id": "console",
+        "type": "action",
+        "order": 14,
+        "label": "保存实际区间并增加统一分钟",
+        "step_ref": 6
+      },
+      {
+        "id": "DUPLICATE",
+        "lane_id": "console",
+        "type": "end",
+        "order": 15,
+        "label": "返回原流水，不重复入账"
+      },
+      {
+        "id": "CONFLICT",
+        "lane_id": "console",
+        "type": "end",
+        "order": 16,
+        "label": "账户未改；刷新并重新预览确认"
+      },
+      {
+        "id": "FAILED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 17,
+        "label": "明确失败保留输入重试；未知先核对流水"
+      },
+      {
+        "id": "REFRESH",
+        "lane_id": "console",
+        "type": "action",
+        "order": 18,
+        "label": "刷新服务状态并联动准入",
+        "step_ref": 7
+      },
+      {
+        "id": "STATE",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 19,
+        "label": "当前业务时间所处区间？"
+      },
+      {
+        "id": "PENDING",
+        "lane_id": "console",
+        "type": "end",
+        "order": 20,
+        "label": "待生效：开始前禁止新外呼"
+      },
+      {
+        "id": "ACTIVE",
+        "lane_id": "console",
+        "type": "end",
+        "order": 21,
+        "label": "有效：仍须通过原余额准入"
+      },
+      {
+        "id": "EXPIRED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 22,
+        "label": "已过期：禁止新外呼"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "SELECT"
+      },
+      {
+        "from": "SELECT",
+        "to": "ELIGIBLE"
+      },
+      {
+        "from": "ELIGIBLE",
+        "to": "DEFAULTS",
+        "label": "是"
+      },
+      {
+        "from": "ELIGIBLE",
+        "to": "DENIED",
+        "label": "否",
+        "path_id": "ALT-001",
+        "type": "failure"
+      },
+      {
+        "from": "DEFAULTS",
+        "to": "EDIT"
+      },
+      {
+        "from": "EDIT",
+        "to": "VALID"
+      },
+      {
+        "from": "VALID",
+        "to": "PREVIEW",
+        "label": "是"
+      },
+      {
+        "from": "VALID",
+        "to": "INVALID",
+        "label": "否",
+        "path_id": "ALT-002",
+        "type": "failure"
+      },
+      {
+        "from": "PREVIEW",
+        "to": "CONFIRM"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "COMMIT",
+        "label": "确认"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "CANCEL",
+        "label": "取消",
+        "path_id": "ALT-003",
+        "type": "failure"
+      },
+      {
+        "from": "COMMIT",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "SAVED",
+        "label": "首次成功"
+      },
+      {
+        "from": "RESULT",
+        "to": "DUPLICATE",
+        "label": "同次已成功",
+        "path_id": "ALT-004",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "CONFLICT",
+        "label": "账户版本变化",
+        "path_id": "ALT-005",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "FAILED",
+        "label": "写入失败或结果不明",
+        "path_id": "ALT-006",
+        "type": "failure"
+      },
+      {
+        "from": "SAVED",
+        "to": "REFRESH"
+      },
+      {
+        "from": "REFRESH",
+        "to": "STATE"
+      },
+      {
+        "from": "STATE",
+        "to": "PENDING",
+        "label": "now < start",
+        "path_id": "ALT-007"
+      },
+      {
+        "from": "STATE",
+        "to": "ACTIVE",
+        "label": "start ≤ now < end"
+      },
+      {
+        "from": "STATE",
+        "to": "EXPIRED",
+        "label": "now ≥ end",
+        "path_id": "ALT-008"
+      }
+    ]
+  }
+}

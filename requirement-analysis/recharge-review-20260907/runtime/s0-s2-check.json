@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T02:25:50.419Z",
+  "scope": "S0-S2输入/来源/用户故事/场景范围校验，不是S8全局核验",
+  "status": "pass",
+  "counts": {
+    "sources": 10,
+    "stories": 10,
+    "current_stories": 5,
+    "acceptance_criteria": 53,
+    "current_acceptance_criteria": 37,
+    "in_scope_scenarios": 7,
+    "out_of_scope_scenarios": 4,
+    "unchanged_existing_files": 241,
+    "open_issues": 1
+  },
+  "checks": [
+    "原始评审及追加回复归档",
+    "SRC-029显式覆盖SRC-027",
+    "稳定US/AC/SC编号与来源引用有效",
+    "四项评审映射到当前故事及场景",
+    "每条当前验收均被至少一个本期场景承载",
+    "7个场景按连续业务意图划分，不按页面拆分",
+    "原需求包和原型241个已跟踪文件哈希不变",
+    "G1/G2/G3未自动批准"
+  ],
+  "open_issue_ids": [
+    "ISSUE-019"
+  ],
+  "next_gate": "G1",
+  "limitations": [
+    "ISSUE-019在G2前确认，未决时阻止G3冻结",
+    "流程/时序/页面结构/功能清单/S8/S9仍待后续阶段，当前模板不能交付原型"
+  ]
+}

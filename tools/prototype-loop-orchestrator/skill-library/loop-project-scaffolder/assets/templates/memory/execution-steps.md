@@ -54,7 +54,7 @@
 - Verification Skill: `prototype-verifier`
 - Browser Evidence Tool: `playwright-cli when needed`
 
-### Annotation Impact
+### Annotation Impact（仅本轮明确请求标注时保留）
 
 - affected-pages: index
 - annotation-required: no

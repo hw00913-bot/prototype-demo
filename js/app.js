@@ -26,11 +26,12 @@
     var usageEntry = document.getElementById('usageEntry');
     var roleSelect = document.getElementById('demoAuthSelect');
     var userName = document.querySelector('#userRoleTrigger .user-name');
-    var canViewUsage = !!(auth && auth.role === 'tenant_user' && auth.currentTenantId);
+    var canViewUsage = canViewCurrentUsage(auth);
     if (usageEntry) usageEntry.style.display = canViewUsage ? 'flex' : 'none';
     if (roleSelect && window.MockRechargeIteration) roleSelect.value = window.MockRechargeIteration.activeAuthKey;
     if (userName && auth) userName.textContent = auth.displayName;
     if (auth) {
+      CurrentUser.username = auth.username || auth.id || '账号信息缺失';
       CurrentUser.nickname = auth.displayName;
       CurrentUser.tenantRole = auth.role + (auth.currentTenantId ? ' · ' + auth.currentTenantId : '');
     }
@@ -42,6 +43,7 @@
     data.activeAuthKey = authKey;
     var tenantPage = window.Pages && window.Pages['sys-tenant'];
     if (tenantPage && tenantPage.onAuthChanged) tenantPage.onAuthChanged();
+    if (window.Pages && window.Pages.usage && window.Pages.usage.onAuthChanged) window.Pages.usage.onAuthChanged();
     refreshDemoAuthUI();
     closeUserMenu();
     if (document.querySelector('.usage-page') && window.Nav) window.Nav.navigateTo('usage', 'usage');
@@ -50,10 +52,15 @@
     return true;
   }
 
+  function canViewCurrentUsage(auth) {
+    return !!(auth && auth.role === 'tenant_user' && auth.currentTenantId &&
+      (auth.accessibleTenantIds || []).some(function (id) { return String(id) === String(auth.currentTenantId); }));
+  }
+
   function navigateToUsage() {
     closeUserMenu();
     var auth = getDemoAuth();
-    if (!auth || auth.role !== 'tenant_user' || !auth.currentTenantId) {
+    if (!canViewCurrentUsage(auth)) {
       if (window.showToast) window.showToast('当前账号无使用情况查看权限', 'warning');
       return;
     }

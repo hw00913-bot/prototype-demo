@@ -13,13 +13,13 @@
     "js/nav.js",
     "mock/data.js",
     "docs/decisions.md",
-    "docs/interaction.html",
     "flowcharts/business-process.html",
     "flowcharts/sequence-interaction.html",
     "related-systems/index.html",
     "memory/project.md",
     "memory/project-startup-plan.md",
     "memory/business-rules.md",
+    "memory/feature-list.md",
     "memory/source-materials.md",
     "memory/field-map.md",
     "memory/project-structure.md",
@@ -31,17 +31,14 @@
     "memory/stage-log.md",
     "memory/circuit-state.json",
     "memory/change-log.md",
-    "memory/annotation-prompt.md",
-    "memory/annotation-coverage.md",
     "memory/open-items.md",
     "config/nav.json",
     "config/workflow.json",
     "config/project.json",
-    "annotations/annotation-runtime.js",
-    "annotations/annotation.css",
-    "annotations/annotations.js",
+    "config/requirement-analysis.json",
     "tools/loop_run.py",
-    "tools/loop_preflight.py"
+    "tools/loop_preflight.py",
+    "tools/import_analysis.py"
   ],
   "content_required_by_stage": {
     "s4": [
@@ -65,6 +62,7 @@
       "memory/project.md",
       "memory/project-startup-plan.md",
       "memory/business-rules.md",
+      "memory/feature-list.md",
       "memory/source-materials.md",
       "memory/field-map.md",
       "memory/project-structure.md"
@@ -84,12 +82,12 @@
       "memory/verification-log.md"
     ],
     "final": [
-      "docs/interaction.html",
       "flowcharts/business-process.html",
       "flowcharts/sequence-interaction.html",
       "related-systems/index.html",
       "memory/project.md",
       "memory/project-startup-plan.md",
+      "memory/feature-list.md",
       "memory/source-materials.md",
       "memory/business-rules.md",
       "memory/field-map.md",
@@ -98,17 +96,35 @@
       "memory/acceptance-map.md",
       "memory/change-log.md",
       "memory/verification-log.md",
-      "memory/stage-log.md",
-      "memory/annotation-prompt.md",
-      "memory/annotation-coverage.md",
-      "annotations/annotations.js"
+      "memory/stage-log.md"
     ]
+  },
+  "optional_deliverables": {
+    "interactionDoc": {
+      "requested_by": "config/workflow.json#currentIteration.requestedDeliverables.interactionDoc",
+      "required_at": "final",
+      "paths": [
+        "docs/interaction.html"
+      ]
+    },
+    "annotations": {
+      "requested_by": "config/workflow.json#currentIteration.requestedDeliverables.annotations",
+      "required_at": "final",
+      "paths": [
+        "memory/annotation-prompt.md",
+        "memory/annotation-coverage.md",
+        "annotations/annotation-runtime.js",
+        "annotations/annotation.css",
+        "annotations/annotations.js"
+      ]
+    }
   },
   "min_content_chars": {
     "docs/decisions.md": 80,
     "memory/project.md": 240,
     "memory/project-startup-plan.md": 600,
     "memory/business-rules.md": 160,
+    "memory/feature-list.md": 180,
     "memory/source-materials.md": 160,
     "memory/field-map.md": 160,
     "memory/project-structure.md": 120,

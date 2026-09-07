@@ -1,0 +1,45 @@
+@startuml
+title SEQ-005 · 按真实操作账号核对充值与调整流水时序
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #55657D
+  ArrowFontColor #344054
+  ArrowFontSize 11
+  LifeLineBorderColor #BAC5D5
+  LifeLineBackgroundColor #F7F8FA
+  ParticipantBorderColor #8291A8
+  ParticipantFontColor #25324A
+  ParticipantBackgroundColor #EEF2FF
+}
+hide footbox
+actor "超级管理员" as participant_1 #EDF4FF
+participant "中台界面" as participant_2 #EFFAF5
+participant "中台内部业务" as participant_3 #EFFAF5
+participant "内部账户与数据" as participant_4 #EFFAF5
+participant_1 -> participant_2 : 1 ［请求］ 进入目标租户的充值或调整流水
+participant_2 -> participant_3 : 2 ［请求］ 提交租户范围和记录类型
+participant_3 -> participant_3 : 3 ［请求］ 核验超管与允许范围
+participant_3 -> participant_2 : 4 ［错误］ ［条件：权限或范围不符］ 拒绝查询；本次结束
+participant_3 -> participant_4 : 5 ［请求］ ［条件：核验通过］ 读取内部记录，不读取外部充值单
+participant_4 --> participant_3 : 6 ［响应］ ［条件：读取成功］ 返回原始实际区间/量、前后值和账号快照
+participant_4 -> participant_3 : 7 ［错误］ ［条件：读取失败］ 返回读取失败
+participant_3 -> participant_2 : 8 ［错误］ ［条件：读取失败］ 保留条件并显示重试；本次结束
+participant_3 --> participant_2 : 9 ［响应］ ［条件：成功但无记录］ 返回无流水空态，不伪造记录
+participant_3 -> participant_3 : 10 ［事件］ ［条件：成功且有账号名］ 每条记录优先用写入时username
+participant_3 -> participant_3 : 11 ［事件］ ［条件：成功但缺username］ 仅用可靠账号ID或“账号信息缺失”
+participant_3 --> participant_2 : 12 ［响应］ ［条件：成功且有记录］ 返回逐条独立的操作账号与流水内容
+participant_2 --> participant_1 : 13 ［响应］ ［条件：成功］ 显示区间/分钟前后值、方向、原因、账号和时间
+participant_1 -> participant_2 : 14 ［事件］ ［条件：查看］ 核对或返回；只读不改账
+participant_3 -> participant_3 : 15 ［事件］ ［条件：后续切换账号］ 账号切换只影响新写入身份，不改已有快照
+note over participant_1, participant_4
+仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。
+end note
+note over participant_1, participant_4
+参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。
+end note
+note over participant_1, participant_4
+时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。
+end note
+@enduml

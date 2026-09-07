@@ -37,8 +37,8 @@
   }
 
   function onAuthChanged() {
-    closeRechargeForm();
-    closeIterationAdjustmentForm();
+    closeRechargeForm(null, true);
+    closeIterationAdjustmentForm(null, true);
     closeTenantFormModal();
     closeAdjustmentModal();
     closeActivationDurationModal();
@@ -78,6 +78,8 @@
   function serviceStatusMeta(status) {
     var map = {
       not_opened: { text: '未开通', cls: 'not-opened' },
+      pending: { text: '待生效', cls: 'pending' },
+      invalid: { text: '服务时间异常', cls: 'expired' },
       active: { text: '有效', cls: 'active' },
       expired: { text: '已过期', cls: 'expired' }
     };
@@ -87,7 +89,7 @@
   function iterationValidity(profile) {
     var entitlement = profile && profile.entitlement || {};
     if (!entitlement.effectiveAt || !entitlement.expiresAt) return '—';
-    return entitlement.effectiveAt.slice(0, 10) + ' 至 ' + entitlement.expiresAt.slice(0, 10);
+    return (window.RechargeService.format(entitlement.effectiveAt) || '时间异常') + ' 至 ' + (window.RechargeService.format(entitlement.expiresAt) || '时间异常');
   }
 
   function formatWholeMinutes(value) {
@@ -108,7 +110,7 @@
   function canStartUnifiedTask(tenantId, estimatedMinutes) {
     var profile = getUnifiedMinuteProfile(tenantId);
     var estimate = Number(estimatedMinutes || 0);
-    var active = !!(profile && profile.entitlement && profile.entitlement.status === 'active');
+    var active = !!(profile && window.RechargeService.status(profile.entitlement) === 'active');
     var available = Number(profile && profile.unifiedMinutePool && profile.unifiedMinutePool.availableMinutes || 0);
     return {
       allowed: active && Number.isFinite(estimate) && estimate > 0 && available >= estimate,
@@ -126,6 +128,7 @@
     if (existing) return Object.assign({}, check, { allowed: false, reason: 'duplicate_task' });
     profile.unifiedMinutePool.availableMinutes -= check.estimatedMinutes;
     profile.unifiedMinutePool.frozenMinutes += check.estimatedMinutes;
+    profile.unifiedMinutePool.accountVersion = window.RechargeService.businessKey('MP');
     var record = {
       taskId: data.taskId,
       tenantId: data.tenantId,
@@ -154,6 +157,7 @@
     profile.unifiedMinutePool.frozenMinutes = Math.max(0, Number(profile.unifiedMinutePool.frozenMinutes || 0) - estimated);
     profile.unifiedMinutePool.availableMinutes = Number(profile.unifiedMinutePool.availableMinutes || 0) + estimated - actual;
     profile.unifiedMinutePool.consumedMinutes = Number(profile.unifiedMinutePool.consumedMinutes || 0) + actual;
+    profile.unifiedMinutePool.accountVersion = window.RechargeService.businessKey('MP');
     task.actualConsumedMinutes = actual;
     task.releasedMinutes = Math.max(0, estimated - actual);
     task.taskStatus = taskStatus || 'completed';
@@ -171,6 +175,7 @@
     var estimated = Number(task.estimatedMinutes || 0);
     profile.unifiedMinutePool.frozenMinutes = Math.max(0, Number(profile.unifiedMinutePool.frozenMinutes || 0) - estimated);
     profile.unifiedMinutePool.availableMinutes = Number(profile.unifiedMinutePool.availableMinutes || 0) + estimated;
+    profile.unifiedMinutePool.accountVersion = window.RechargeService.businessKey('MP');
     task.actualConsumedMinutes = 0;
     task.releasedMinutes = estimated;
     task.taskStatus = 'terminated';
@@ -833,12 +838,66 @@
     };
   }
 
+  var tenantFilters = { name: '', commercialFlag: 'all', serviceStatus: 'all', tenantType: 'all' };
+  var tenantQueryState = 'ready';
+  var tenantQuerySequence = 0;
+  function matchingTenantRows() {
+    return getTenantRows().filter(function (row) {
+      var p = getTenantIterationProfile(row, true), status = window.RechargeService.status(p.entitlement);
+      return (!tenantFilters.name || row.name.includes(tenantFilters.name)) &&
+        (tenantFilters.commercialFlag === 'all' || p.commercialFlag === tenantFilters.commercialFlag) &&
+        (tenantFilters.serviceStatus === 'all' || status === tenantFilters.serviceStatus) &&
+        (tenantFilters.tenantType === 'all' || row.type === (tenantFilters.tenantType === 'headquarters' ? '总部' : '门店'));
+    });
+  }
+  function tenantFilterSelect(id, title, key, values, field) {
+    var controls = {
+      tenantFilterCommercial: '<select id="tenantFilterCommercial" class="filter-input" data-anno="tenantFilterCommercial" data-anno-page="sys-tenant" data-anno-label="商用试用筛选" data-anno-kind="filter" data-anno-fields="FLD-058">',
+      tenantFilterService: '<select id="tenantFilterService" class="filter-input" data-anno="tenantFilterService" data-anno-page="sys-tenant" data-anno-label="服务状态筛选" data-anno-kind="filter" data-anno-fields="FLD-059">',
+      tenantFilterType: '<select id="tenantFilterType" class="filter-input" data-anno="tenantFilterType" data-anno-page="sys-tenant" data-anno-label="租户类型筛选" data-anno-kind="filter" data-anno-fields="FLD-060">'
+    };
+    return '<div class="filter-item"><label for="' + id + '">' + title + '：</label>' + controls[id] +
+      values.map(function (v) { return '<option value="' + v[0] + '"' + (tenantFilters[key] === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></div>';
+  }
+  function queryTenantList(preserve) {
+    if (!document.querySelector('.tenant-page')) return;
+    if (!preserve) {
+      tenantFilters = { name: document.getElementById('tenantFilterName').value.trim(), commercialFlag: document.getElementById('tenantFilterCommercial').value,
+        serviceStatus: document.getElementById('tenantFilterService').value, tenantType: document.getElementById('tenantFilterType').value };
+    }
+    var sequence = ++tenantQuerySequence;
+    tenantQueryState = 'loading'; refreshTenantTable();
+    setTimeout(function () {
+      if (sequence !== tenantQuerySequence) return;
+      var demo = getRechargeIteration().demoStates;
+      tenantQueryState = demo.failNextTenantQuery ? 'error' : 'ready'; demo.failNextTenantQuery = false;
+      if (document.querySelector('.tenant-page')) refreshTenantTable();
+    }, 180);
+  }
+  function resetTenantFilters() {
+    tenantFilters = { name: '', commercialFlag: 'all', serviceStatus: 'all', tenantType: 'all' };
+    ['tenantFilterName', 'tenantFilterCommercial', 'tenantFilterService', 'tenantFilterType'].forEach(function (id, index) {
+      var control = document.getElementById(id);
+      if (control) control.value = index === 0 ? '' : 'all';
+    });
+    queryTenantList(true);
+  }
+  function tenantQuerySummary() {
+    if (tenantQueryState === 'loading') return '正在查询…';
+    if (tenantQueryState === 'error') return '加载失败，结果总数暂不可用';
+    var count = matchingTenantRows().length;
+    return (count ? '第 1-' + count + ' 条 / ' : '') + '总共 ' + count + ' 条';
+  }
   function renderRows() {
-    return getTenantRows().map(function (row, idx) {
+    if (tenantQueryState === 'loading') return '<tr><td colspan="14"><div class="tenant-record-empty" role="status">正在加载租户…</div></td></tr>';
+    if (tenantQueryState === 'error') return '<tr><td colspan="14"><div class="tenant-record-empty">租户加载失败，筛选条件已保留。<button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].queryTenantList(true)">重新加载</button></div></td></tr>';
+    var rows = matchingTenantRows();
+    if (!rows.length) return '<tr><td colspan="14"><div class="tenant-record-empty">没有符合当前筛选条件的租户，可修改条件或重置。</div></td></tr>';
+    return rows.map(function (row, idx) {
       var profile = getTenantIterationProfile(row, true);
       var entitlement = profile.entitlement || {};
       var minutePool = profile.unifiedMinutePool || {};
-      var serviceMeta = serviceStatusMeta(entitlement.status);
+      var serviceMeta = serviceStatusMeta(window.RechargeService.status(entitlement));
       var flagText = profile.commercialFlag === 'commercial' ? '商用' : '试用';
       return '' +
         '<tr>' +
@@ -1071,15 +1130,18 @@
           '<div class="tenant-list-title"><span>租户管理</span></div>' +
           '<div class="tenant-list-desc">管理每个租户的信息。</div>' +
         '</div>' +
-        '<div class="filter-bar" style="margin-bottom:16px;">' +
-          '<div class="filter-item"><label>租户名称：</label><input type="text" class="filter-input" placeholder="请输入" style="width:210px;"></div>' +
-          '<div class="btn-group"><button class="btn btn-default" onclick="resetFilter(this.closest(\'.tenant-page\'))">重置</button><button class="btn btn-primary" onclick="doQuery()">查询</button></div>' +
+        '<div class="filter-bar tenant-review-filters" style="margin-bottom:16px;">' +
+          '<div class="filter-item"><label for="tenantFilterName">租户名称：</label><input id="tenantFilterName" type="text" class="filter-input" placeholder="请输入租户名称" value="' + escapeHtmlAttr(tenantFilters.name) + '" data-anno="tenant-filter-name" data-anno-page="sys-tenant" data-anno-label="租户名称查询" data-anno-kind="filter" data-anno-fields="FLD-065" onkeydown="if(event.key===\'Enter\')window.Pages[\'sys-tenant\'].queryTenantList()"></div>' +
+          tenantFilterSelect('tenantFilterCommercial', '商用试用', 'commercialFlag', [['all','全部'],['commercial','商用'],['trial','试用']], 'FLD-058') +
+          tenantFilterSelect('tenantFilterService', '服务状态', 'serviceStatus', [['all','全部'],['not_opened','未开通'],['pending','待生效'],['active','有效'],['expired','已过期']], 'FLD-059') +
+          tenantFilterSelect('tenantFilterType', '租户类型', 'tenantType', [['all','全部'],['headquarters','总部'],['store','门店']], 'FLD-060') +
+          '<div class="btn-group"><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].resetTenantFilters()">重置</button><button class="btn btn-primary" id="tenantQueryButton" onclick="window.Pages[\'sys-tenant\'].queryTenantList()">查询</button></div>' +
         '</div>' +
         '<div class="tenant-list-card">' +
           '<div class="tenant-list-tools">' +
             '<button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].exportTenantBilling()" style="height:34px;padding:0 16px;">导出</button>' +
             (canManageTenantBilling() ? '<button class="btn btn-primary" data-anno="tenant-create-entry" data-anno-page="sys-tenant" data-anno-label="新建租户" data-anno-kind="action" data-anno-fields="FLD-001,FLD-002,FLD-003" onclick="window.Pages[\'sys-tenant\'].openCreateTenantModal()" style="height:34px;padding:0 16px;">+ 新建</button>' : '') +
-            '<span class="biz-icon-btn" onclick="doRefresh()" title="刷新">&#x21bb;</span>' +
+            '<span class="biz-icon-btn" onclick="window.Pages[\'sys-tenant\'].queryTenantList(true)" title="刷新">&#x21bb;</span>' +
             '<span class="biz-icon-btn" onclick="showToast(\'设置功能开发中\',\'info\')" title="设置">&#x2699;</span>' +
           '</div>' +
           '<div class="table-container">' +
@@ -1090,7 +1152,7 @@
               '<tbody>' + renderRows() + '</tbody>' +
             '</table>' +
           '</div>' +
-          '<div class="tenant-pagination">第 1-' + getTenantRows().length + ' 条/总共 ' + getTenantRows().length + ' 条&nbsp;&nbsp; &lt; <span>1</span> &gt;</div>' +
+          '<p class="tenant-pagination" data-anno="tenant-query-total" data-anno-page="sys-tenant" data-anno-label="查询结果总数" data-anno-kind="status" data-anno-fields="FLD-061">' + tenantQuerySummary() + '</p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1247,62 +1309,66 @@
     if (!records.length) return '<tr><td colspan="12"><div class="tenant-record-empty">暂无内部充值记录</div></td></tr>';
     return records.map(function (item) {
       return '<tr>' +
-        '<td><strong>' + item.internalNo + '</strong></td>' +
-        '<td>' + item.productName + '</td>' +
+        '<td><strong>' + escapeHtmlText(item.internalNo) + '</strong></td>' +
+        '<td>' + escapeHtmlText(item.productName) + '</td>' +
         '<td>' + item.quantity + '</td>' +
         '<td>' + formatRecordMoney(item.price) + '</td>' +
-        '<td>' + item.actualDurationDays + ' 天</td>' +
+        '<td>' + (window.RechargeService.format(item.actualStartAt) || '原记录未保存') + '</td>' +
+        '<td>' + (window.RechargeService.format(item.actualEndAt) || '原记录未保存') + '</td>' +
         '<td>' + formatWholeMinutes(item.actualCreditMinutes) + '</td>' +
         '<td>' + Number(item.beforeValue).toLocaleString('zh-CN') + ' → ' + Number(item.afterValue).toLocaleString('zh-CN') + ' ' + item.valueUnit + '</td>' +
-        '<td>' + item.operatorName + '</td>' +
-        '<td>' + item.operatedAt + '</td>' +
-        '<td class="tenant-record-reason">' + (item.reason || '使用默认值') + '</td>' +
+        '<td title="' + escapeHtmlAttr(item.operatorAccountId || '账号 ID 未保存') + '">' + escapeHtmlText(window.RechargeService.operatorText(item)) + '</td>' +
+        '<td>' + escapeHtmlText(item.operatedAt) + '</td>' +
+        '<td class="tenant-record-reason">' + escapeHtmlText(item.reason || '使用默认值') + '</td>' +
         '<td>' + rechargeStatusTag(item.status) + '</td>' +
       '</tr>';
     }).join('');
   }
 
   function renderIterationAdjustmentRows(profile) {
-    var records = (getRechargeIteration().adjustmentRecords || []).filter(function (item) { return String(item.tenantId) === String(profile.id); });
-    if (!records.length) return '<tr><td colspan="10"><div class="tenant-record-empty">暂无手工调整流水</div></td></tr>';
-    return records.map(function (item) {
-      var directionText = item.direction === 'increase' ? '调增' : '调减';
-      var targetText = item.target === 'duration_days' ? '使用时长' : '可用分钟';
-      return '<tr>' +
-        '<td><strong>' + item.adjustmentNo + '</strong></td>' +
-        '<td><span class="tenant-adjust-direction ' + item.direction + '">' + directionText + '</span></td>' +
-        '<td>' + targetText + '</td>' +
-        '<td>' + Number(item.value).toLocaleString('zh-CN') + ' ' + item.valueUnit + '</td>' +
-        '<td>' + Number(item.beforeValue).toLocaleString('zh-CN') + ' → ' + Number(item.afterValue).toLocaleString('zh-CN') + ' ' + item.valueUnit + '</td>' +
-        '<td>' + item.reason + '</td>' +
-        '<td>' + item.operatorName + '</td>' +
-        '<td>' + item.operatedAt + '</td>' +
-        '<td>' + rechargeStatusTag(item.status) + '</td>' +
-      '</tr>';
+    var records = (getRechargeIteration().adjustmentRecords || []).filter(function (r) { return String(r.tenantId) === String(profile.id); });
+    if (!records.length) return '<tr><td colspan="11"><div class="tenant-record-empty">暂无手工调整流水</div></td></tr>';
+    var S = window.RechargeService;
+    function range(start, end) { return start && end ? S.format(start) + '<br>至 ' + S.format(end) : '原记录未保存区间'; }
+    return records.map(function (r) {
+      var duration = r.target === 'duration_days', precise = r.beforeValueUnit === '分钟';
+      var value = duration && r.durationDeltaMinutes != null ? S.spanText(r.durationDeltaMinutes) : r.value + ' ' + r.valueUnit;
+      var before = duration && precise ? S.spanText(r.beforeValue) : r.beforeValue + ' ' + r.valueUnit;
+      var after = duration && precise ? S.spanText(r.afterValue) : r.afterValue + ' ' + r.valueUnit;
+      return '<tr><td><strong>' + escapeHtmlText(r.adjustmentNo) + '</strong></td>' +
+        '<td>' + (r.direction === 'increase' ? '调增' : '调减') + '</td><td>' + (duration ? '使用时长' : '可用分钟') + '</td>' +
+        '<td>' + escapeHtmlText(value) + (r.mode === 'clear_duration' ? '<br>全部调减至0' : '') + '</td>' +
+        '<td>' + escapeHtmlText(before) + '<br>→ ' + escapeHtmlText(after) + '</td>' +
+        '<td class="record-service-range">' + range(r.beforeStartAt, r.beforeEndAt) + '</td>' +
+        '<td class="record-service-range">' + range(r.afterStartAt, r.afterEndAt) + '</td>' +
+        '<td class="tenant-record-reason">' + escapeHtmlText(r.reason) + '</td>' +
+        '<td title="' + escapeHtmlAttr(r.operatorAccountId || '账号 ID 未保存') + '">' + escapeHtmlText(S.operatorText(r)) + '</td>' +
+        '<td>' + escapeHtmlText(r.operatedAt) + '</td><td>' + rechargeStatusTag(r.status) + '</td></tr>';
     }).join('');
   }
 
   function renderRechargeDrawerContent(profile) {
     var entitlement = profile.entitlement || {};
+    var currentProduct = (getRechargeIteration().products || {})[entitlement.productType];
     var pool = profile.unifiedMinutePool || {};
-    var serviceMeta = serviceStatusMeta(entitlement.status);
+    var serviceMeta = serviceStatusMeta(window.RechargeService.status(entitlement));
     if (profile.rechargeState === 'error') {
-      return '<div class="tenant-recharge-error" data-anno="recharge-load-error" data-anno-page="sys-tenant" data-anno-label="充值管理加载失败与重试" data-anno-kind="region" data-anno-fields="FLD-006,FLD-021">' +
+      return '<div class="tenant-recharge-error" data-anno="recharge-load-error" data-anno-page="sys-tenant" data-anno-label="充值管理加载失败与重试" data-anno-kind="region" data-anno-fields="FLD-010,FLD-004">' +
         '<div class="tenant-state-icon">!</div><strong>充值账户加载失败</strong><p>当前为异常演示状态，未覆盖或伪造账户数据。</p>' +
         '<button class="btn btn-primary" onclick="window.Pages[\'sys-tenant\'].retryRechargeOverview(\'' + profile.id + '\')">重新加载</button>' +
       '</div>';
     }
     return '' +
-      '<div class="tenant-account-overview" data-anno="recharge-account-overview" data-anno-page="sys-tenant" data-anno-label="租户服务与统一分钟池概览" data-anno-kind="region" data-anno-fields="FLD-006,FLD-007,FLD-008,FLD-020,FLD-021,FLD-022,FLD-023">' +
-        '<div class="tenant-account-card service"><span>服务状态</span><strong><em class="tenant-service-status ' + serviceMeta.cls + '">' + serviceMeta.text + '</em></strong><small>' + iterationValidity(profile) + '</small></div>' +
+      '<div class="tenant-account-overview" data-anno="recharge-account-overview" data-anno-page="sys-tenant" data-anno-label="租户服务与统一分钟池概览" data-anno-kind="region" data-anno-fields="FLD-005,FLD-051,FLD-009,FLD-010,FLD-011,FLD-004,FLD-022">' +
+        '<div class="tenant-account-card service"><span>' + escapeHtmlText(currentProduct ? currentProduct.name : '未开通套餐') + ' · 服务状态</span><strong><em class="tenant-service-status ' + serviceMeta.cls + '">' + serviceMeta.text + '</em></strong><small>' + iterationValidity(profile) + '</small></div>' +
         '<div class="tenant-account-card primary"><span>可用分钟</span><strong>' + formatWholeMinutes(pool.availableMinutes) + '</strong><small>大/小模型共用</small></div>' +
         '<div class="tenant-account-card"><span>冻结分钟</span><strong>' + formatWholeMinutes(pool.frozenMinutes) + '</strong><small>任务预占，不可手工扣减</small></div>' +
         '<div class="tenant-account-card"><span>累计消耗</span><strong>' + formatWholeMinutes(pool.consumedMinutes) + '</strong><small>仅统计已接通结算</small></div>' +
       '</div>' +
       '<div class="tenant-recharge-actions">' +
-        (rechargeTypesForProfile(profile).includes('trial_package') ? '<button class="btn btn-primary" data-anno="recharge-trial-entry" data-anno-page="sys-tenant" data-anno-label="试用套餐开通入口" data-anno-kind="action" data-anno-fields="FLD-003,FLD-010,FLD-014,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'trial_package\')">+ 开通试用套餐</button>' : '') +
-        (rechargeTypesForProfile(profile).includes('standard_annual') ? '<button class="btn btn-primary" data-anno="recharge-standard-entry" data-anno-page="sys-tenant" data-anno-label="标准版年包充值入口" data-anno-kind="action" data-anno-fields="FLD-010,FLD-014,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'standard_annual\')">+ 标准版开通</button>' : '') +
-        (rechargeTypesForProfile(profile).includes('call_credit_pack') ? '<button class="btn btn-default" data-anno="recharge-pack-entry" data-anno-page="sys-tenant" data-anno-label="话费充值包入口" data-anno-kind="action" data-anno-fields="FLD-010,FLD-012,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'call_credit_pack\')">+ 话费充值包</button>' : '') +
+        (rechargeTypesForProfile(profile).includes('trial_package') ? '<button class="btn btn-primary" data-anno="recharge-trial-entry" data-anno-page="sys-tenant" data-anno-label="试用套餐开通入口" data-anno-kind="action" data-anno-fields="FLD-005,FLD-010,FLD-014,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'trial_package\')">+ 开通试用套餐</button>' : '') +
+        (rechargeTypesForProfile(profile).includes('standard_annual') ? '<button class="btn btn-primary" data-anno="recharge-standard-entry" data-anno-page="sys-tenant" data-anno-label="标准版年包充值入口" data-anno-kind="action" data-anno-fields="FLD-005,FLD-010,FLD-014,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'standard_annual\')">+ 标准版开通</button>' : '') +
+        (rechargeTypesForProfile(profile).includes('call_credit_pack') ? '<button class="btn btn-default" data-anno="recharge-pack-entry" data-anno-page="sys-tenant" data-anno-label="话费充值包入口" data-anno-kind="action" data-anno-fields="FLD-005,FLD-010,FLD-014,FLD-019,FLD-016" onclick="window.Pages[\'sys-tenant\'].openRechargeForm(\'call_credit_pack\')">+ 话费充值包</button>' : '') +
         '<button class="btn btn-default" data-anno="adjustment-entry" data-anno-page="sys-tenant" data-anno-label="手工调增调减入口" data-anno-kind="action" data-anno-fields="FLD-035,FLD-036,FLD-037" onclick="window.Pages[\'sys-tenant\'].openIterationAdjustmentForm()">手工调整</button>' +
       '</div>' +
       '<div class="tenant-billing-tabs" role="tablist">' +
@@ -1310,13 +1376,13 @@
         '<button class="tenant-billing-tab" role="tab" data-tab="adjustment" onclick="window.Pages[\'sys-tenant\'].switchBillingTab(\'adjustment\')">手工调整流水</button>' +
       '</div>' +
       '<div class="tenant-billing-tab-panel active" data-panel="internal" role="tabpanel">' +
-        '<div class="tenant-record-table-wrap" data-anno="internal-recharge-table" data-anno-page="sys-tenant" data-anno-label="内部充值流水" data-anno-kind="region" data-anno-fields="FLD-024,FLD-025,FLD-026,FLD-027,FLD-028,FLD-029,FLD-030,FLD-031,FLD-032,FLD-033,FLD-034">' +
-          '<table class="tenant-record-table"><thead><tr><th>内部流水号</th><th>充值类型</th><th>数量</th><th>价格</th><th>实际时长</th><th>入账分钟</th><th>调整前后</th><th>操作人</th><th>操作时间</th><th>原因</th><th>状态</th></tr></thead><tbody>' + renderInternalRechargeRows(profile) + '</tbody></table>' +
+        '<div class="tenant-record-table-wrap" data-anno="internal-recharge-table" data-anno-page="sys-tenant" data-anno-label="内部充值流水" data-anno-kind="region" data-anno-fields="FLD-024,FLD-066,FLD-067,FLD-031,FLD-054,FLD-068">' +
+          '<table class="tenant-record-table"><thead><tr><th>内部流水号</th><th>充值类型</th><th>数量</th><th>价格</th><th>实际开始时间</th><th>实际结束时间</th><th>入账分钟</th><th>调整前后</th><th data-anno="recharge-operator-column" data-anno-page="sys-tenant" data-anno-label="流水操作账号" data-anno-kind="field" data-anno-fields="FLD-031,FLD-054">操作人（账号名）</th><th>操作时间</th><th>原因</th><th>状态</th></tr></thead><tbody>' + renderInternalRechargeRows(profile) + '</tbody></table>' +
         '</div>' +
       '</div>' +
       '<div class="tenant-billing-tab-panel" data-panel="adjustment" role="tabpanel">' +
-        '<div class="tenant-record-table-wrap" data-anno="manual-adjustment-table" data-anno-page="sys-tenant" data-anno-label="手工调整流水" data-anno-kind="region" data-anno-fields="FLD-029,FLD-030,FLD-031,FLD-032,FLD-033,FLD-034,FLD-035,FLD-036,FLD-037">' +
-          '<table class="tenant-record-table"><thead><tr><th>调整单号</th><th>方向</th><th>对象</th><th>调整值</th><th>调整前后</th><th>原因</th><th>操作人</th><th>生效时间</th><th>状态</th></tr></thead><tbody>' + renderIterationAdjustmentRows(profile) + '</tbody></table>' +
+        '<div class="tenant-record-table-wrap" data-anno="manual-adjustment-table" data-anno-page="sys-tenant" data-anno-label="手工调整流水" data-anno-kind="region" data-anno-fields="FLD-024,FLD-035,FLD-036,FLD-037,FLD-038,FLD-056,FLD-057,FLD-066,FLD-067,FLD-031,FLD-054,FLD-068">' +
+          '<table class="tenant-record-table"><thead><tr><th>调整单号</th><th>方向</th><th>对象</th><th>调整值</th><th>调整前后</th><th>调整前服务区间</th><th>调整后服务区间</th><th>原因</th><th>操作人（账号名）</th><th>生效时间</th><th>状态</th></tr></thead><tbody>' + renderIterationAdjustmentRows(profile) + '</tbody></table>' +
         '</div>' +
       '</div>';
   }
@@ -1328,10 +1394,10 @@
     var flagText = profile.commercialFlag === 'commercial' ? '商用' : '试用';
     var html = '' +
       '<div class="biz-drawer-backdrop" id="tenantBillingBackdrop" onclick="window.Pages[\'sys-tenant\'].closeBillingDrawer(event)">' +
-        '<div class="biz-drawer tenant-drawer tenant-recharge-drawer" id="tenantBillingDrawer" data-anno="recharge-management-drawer" data-anno-page="sys-tenant" data-anno-label="租户充值管理" data-anno-kind="region" data-anno-fields="FLD-001,FLD-002,FLD-003,FLD-006,FLD-021" onclick="event.stopPropagation()" data-tenant-id="' + profile.id + '">' +
+        '<div class="biz-drawer tenant-drawer tenant-recharge-drawer" id="tenantBillingDrawer" data-anno="recharge-management-drawer" data-anno-page="sys-tenant" data-anno-label="租户充值管理" data-anno-kind="region" data-anno-fields="FLD-012,FLD-013,FLD-005,FLD-010,FLD-004" onclick="event.stopPropagation()" data-tenant-id="' + profile.id + '">' +
           '<div class="biz-drawer-header"><div><span class="biz-drawer-title">充值管理</span><span class="tenant-drawer-subtitle">新充值由系统生成内部流水，不依赖外部充值单号</span></div><span class="biz-drawer-close" onclick="window.Pages[\'sys-tenant\'].closeBillingDrawer()">&#x2715;</span></div>' +
           '<div class="biz-drawer-body">' +
-            '<div class="tenant-iteration-context" data-anno="billing-tenant-context" data-anno-page="sys-tenant" data-anno-label="充值租户上下文" data-anno-kind="region" data-anno-fields="FLD-001,FLD-002,FLD-003">' +
+            '<div class="tenant-iteration-context" data-anno="billing-tenant-context" data-anno-page="sys-tenant" data-anno-label="充值租户上下文" data-anno-kind="region" data-anno-fields="FLD-012,FLD-013,FLD-005">' +
               '<div><span>租户名称</span><strong>' + profile.name + '</strong></div><div><span>租户 ID</span><strong>' + profile.id + '</strong></div><div><span>租户标记</span><strong><em class="tenant-commercial-tag ' + profile.commercialFlag + '">' + flagText + '</em></strong></div>' +
             '</div>' +
             renderRechargeDrawerContent(profile) +
@@ -1413,7 +1479,7 @@
       return '<div class="recharge-product-note"><strong>话费充值包规则</strong><p>' + products.call_credit_pack.usageRule + '</p></div>';
     }
     var product = products.standard_annual || {};
-    return '<div class="recharge-product-note" data-anno="recharge-package-description" data-anno-page="sys-tenant" data-anno-label="标准版服务和话术规则" data-anno-kind="region" data-anno-fields="FLD-047,FLD-048,FLD-049">' +
+    return '<div class="recharge-product-note" data-anno="recharge-package-description" data-anno-page="sys-tenant" data-anno-label="标准版服务和话术规则" data-anno-kind="region" data-anno-fields="FLD-014,FLD-020">' +
       '<strong>标准版服务内容</strong><p>' + (product.serviceItems || []).join('、') + '。</p>' +
       '<p>包含 ' + product.scriptAllowance + ' 套场景话术；' + product.scriptChangeRule + '</p>' +
     '</div>';
@@ -1433,429 +1499,353 @@
 
   function openRechargeForm(productType) {
     if (!requireTenantBillingPermission()) return;
-    closeRechargeForm();
+    closeRechargeForm(null, true);
     var drawer = document.getElementById('tenantBillingDrawer');
-    var tenantId = drawer && drawer.dataset.tenantId;
-    var profile = (getRechargeIteration().tenants || []).find(function (item) { return String(item.id) === String(tenantId); });
-    if (!profile) {
-      showToast('未找到当前租户账户', 'error');
-      return;
-    }
-    if (!Object.prototype.hasOwnProperty.call(getRechargeIteration().products, productType)) {
-      showToast('请选择有效的充值类型', 'error');
-      return;
-    }
-    if (!rechargeTypesForProfile(profile).includes(productType)) {
-      showToast(rechargeTypeMismatchMessage(profile), 'error');
-      return;
-    }
+    var profile = window.RechargeService.profile(drawer && drawer.dataset.tenantId);
+    var S = window.RechargeService;
+    if (!profile || !S.mayManage(profile.id)) { showToast('未找到可操作的租户账户', 'error'); return; }
+    var unresolved = S.outstanding(profile.id);
+    var recovered = unresolved && unresolved.request;
+    if (recovered) productType = recovered.productType;
+    if (!S.productsFor(profile).includes(productType)) { showToast(rechargeTypeMismatchMessage(profile), 'warning'); return; }
     var isPack = productType === 'call_credit_pack';
-    var defaults = rechargeDefaults(profile, productType, 1);
-    var entitlement = profile.entitlement || {};
-    var now = parseIterationDate(getRechargeIteration().simulatedNow);
-    var expires = parseIterationDate(entitlement.expiresAt);
-    var standardBlocked = !isPack && entitlement.status === 'active' && Number.isFinite(expires.getTime()) && expires > now;
-    var packBlocked = isPack && entitlement.status !== 'active';
-    var blockedText = standardBlocked
-      ? ('当前服务套餐已开通且尚未到期。' + (profile.commercialFlag === 'commercial' ? '可购买话费充值包增加分钟。' : '如需调整时长或分钟，可使用手工调整。'))
-      : (packBlocked ? '话费充值包仅能在服务有效期内购买，当前租户不可生效。' : '');
-    var effectiveAt = isPack ? entitlement.effectiveAt : getRechargeIteration().simulatedNow;
-    var expiresAt = isPack ? entitlement.expiresAt : addIterationDays(effectiveAt, defaults.durationDays);
-    var html = '' +
-      '<div class="modal-overlay recharge-form-backdrop" id="rechargeFormBackdrop" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm(event)">' +
-        '<div class="recharge-form-modal" id="rechargeFormModal" data-tenant-id="' + profile.id + '" data-anno="recharge-product-form" data-anno-page="sys-tenant" data-anno-label="套餐开通与话费充值表单" data-anno-kind="region" data-anno-fields="FLD-010,FLD-011,FLD-012,FLD-013,FLD-014,FLD-015,FLD-016,FLD-017,FLD-018,FLD-019" onclick="event.stopPropagation()">' +
-          '<div class="tenant-form-modal-header"><div><div class="tenant-form-modal-title">新增充值</div><div class="recharge-form-subtitle">' + profile.name + ' · ' + profile.id + '</div></div><button class="tenant-form-modal-close" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm()">✕</button></div>' +
-          '<div class="recharge-form-body">' +
-            (blockedText ? '<div class="recharge-blocked-notice">' + blockedText + '</div>' : '') +
-            '<div class="recharge-field" data-anno="recharge-type-field" data-anno-page="sys-tenant" data-anno-label="充值类型" data-anno-kind="region" data-anno-fields="FLD-010"><label>充值类型</label><div class="tenant-radio-group">' +
-              rechargeTypesForProfile(profile).map(function (type) {
-                return '<label class="tenant-radio-label"><input type="radio" name="rechargeProductType" value="' + type + '"' + (productType === type ? ' checked' : '') + ' onchange="window.Pages[\'sys-tenant\'].openRechargeForm(this.value)"> ' + getRechargeIteration().products[type].name + '</label>';
-              }).join('') +
-            '</div></div>' +
-            '<div class="recharge-form-grid">' +
-              '<div class="recharge-field" data-anno="recharge-price-field" data-anno-page="sys-tenant" data-anno-label="实际套餐价格" data-anno-kind="region" data-anno-fields="FLD-011,FLD-028,FLD-050"><label for="rechargePrice">套餐价格（本次总价）</label><div class="recharge-input-unit"><input id="rechargePrice" type="number" min="0" step="0.01" value="' + defaults.price.toFixed(2) + '" data-default-price="' + defaults.price + '" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(false)"><span>元</span></div><small>默认总价 <b id="rechargeDefaultPrice">' + formatRecordMoney(defaults.price) + '</b>，可手工编辑</small></div>' +
-              '<div class="recharge-field" id="rechargeQuantityField" data-anno="recharge-quantity-field" data-anno-page="sys-tenant" data-anno-label="充值包数量" data-anno-kind="region" data-anno-fields="FLD-012" style="display:' + (isPack ? 'block' : 'none') + '"><label>购买数量</label><div class="recharge-input-unit"><input id="rechargeQuantity" type="number" min="1" step="1" value="1" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(true)"><span>包</span></div><small>每包默认 3,500 分钟</small></div>' +
-              '<div class="recharge-field" data-anno="recharge-duration-field" data-anno-page="sys-tenant" data-anno-label="实际使用时长" data-anno-kind="region" data-anno-fields="FLD-013,FLD-014"><label>实际使用时长</label><div class="recharge-input-unit"><input id="rechargeActualDays" type="number" min="1" step="1" value="' + defaults.durationDays + '" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(false)"><span>天</span></div><small>默认值：<b id="rechargeDefaultDays">' + defaults.durationDays + '</b> 天，可手工编辑</small></div>' +
-              '<div class="recharge-field" data-anno="recharge-minutes-field" data-anno-page="sys-tenant" data-anno-label="实际入账分钟" data-anno-kind="region" data-anno-fields="FLD-015,FLD-016"><label>实际入账分钟</label><div class="recharge-input-unit"><input id="rechargeActualMinutes" type="number" min="1" step="1" value="' + defaults.creditMinutes + '" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(false)"><span>分钟</span></div><small>默认值：<b id="rechargeDefaultMinutes">' + defaults.creditMinutes + '</b> 分钟，可手工编辑</small></div>' +
-            '</div>' +
-            '<div class="recharge-field" data-anno="recharge-reason-field" data-anno-page="sys-tenant" data-anno-label="充值偏离原因" data-anno-kind="region" data-anno-fields="FLD-017"><label>调整原因 <em id="rechargeReasonRequired" class="recharge-required-mark"></em></label><textarea id="rechargeDeviationReason" rows="3" placeholder="实际价格、天数或分钟偏离默认值时必填" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(false)"></textarea></div>' +
-            '<div class="recharge-preview" data-anno="recharge-effect-preview" data-anno-page="sys-tenant" data-anno-label="充值生效预览" data-anno-kind="region" data-anno-fields="FLD-018,FLD-019,FLD-020,FLD-021"><div><span>预计生效</span><strong id="rechargePreviewEffective">' + (effectiveAt || '—') + '</strong></div><div><span>预计失效</span><strong id="rechargePreviewExpires">' + (expiresAt || '—') + '</strong></div><div><span>分钟变化</span><strong id="rechargePreviewMinutes">' + formatWholeMinutes(profile.unifiedMinutePool.availableMinutes) + ' → ' + formatWholeMinutes(profile.unifiedMinutePool.availableMinutes + defaults.creditMinutes) + '</strong></div></div>' +
-            renderProductDescription(productType) +
-            '<div class="recharge-validation" id="rechargeValidation" aria-live="polite"></div>' +
-            '<div class="recharge-write-failure" id="rechargeWriteFailure" style="display:none;"><strong>写账失败，账户未发生变化</strong><span>请保留当前输入后重试。</span><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].retryRechargeWrite()">重试写账</button></div>' +
-          '</div>' +
-          '<div class="tenant-form-modal-footer recharge-form-footer"><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateRechargeWriteFailure()"' + (blockedText ? ' disabled' : '') + '>演示写账失败</button><span class="recharge-footer-spacer"></span><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm()">取消</button><button class="btn btn-primary" id="rechargeSubmitButton" data-anno="recharge-submit-action" data-anno-page="sys-tenant" data-anno-label="确认充值并生成内部流水" data-anno-kind="action" data-anno-fields="FLD-014,FLD-016,FLD-017,FLD-024" onclick="window.Pages[\'sys-tenant\'].submitRechargeForm()"' + (blockedText ? ' disabled' : '') + '>确认充值</button></div>' +
-        '</div>' +
-      '</div>';
+    var defaults = S.defaults(profile, productType, recovered ? recovered.quantity : 1);
+    var currentStatus = S.status(profile.entitlement);
+    var blocked = isPack ? currentStatus !== 'active' : ['active', 'pending', 'invalid'].includes(currentStatus);
+    var blockedText = blocked ? (currentStatus === 'invalid' ? '租户服务时间异常，请核对账户。' : (isPack ? '话费充值包仅限有效商用服务。' : '当前服务有效或待生效，不可重复开通；请使用手工调整。')) : '';
+    var start = recovered ? recovered.actualStartAt : S.format(S.now());
+    var end = recovered ? recovered.actualEndAt : (isPack ? profile.entitlement.expiresAt : S.addDays(start, defaults.durationDays));
+    var html = '<div class="modal-overlay recharge-form-backdrop" id="rechargeFormBackdrop" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm(event)">' +
+      '<div class="recharge-form-modal" id="rechargeFormModal" data-tenant-id="' + profile.id + '" onclick="event.stopPropagation()">' +
+        '<div class="tenant-form-modal-header"><div><div class="tenant-form-modal-title">新增充值</div><div class="recharge-form-subtitle">' + escapeHtmlText(profile.name) + ' · 时间统一为北京时间（日期、时分）</div></div><button class="tenant-form-modal-close" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm()">✕</button></div>' +
+        '<div class="recharge-form-body">' +
+          '<div class="recharge-field"><label>充值类型</label><div class="tenant-radio-group">' +
+            S.productsFor(profile).map(function (type) { return '<label class="tenant-radio-label"><input type="radio" name="rechargeProductType" value="' + type + '"' + (type === productType ? ' checked' : '') + ' onchange="window.Pages[\'sys-tenant\'].openRechargeForm(this.value)"> ' + getRechargeIteration().products[type].name + '</label>'; }).join('') +
+          '</div></div><div class="recharge-form-grid">' +
+          '<div class="recharge-field"><label for="rechargePrice">套餐价格（本次总价）</label><div class="recharge-input-unit"><input id="rechargePrice" type="number" min="0" step="0.01" value="' + (recovered ? recovered.actualPrice : defaults.price) + '"' + ' data-anno="recharge-price-field" data-anno-page="sys-tenant" data-anno-label="实际套餐价格" data-anno-kind="field" data-anno-fields="FLD-050"' + ' oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(\'price\')"><span>元</span></div><small>默认总价 <b id="rechargeDefaultPrice">' + formatRecordMoney(defaults.price) + '</b>，可手工编辑</small></div>' +
+          '<div class="recharge-field" style="display:' + (isPack ? 'block' : 'none') + '"><label for="rechargeQuantity">购买数量</label><div class="recharge-input-unit"><input id="rechargeQuantity" type="number" min="1" step="1" value="' + defaults.quantity + '"' + ' data-anno="recharge-quantity-field" data-anno-page="sys-tenant" data-anno-label="充值包数量" data-anno-kind="field" data-anno-fields="FLD-019"' + ' oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(\'quantity\')"><span>包</span></div><small>每包默认 1,000 元 / 3,500 分钟</small></div>' +
+          '<div class="recharge-field"><label for="rechargeStartAt">开始时间 <em class="recharge-required-mark">必填</em></label><input class="recharge-datetime" id="rechargeStartAt" type="datetime-local" step="60" required value="' + S.input(start) + '"' + ' data-anno="recharge-start-at" data-anno-page="sys-tenant" data-anno-label="充值开始时间" data-anno-kind="field" data-anno-fields="FLD-052"' + ' oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(\'start\')"><small>' + (isPack ? '在租户服务区间内，仅作记录，不延迟分钟入账' : '允许未来开始，开始前不能发起新外呼') + '</small></div>' +
+          '<div class="recharge-field"><label for="rechargeEndAt">结束时间 <em class="recharge-required-mark">' + (isPack ? '跟随租户' : '必填') + '</em></label><input class="recharge-datetime" id="rechargeEndAt" type="datetime-local" step="60" required value="' + S.input(end) + '"' + (isPack ? ' readonly' : '') + ' data-anno="recharge-end-at" data-anno-page="sys-tenant" data-anno-label="充值结束时间" data-anno-kind="field" data-anno-fields="FLD-053"' + ' oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(\'end\')"><small>' + (isPack ? '只读，不延长租户服务；不做分包管理' : '默认开始后 ' + defaults.durationDays + ' 天；手工修改后不再自动覆盖') + '</small></div>' +
+          '<div class="recharge-field"><label for="rechargeActualMinutes">实际入账分钟</label><div class="recharge-input-unit"><input id="rechargeActualMinutes" type="number" min="1" step="1" value="' + (recovered ? recovered.actualCreditMinutes : defaults.creditMinutes) + '"' + ' data-anno="recharge-minutes-field" data-anno-page="sys-tenant" data-anno-label="实际入账分钟" data-anno-kind="field" data-anno-fields="FLD-016"' + ' oninput="window.Pages[\'sys-tenant\'].updateRechargePreview(\'minutes\')"><span>分钟</span></div><small>默认 <b id="rechargeDefaultMinutes">' + defaults.creditMinutes + '</b> 分钟；成功即入统一池</small></div></div>' +
+          '<div class="recharge-field"><label for="rechargeDeviationReason">调整原因 <em id="rechargeReasonRequired" class="recharge-required-mark"></em></label><textarea id="rechargeDeviationReason" rows="2"' + ' data-anno="recharge-reason-field" data-anno-page="sys-tenant" data-anno-label="充值偏离原因" data-anno-kind="field" data-anno-fields="FLD-017"' + ' placeholder="价格、区间跨度或分钟偏离默认值时必填" oninput="window.Pages[\'sys-tenant\'].updateRechargePreview()">' + escapeHtmlText(recovered ? recovered.reason : '') + '</textarea></div>' +
+          '<div class="recharge-preview"><div><span>本次开始时间</span><strong id="rechargePreviewEffective"></strong></div><div><span>本次结束时间</span><strong id="rechargePreviewExpires"></strong></div><div><span>提交后服务状态</span><strong id="rechargePreviewStatus"></strong></div><div class="recharge-preview-wide"><span>可用分钟变化（成功即入账）</span><strong id="rechargePreviewMinutes"></strong></div></div>' +
+          renderProductDescription(productType) +
+        '</div><div class="recharge-form-feedback">' +
+          '<div class="recharge-validation" id="rechargeValidation" role="alert" tabindex="-1" aria-live="polite"></div>' +
+          '<div class="recharge-write-failure" id="rechargeWriteFailure" style="display:none"><span id="rechargeWriteMessage"></span><button id="rechargeRecoveryButton" class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].retryRechargeWrite()">重试写账</button></div>' +
+        '</div><div class="tenant-form-modal-footer recharge-form-footer"><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateRechargeWriteFailure()">演示失败</button><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateRechargeConflict()">演示冲突</button><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateRechargeUnknown()">演示结果待核对</button><span class="recharge-footer-spacer"></span><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].closeRechargeForm()">取消</button><button class="btn btn-primary" id="rechargeSubmitButton"' + ' data-anno="recharge-submit-action" data-anno-page="sys-tenant" data-anno-label="确认充值并生成内部流水" data-anno-kind="action" data-anno-fields="FLD-052,FLD-053,FLD-016,FLD-017,FLD-024"' + ' onclick="window.Pages[\'sys-tenant\'].submitRechargeForm()">确认充值</button></div>' +
+      '</div></div>';
     document.body.insertAdjacentHTML('beforeend', html);
-    updateRechargePreview(false);
+    var modal = document.getElementById('rechargeFormModal');
+    modal.dataset.accountVersion = profile.unifiedMinutePool.accountVersion;
+    modal.dataset.actorId = S.auth().id;
+    modal.dataset.businessKey = unresolved ? unresolved.businessKey : S.businessKey('recharge');
+    modal.dataset.blocked = blocked ? 'true' : 'false';
+    modal._dirty = {};
+    updateRechargePreview();
+    if (unresolved) showRechargeWriteResult({ status: 'unknown' });
+    else {
+      setRechargeBusy(false);
+      if (blockedText) {
+        modal.dataset.validationShown = 'true';
+        showRechargeValidation([blockedText]);
+      }
+    }
   }
 
-  function closeRechargeForm(event) {
+  function closeRechargeForm(event, force) {
     if (event && event.target !== event.currentTarget) return;
+    var modal = document.getElementById('rechargeFormModal');
+    if (!force && modal && modal.dataset.submitState === 'unknown') { showToast('请先核对本次内部流水，避免重复充值', 'warning'); return; }
     var backdrop = document.getElementById('rechargeFormBackdrop');
     if (backdrop) backdrop.remove();
   }
 
-  function updateRechargePreview(quantityChanged) {
-    var profile = getRechargeFormProfile();
-    if (!profile) return;
-    var typeInput = document.querySelector('input[name="rechargeProductType"]:checked');
-    var productType = typeInput ? typeInput.value : 'standard_annual';
-    var quantityInput = document.getElementById('rechargeQuantity');
-    var quantity = productType === 'call_credit_pack' ? Number(quantityInput && quantityInput.value || 0) : 1;
-    var oldDefaultMinutes = Number(document.getElementById('rechargeDefaultMinutes') && document.getElementById('rechargeDefaultMinutes').textContent || 0);
-    var defaults = rechargeDefaults(profile, productType, quantity || 1);
-    var actualMinutesInput = document.getElementById('rechargeActualMinutes');
-    if (quantityChanged && actualMinutesInput && Number(actualMinutesInput.value) === oldDefaultMinutes) actualMinutesInput.value = defaults.creditMinutes;
-    var defaultMinutes = document.getElementById('rechargeDefaultMinutes');
-    if (defaultMinutes) defaultMinutes.textContent = defaults.creditMinutes;
-    var price = document.getElementById('rechargePrice');
-    if (price) {
-      if (quantityChanged && Number(price.value) === Number(price.dataset.defaultPrice)) price.value = defaults.price.toFixed(2);
-      price.dataset.defaultPrice = defaults.price;
-    }
-    var defaultPrice = document.getElementById('rechargeDefaultPrice');
-    if (defaultPrice) defaultPrice.textContent = formatRecordMoney(defaults.price);
-    var actualDays = Number(document.getElementById('rechargeActualDays') && document.getElementById('rechargeActualDays').value || 0);
-    var actualMinutes = Number(actualMinutesInput && actualMinutesInput.value || 0);
-    var defaultDays = Number(document.getElementById('rechargeDefaultDays') && document.getElementById('rechargeDefaultDays').textContent || 0);
-    var deviated = actualDays !== defaultDays || actualMinutes !== defaults.creditMinutes || Number(price && price.value) !== defaults.price;
-    var required = document.getElementById('rechargeReasonRequired');
-    if (required) required.textContent = deviated ? '必填' : '选填';
-    var entitlement = profile.entitlement || {};
-    var effectiveAt = productType === 'call_credit_pack' ? entitlement.effectiveAt : getRechargeIteration().simulatedNow;
-    var expiresAt = productType === 'call_credit_pack' ? entitlement.expiresAt : (actualDays > 0 ? addIterationDays(effectiveAt, actualDays) : '—');
-    var effectiveEl = document.getElementById('rechargePreviewEffective');
-    var expiresEl = document.getElementById('rechargePreviewExpires');
-    var minutesEl = document.getElementById('rechargePreviewMinutes');
-    if (effectiveEl) effectiveEl.textContent = effectiveAt || '—';
-    if (expiresEl) expiresEl.textContent = expiresAt || '—';
-    if (minutesEl) minutesEl.textContent = formatWholeMinutes(profile.unifiedMinutePool.availableMinutes) + ' → ' + formatWholeMinutes(profile.unifiedMinutePool.availableMinutes + (Number.isFinite(actualMinutes) ? actualMinutes : 0));
-  }
-
-  function isPositiveInteger(value) {
-    return Number.isInteger(value) && value > 0;
-  }
+  function isPositiveInteger(value) { return Number.isSafeInteger(value) && value > 0; }
 
   function collectRechargeFormData() {
-    var profile = getRechargeFormProfile();
-    var typeInput = document.querySelector('input[name="rechargeProductType"]:checked');
-    var productType = typeInput ? typeInput.value : 'standard_annual';
-    var quantity = productType === 'call_credit_pack' ? Number(document.getElementById('rechargeQuantity').value) : 1;
-    var defaults = rechargeDefaults(profile, productType, quantity || 1);
+    var modal = document.getElementById('rechargeFormModal');
+    if (!modal) return null;
+    var type = document.querySelector('input[name="rechargeProductType"]:checked');
+    var typeValue = type ? type.value : '';
+    function value(id) { var el = document.getElementById(id); return el ? el.value : ''; }
     return {
-      profile: profile,
-      productType: productType,
-      quantity: quantity,
-      defaults: defaults,
-      actualDurationDays: Number(document.getElementById('rechargeActualDays').value),
-      actualCreditMinutes: Number(document.getElementById('rechargeActualMinutes').value),
-      actualPrice: Number(document.getElementById('rechargePrice').value),
-      priceText: document.getElementById('rechargePrice').value.trim(),
-      reason: document.getElementById('rechargeDeviationReason').value.trim()
+      tenantId: modal.dataset.tenantId, actorId: modal.dataset.actorId, businessKey: modal.dataset.businessKey,
+      expectedVersion: modal.dataset.accountVersion, productType: typeValue,
+      quantity: typeValue === 'call_credit_pack' ? Number(value('rechargeQuantity')) : 1,
+      actualStartAt: value('rechargeStartAt').replace('T', ' '), actualEndAt: value('rechargeEndAt').replace('T', ' '),
+      actualCreditMinutes: Number(value('rechargeActualMinutes')), actualPrice: Number(value('rechargePrice')),
+      priceText: value('rechargePrice').trim(), reason: value('rechargeDeviationReason').trim()
     };
   }
 
-  function validateRechargeForm(data) {
-    var errors = [];
-    if (!Object.prototype.hasOwnProperty.call(getRechargeIteration().products, data.productType)) errors.push('请选择有效的充值类型');
-    if (!rechargeTypesForProfile(data.profile).includes(data.productType)) errors.push(rechargeTypeMismatchMessage(data.profile));
-    if (!isPositiveInteger(data.quantity)) errors.push('购买数量必须为大于 0 的整数');
-    if (!isPositiveInteger(data.actualDurationDays)) errors.push('实际使用时长必须为大于 0 的整数');
-    if (!isPositiveInteger(data.actualCreditMinutes)) errors.push('实际入账分钟必须为大于 0 的整数');
-    if (!/^\d+(\.\d{1,2})?$/.test(data.priceText) || !Number.isFinite(data.actualPrice) || data.actualPrice < 0) errors.push('套餐价格须为不小于 0 的金额，最多保留两位小数');
-    var deviated = data.actualDurationDays !== data.defaults.durationDays || data.actualCreditMinutes !== data.defaults.creditMinutes || data.actualPrice !== data.defaults.price;
-    if (deviated && !data.reason) errors.push('实际值偏离默认值时必须填写调整原因');
-    if (data.productType === 'call_credit_pack') {
-      if (!data.profile || data.profile.entitlement.status !== 'active') errors.push('话费充值包仅能在服务有效期内购买');
-      if (data.actualDurationDays > remainingServiceDays(data.profile)) errors.push('充值包使用时长不能超过当前服务剩余天数');
+  function updateRechargePreview(changed) {
+    var modal = document.getElementById('rechargeFormModal'), S = window.RechargeService;
+    if (!modal || ['submitting', 'unknown'].includes(modal.dataset.submitState)) return;
+    var request = collectRechargeFormData(), p = S.profile(request.tenantId);
+    var d = S.defaults(p, request.productType, request.quantity);
+    var dirty = modal._dirty || (modal._dirty = {});
+    if (changed) dirty[changed] = true;
+    if (changed === 'quantity') {
+      if (!dirty.price && Number.isFinite(d.price)) document.getElementById('rechargePrice').value = d.price;
+      if (!dirty.minutes && Number.isFinite(d.creditMinutes)) document.getElementById('rechargeActualMinutes').value = d.creditMinutes;
     }
-    if (data.productType !== 'call_credit_pack' && data.profile && data.profile.entitlement.status === 'active' && remainingServiceDays(data.profile) > 0) errors.push('当前服务套餐已生效，请勿重复开通');
-    return errors;
+    if (changed === 'start' && request.productType !== 'call_credit_pack' && !dirty.end && S.minuteInput(request.actualStartAt)) {
+      document.getElementById('rechargeEndAt').value = S.input(S.addDays(request.actualStartAt, d.durationDays));
+    }
+    document.getElementById('rechargeDefaultMinutes').textContent = Number.isFinite(d.creditMinutes) ? d.creditMinutes : '—';
+    document.getElementById('rechargeDefaultPrice').textContent = Number.isFinite(d.price) ? formatRecordMoney(d.price) : '—';
+    var v = S.previewRecharge(collectRechargeFormData());
+    document.getElementById('rechargeReasonRequired').textContent = v.deviated ? '必填' : '选填';
+    document.getElementById('rechargePreviewEffective').textContent = v.effectiveAt || '请填写有效开始时间';
+    document.getElementById('rechargePreviewExpires').textContent = v.expiresAt || '请填写有效结束时间';
+    document.getElementById('rechargePreviewStatus').textContent = S.statusText(v.status);
+    document.getElementById('rechargePreviewMinutes').textContent = formatWholeMinutes(v.beforeValue) + ' → ' + (Number.isSafeInteger(v.afterValue) ? formatWholeMinutes(v.afterValue) : '输入无效');
+    if (modal.dataset.validationShown === 'true') {
+      showRechargeValidation(v.errors);
+    } else if (changed === 'start' || changed === 'end') {
+      var r = collectRechargeFormData();
+      showRechargeValidation(S.minuteInput(r.actualStartAt) && S.minuteInput(r.actualEndAt) && S.parse(r.actualEndAt) <= S.parse(r.actualStartAt) ? ['结束时间必须晚于开始时间'] : []);
+    }
   }
 
   function showRechargeValidation(errors) {
     var container = document.getElementById('rechargeValidation');
     if (!container) return;
-    container.innerHTML = errors.length ? '<strong>请检查以下内容：</strong><ul><li>' + errors.join('</li><li>') + '</li></ul>' : '';
+    container.innerHTML = errors.length ? '<strong>请检查以下内容：</strong><ul><li>' + errors.map(escapeHtmlText).join('</li><li>') + '</li></ul>' : '';
     container.classList.toggle('visible', errors.length > 0);
   }
 
-  function nextInternalRechargeNo() {
-    var datePart = getRechargeIteration().simulatedNow.slice(0, 10).replace(/-/g, '');
-    var sequence = (getRechargeIteration().rechargeRecords || []).length + 1;
-    return 'RC' + datePart + String(sequence).padStart(4, '0');
+  function setRechargeBusy(busy) {
+    var modal = document.getElementById('rechargeFormModal');
+    if (!modal) return;
+    modal.querySelectorAll('.recharge-form-body input, .recharge-form-body textarea, .recharge-demo-fail').forEach(function (el) { el.disabled = busy; });
+    var button = document.getElementById('rechargeSubmitButton');
+    button.disabled = busy || modal.dataset.blocked === 'true';
+    button.textContent = busy ? '处理中…' : (modal.dataset.blocked === 'true' ? '暂不可充值' : '确认充值');
   }
 
-  function executeRechargeWrite(data) {
-    if (!requireTenantBillingPermission()) return null;
-    var profile = data.profile;
-    var pool = profile.unifiedMinutePool;
-    var beforeValue = Number(pool.availableMinutes || 0);
-    var afterValue = beforeValue + data.actualCreditMinutes;
-    var now = getRechargeIteration().simulatedNow;
-    if (data.productType === 'standard_annual' || data.productType === 'trial_package') {
-      profile.entitlement.productType = data.productType;
-      profile.entitlement.status = 'active';
-      profile.entitlement.effectiveAt = now;
-      profile.entitlement.expiresAt = addIterationDays(now, data.actualDurationDays);
-      profile.entitlement.durationDays = data.actualDurationDays;
-      if (profile.usageState === 'expired') profile.usageState = 'loaded';
+  function showRechargeWriteResult(result) {
+    var modal = document.getElementById('rechargeFormModal'), S = window.RechargeService;
+    if (!modal) return;
+    if (result.status === 'success') {
+      var p = S.profile(modal.dataset.tenantId);
+      closeRechargeForm(null, true);
+      var drawer = document.getElementById('tenantBillingBackdrop'); if (drawer) drawer.remove();
+      showBillingDrawer(p.name); refreshTenantTable();
+      showToast('充值已入账，内部流水 ' + result.record.internalNo, 'success'); return;
     }
-    pool.availableMinutes = afterValue;
-    pool.accountVersion = profile.id.slice(-4) + '-MP-' + String(Date.now()).slice(-6);
-    var product = getRechargeIteration().products[data.productType];
-    var record = {
-      internalNo: nextInternalRechargeNo(), tenantId: profile.id, tenantName: profile.name,
-      productType: data.productType, productName: product.name, quantity: data.quantity,
-      price: data.actualPrice, defaultPrice: data.defaults.price, actualDurationDays: data.actualDurationDays,
-      actualCreditMinutes: data.actualCreditMinutes, beforeValue: beforeValue, afterValue: afterValue,
-      valueUnit: '分钟', operatorName: window.getDemoAuth().displayName,
-      operatedAt: now, reason: data.reason || '使用默认值', status: 'effective'
-    };
-    getRechargeIteration().rechargeRecords.unshift(record);
-    return record;
+    modal.dataset.submitState = result.status;
+    setRechargeBusy(result.status === 'unknown');
+    var failure = document.getElementById('rechargeWriteFailure'), recovery = document.getElementById('rechargeRecoveryButton');
+    failure.style.display = ['unknown', 'failed'].includes(result.status) ? 'flex' : 'none';
+    if (result.status === 'conflict') {
+      modal.dataset.accountVersion = result.version;
+      updateRechargePreview();
+      showRechargeValidation(['账户版本已变化，已刷新预览。请核对实际起止和最新分钟后重新确认。']);
+    } else if (result.status === 'unknown') {
+      document.getElementById('rechargeWriteMessage').textContent = '本次结果待核对，请先查询同次内部流水。不能更换标识重复充值。';
+      recovery.textContent = '核对本次流水'; recovery.disabled = false;
+      document.getElementById('rechargeSubmitButton').textContent = '请先核对结果';
+    } else {
+      showRechargeValidation(result.errors || ['未成功，请重试']);
+      document.getElementById('rechargeWriteMessage').textContent = (result.errors || []).join('；');
+      recovery.textContent = '按同次标识重试'; recovery.disabled = false;
+    }
   }
 
   function submitRechargeForm() {
     if (!requireTenantBillingPermission()) return;
-    var data = collectRechargeFormData();
-    var errors = validateRechargeForm(data);
-    showRechargeValidation(errors);
-    if (errors.length) {
-      showToast(errors[0], 'warning');
+    var modal = document.getElementById('rechargeFormModal');
+    if (!modal || ['submitting', 'unknown'].includes(modal.dataset.submitState)) return;
+    var request = collectRechargeFormData(), v = window.RechargeService.previewRecharge(request);
+    modal.dataset.validationShown = 'true';
+    showRechargeValidation(v.errors);
+    if (v.errors.length) {
+      document.getElementById('rechargeValidation').focus({ preventScroll: true });
       return;
     }
-    if (getRechargeIteration().demoStates.failNextRecharge) {
-      getRechargeIteration().demoStates.failNextRecharge = false;
-      var failure = document.getElementById('rechargeWriteFailure');
-      if (failure) failure.style.display = 'flex';
-      showToast('写账失败，账户未发生变化', 'error');
-      return;
-    }
-    var button = document.getElementById('rechargeSubmitButton');
-    if (button) { button.disabled = true; button.textContent = '处理中…'; }
-    var submittedModal = document.getElementById('rechargeFormModal');
+    modal.dataset.submitState = 'submitting'; setRechargeBusy(true);
+    document.getElementById('rechargeWriteFailure').style.display = 'none';
     setTimeout(function () {
-      if (document.getElementById('rechargeFormModal') !== submittedModal || !requireTenantBillingPermission()) return;
-      var record = executeRechargeWrite(data);
-      if (!record) return;
-      closeRechargeForm();
-      var backdrop = document.getElementById('tenantBillingBackdrop');
-      if (backdrop) backdrop.remove();
-      showBillingDrawer(data.profile.name);
-      refreshTenantTable();
-      showToast('充值已生效，内部流水 ' + record.internalNo, 'success');
+      if (document.getElementById('rechargeFormModal') !== modal) return;
+      showRechargeWriteResult(window.RechargeService.commitRecharge(request));
     }, 360);
   }
 
-  function simulateRechargeWriteFailure() {
-    if (!requireTenantBillingPermission()) return;
-    getRechargeIteration().demoStates.failNextRecharge = true;
-    submitRechargeForm();
+  function simulateRechargeWriteFailure() { getRechargeIteration().demoStates.failNextRecharge = true; submitRechargeForm(); }
+  function simulateRechargeConflict() {
+    var p = getRechargeFormProfile(); if (!p || !requireTenantBillingPermission()) return;
+    p.unifiedMinutePool.accountVersion += '-CONFLICT'; submitRechargeForm();
   }
-
+  function simulateRechargeUnknown() { getRechargeIteration().demoStates.unknownNextRecharge = true; submitRechargeForm(); }
   function retryRechargeWrite() {
-    var failure = document.getElementById('rechargeWriteFailure');
-    if (failure) failure.style.display = 'none';
-    submitRechargeForm();
-  }
-
-  function adjustmentCurrentValue(profile, target) {
-    if (target === 'duration_days') return Number(profile.entitlement && profile.entitlement.durationDays || 0);
-    return Number(profile.unifiedMinutePool && profile.unifiedMinutePool.availableMinutes || 0);
-  }
-
-  function adjustmentUnit(target) {
-    return target === 'duration_days' ? '天' : '分钟';
-  }
-
-  function adjustmentMaxDecrease(profile, target) {
-    var current = adjustmentCurrentValue(profile, target);
-    return Math.max(0, current);
+    var modal = document.getElementById('rechargeFormModal'); if (!modal) return;
+    if (modal.dataset.submitState === 'unknown') {
+      var result = window.RechargeService.reconcile(modal.dataset.businessKey);
+      if (result.status === 'not_found') { modal.dataset.submitState = 'failed'; setRechargeBusy(false); showRechargeValidation(['已核对本次尚未成功，可保留同次标识重试']); }
+      else showRechargeWriteResult(result);
+    } else submitRechargeForm();
   }
 
   function getIterationAdjustmentProfile() {
     var modal = document.getElementById('iterationAdjustmentModal');
-    var tenantId = modal && modal.dataset.tenantId;
-    return (getRechargeIteration().tenants || []).find(function (item) { return String(item.id) === String(tenantId); }) || null;
+    return window.RechargeService.profile(modal && modal.dataset.tenantId);
   }
-
-  function openIterationAdjustmentForm() {
-    if (!requireTenantBillingPermission()) return;
-    closeIterationAdjustmentForm();
-    var drawer = document.getElementById('tenantBillingDrawer');
-    var tenantId = drawer && drawer.dataset.tenantId;
-    var profile = (getRechargeIteration().tenants || []).find(function (item) { return String(item.id) === String(tenantId); });
-    if (!profile) {
-      showToast('未找到当前租户账户', 'error');
-      return;
-    }
-    var current = adjustmentCurrentValue(profile, 'available_minutes');
-    var maxDecrease = adjustmentMaxDecrease(profile, 'available_minutes');
-    var html = '' +
-      '<div class="modal-overlay adjustment-form-backdrop" id="iterationAdjustmentBackdrop" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm(event)">' +
-        '<div class="iteration-adjustment-modal" id="iterationAdjustmentModal" data-tenant-id="' + profile.id + '" data-account-version="' + profile.unifiedMinutePool.accountVersion + '" data-anno="iteration-adjustment-form" data-anno-page="sys-tenant" data-anno-label="使用时长与可用分钟手工调整" data-anno-kind="region" data-anno-fields="FLD-035,FLD-036,FLD-037,FLD-038,FLD-039,FLD-040" onclick="event.stopPropagation()">' +
-          '<div class="tenant-form-modal-header"><div><div class="tenant-form-modal-title">手工调整</div><div class="recharge-form-subtitle">' + profile.name + ' · 账户版本 ' + profile.unifiedMinutePool.accountVersion + '</div></div><button class="tenant-form-modal-close" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm()">✕</button></div>' +
-          '<div class="recharge-form-body">' +
-            '<div class="adjustment-choice-grid">' +
-              '<div class="recharge-field" data-anno="adjustment-direction-field" data-anno-page="sys-tenant" data-anno-label="调整方向" data-anno-kind="region" data-anno-fields="FLD-035"><label>调整方向</label><div class="tenant-radio-group"><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentDirection" value="increase" checked onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 调增</label><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentDirection" value="decrease" onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 调减</label></div></div>' +
-              '<div class="recharge-field" data-anno="adjustment-target-field" data-anno-page="sys-tenant" data-anno-label="调整对象" data-anno-kind="region" data-anno-fields="FLD-036"><label>调整对象</label><div class="tenant-radio-group"><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentTarget" value="available_minutes" checked onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 可用分钟</label><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentTarget" value="duration_days" onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 使用时长</label></div></div>' +
-            '</div>' +
-            '<div class="adjustment-account-snapshot" data-anno="adjustment-boundary-state" data-anno-page="sys-tenant" data-anno-label="调整边界与冻结保护" data-anno-kind="region" data-anno-fields="FLD-022,FLD-039,FLD-040"><div><span>当前值</span><strong id="adjustmentCurrentValue">' + formatWholeMinutes(current) + '</strong></div><div><span>最多可调减</span><strong id="adjustmentMaxDecrease">' + formatWholeMinutes(maxDecrease) + '</strong></div><div><span>冻结分钟</span><strong>' + formatWholeMinutes(profile.unifiedMinutePool.frozenMinutes) + '</strong><small>调整不会修改</small></div></div>' +
-            '<div class="adjustment-input-grid">' +
-              '<div class="recharge-field" data-anno="adjustment-value-field" data-anno-page="sys-tenant" data-anno-label="手工调整值" data-anno-kind="region" data-anno-fields="FLD-037"><label>调整值</label><div class="recharge-input-unit"><input id="iterationAdjustmentValue" type="number" min="1" step="1" placeholder="请输入大于 0 的整数" oninput="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"><span id="iterationAdjustmentUnit">分钟</span></div></div>' +
-              '<div class="recharge-field" data-anno="adjustment-result-preview" data-anno-page="sys-tenant" data-anno-label="手工调整前后值预览" data-anno-kind="region" data-anno-fields="FLD-029,FLD-030"><label>结果预览</label><div class="recharge-readonly" id="iterationAdjustmentPreview">' + formatWholeMinutes(current) + ' → —</div><small id="iterationAdjustmentZeroNotice" style="display:none;">归零后服务将到期，不能发起新外呼；分钟余额与已有冻结、结算保留。</small></div>' +
-            '</div>' +
-            '<div class="recharge-field" data-anno="adjustment-reason-field" data-anno-page="sys-tenant" data-anno-label="手工调整原因" data-anno-kind="region" data-anno-fields="FLD-038"><label>调整原因 <em class="recharge-required-mark">必填</em></label><textarea id="iterationAdjustmentReason" rows="3" placeholder="请填写本次调整的业务原因"></textarea></div>' +
-            '<div class="recharge-validation" id="iterationAdjustmentValidation" aria-live="polite"></div>' +
-            '<div class="adjustment-conflict" id="iterationAdjustmentConflict" style="display:none;"><strong>账户版本已变化</strong><span id="iterationAdjustmentConflictText">已刷新当前值，请重新确认。</span></div>' +
-          '</div>' +
-          '<div class="tenant-form-modal-footer recharge-form-footer"><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateAdjustmentConflict()">演示版本冲突</button><span class="recharge-footer-spacer"></span><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm()">取消</button><button class="btn btn-primary" data-anno="adjustment-submit-action" data-anno-page="sys-tenant" data-anno-label="确认手工调整" data-anno-kind="action" data-anno-fields="FLD-035,FLD-036,FLD-037,FLD-038,FLD-040" onclick="window.Pages[\'sys-tenant\'].submitIterationAdjustment()">确认调整</button></div>' +
-        '</div>' +
-      '</div>';
-    document.body.insertAdjacentHTML('beforeend', html);
-    updateIterationAdjustmentPreview();
-  }
-
-  function closeIterationAdjustmentForm(event) {
-    if (event && event.target !== event.currentTarget) return;
-    var backdrop = document.getElementById('iterationAdjustmentBackdrop');
-    if (backdrop) backdrop.remove();
-  }
-
   function getSelectedAdjustmentValue(name) {
     var input = document.querySelector('input[name="' + name + '"]:checked');
     return input ? input.value : '';
   }
+  function openIterationAdjustmentForm() {
+    if (!requireTenantBillingPermission()) return;
+    closeIterationAdjustmentForm(null, true);
+    var drawer = document.getElementById('tenantBillingDrawer'), S = window.RechargeService;
+    var profile = S.profile(drawer && drawer.dataset.tenantId);
+    if (!profile || !S.mayManage(profile.id)) { showToast('未找到可操作的租户账户', 'error'); return; }
+    var unresolved = S.outstanding(profile.id);
+    if (unresolved && unresolved.kind !== 'adjustment') { showToast('请先在充值表单核对上次充值结果', 'warning'); return; }
+    var recovered = unresolved && unresolved.request;
+    document.body.insertAdjacentHTML('beforeend',
+      '<div class="modal-overlay adjustment-form-backdrop" id="iterationAdjustmentBackdrop" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm(event)">' +
+      '<div class="iteration-adjustment-modal" id="iterationAdjustmentModal" data-tenant-id="' + profile.id + '" onclick="event.stopPropagation()">' +
+        '<div class="tenant-form-modal-header"><div><div class="tenant-form-modal-title">手工调整</div><div class="recharge-form-subtitle">' + escapeHtmlText(profile.name) + ' · 时长按天调整，时间统一为北京时间</div></div><button class="tenant-form-modal-close" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm()">✕</button></div>' +
+        '<div class="recharge-form-body"><div class="adjustment-choice-grid">' +
+          '<div class="recharge-field"><label>调整方向</label><div class="tenant-radio-group"><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentDirection" value="increase" checked onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 调增</label><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentDirection" value="decrease" onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 调减</label></div></div>' +
+          '<div class="recharge-field"><label>调整对象</label><div class="tenant-radio-group"><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentTarget" value="available_minutes" checked onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 可用分钟</label><label class="tenant-radio-label"><input type="radio" name="iterationAdjustmentTarget" value="duration_days" onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 使用时长</label></div></div>' +
+        '</div><div class="adjustment-account-snapshot"><div><span>当前值 / 完整服务跨度</span><strong id="adjustmentCurrentValue"></strong></div><div><span>普通按量最多可调减</span><strong id="adjustmentMaxDecrease"></strong></div><div><span>冻结分钟（不会调整）</span><strong>' + formatWholeMinutes(profile.unifiedMinutePool.frozenMinutes) + '</strong></div></div>' +
+        '<div id="adjustmentClearChoice" class="adjustment-clear-choice" style="display:none"><label><input id="adjustmentClearDuration" type="checkbox"' + ' data-anno="adjustment-clear-duration" data-anno-page="sys-tenant" data-anno-label="全部调减至0" data-anno-kind="action" data-anno-fields="FLD-056,FLD-057"' + ' onchange="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"> 全部调减至 0</label><small>按开始到结束的完整跨度精确扣减，不是仅扣除剩余有效时间；不会清空分钟余额。</small></div>' +
+        '<div class="adjustment-input-grid"><div class="recharge-field"><label for="iterationAdjustmentValue">调整值</label><div class="recharge-input-unit"><input id="iterationAdjustmentValue" type="number" min="1" step="1" placeholder="请输入正整数"' + ' data-anno="adjustment-value-field" data-anno-page="sys-tenant" data-anno-label="手工调整值" data-anno-kind="field" data-anno-fields="FLD-037"' + ' oninput="window.Pages[\'sys-tenant\'].updateIterationAdjustmentPreview()"><span id="iterationAdjustmentUnit">分钟</span></div><small id="adjustmentExactDelta"></small></div>' +
+          '<div class="recharge-field"><label>结果预览</label><div class="recharge-readonly adjustment-preview-value" id="iterationAdjustmentPreview"></div><small id="iterationAdjustmentZeroNotice" style="display:none">归零立即已过期，不能发起新外呼；可用分钟、冻结及既有结算保留。</small></div></div>' +
+        '<div class="adjustment-range-preview"><div><span>调整前服务区间</span><strong id="adjustmentBeforeRange"></strong></div><div><span>调整后服务区间</span><strong id="adjustmentAfterRange"' + ' data-anno="adjustment-after-range" data-anno-page="sys-tenant" data-anno-label="调整后服务区间" data-anno-kind="status" data-anno-fields="FLD-026,FLD-027"' + '></strong></div><div><span>调整后服务状态</span><strong id="adjustmentAfterStatus"></strong></div></div>' +
+        '<div class="recharge-field"><label for="iterationAdjustmentReason">调整原因 <em class="recharge-required-mark">必填</em></label><textarea id="iterationAdjustmentReason" rows="2"' + ' data-anno="adjustment-reason-field" data-anno-page="sys-tenant" data-anno-label="手工调整原因" data-anno-kind="field" data-anno-fields="FLD-038"' + ' placeholder="请填写本次调整的业务原因"></textarea></div>' +
+        '<div class="recharge-validation" id="iterationAdjustmentValidation" aria-live="polite"></div>' +
+        '<div class="adjustment-conflict" id="iterationAdjustmentConflict" style="display:none"><span>账户版本已变化。已刷新当前值和区间，请重新核对并确认。</span></div>' +
+        '<div class="recharge-write-failure" id="adjustmentWriteFailure" style="display:none"><span id="adjustmentWriteMessage"></span><button class="btn btn-default" id="adjustmentRecoveryButton" onclick="window.Pages[\'sys-tenant\'].retryAdjustmentWrite()">重试调整</button></div>' +
+        '</div><div class="tenant-form-modal-footer recharge-form-footer"><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateAdjustmentConflict()">演示版本冲突</button><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateAdjustmentFailure()">演示失败</button><button class="recharge-demo-fail" onclick="window.Pages[\'sys-tenant\'].simulateAdjustmentUnknown()">演示结果待核对</button><span class="recharge-footer-spacer"></span><button class="btn btn-default" onclick="window.Pages[\'sys-tenant\'].closeIterationAdjustmentForm()">取消</button><button class="btn btn-primary" id="adjustmentSubmitButton"' + ' data-anno="adjustment-submit-action" data-anno-page="sys-tenant" data-anno-label="确认手工调整" data-anno-kind="action" data-anno-fields="FLD-035,FLD-036,FLD-037,FLD-038,FLD-029"' + ' onclick="window.Pages[\'sys-tenant\'].submitIterationAdjustment()">确认调整</button></div>' +
+      '</div></div>');
+    var modal = document.getElementById('iterationAdjustmentModal');
+    modal.dataset.accountVersion = profile.unifiedMinutePool.accountVersion;
+    modal.dataset.actorId = S.auth().id;
+    modal.dataset.businessKey = unresolved ? unresolved.businessKey : S.businessKey('adjustment');
+    if (recovered) {
+      modal.querySelector('input[name="iterationAdjustmentDirection"][value="' + recovered.direction + '"]').checked = true;
+      modal.querySelector('input[name="iterationAdjustmentTarget"][value="' + recovered.target + '"]').checked = true;
+      document.getElementById('adjustmentClearDuration').checked = recovered.mode === 'clear_duration';
+      document.getElementById('iterationAdjustmentValue').value = recovered.value;
+      document.getElementById('iterationAdjustmentReason').value = recovered.reason;
+    }
+    updateIterationAdjustmentPreview();
+    if (unresolved) showAdjustmentWriteResult({ status: 'unknown' });
+  }
 
-  function updateIterationAdjustmentPreview() {
-    var profile = getIterationAdjustmentProfile();
-    if (!profile) return;
-    var direction = getSelectedAdjustmentValue('iterationAdjustmentDirection') || 'increase';
-    var target = getSelectedAdjustmentValue('iterationAdjustmentTarget') || 'available_minutes';
-    var value = Number(document.getElementById('iterationAdjustmentValue') && document.getElementById('iterationAdjustmentValue').value || 0);
-    var current = adjustmentCurrentValue(profile, target);
-    var maxDecrease = adjustmentMaxDecrease(profile, target);
-    var unit = adjustmentUnit(target);
-    var after = direction === 'decrease' ? current - value : current + value;
-    var currentEl = document.getElementById('adjustmentCurrentValue');
-    var maxEl = document.getElementById('adjustmentMaxDecrease');
-    var unitEl = document.getElementById('iterationAdjustmentUnit');
-    var previewEl = document.getElementById('iterationAdjustmentPreview');
-    if (currentEl) currentEl.textContent = Number(current).toLocaleString('zh-CN') + ' ' + unit;
-    if (maxEl) maxEl.textContent = Number(maxDecrease).toLocaleString('zh-CN') + ' ' + unit;
-    if (unitEl) unitEl.textContent = unit;
-    if (previewEl) previewEl.textContent = Number(current).toLocaleString('zh-CN') + ' ' + unit + ' → ' + (isPositiveInteger(value) ? Number(after).toLocaleString('zh-CN') + ' ' + unit : '—');
-    var zeroNotice = document.getElementById('iterationAdjustmentZeroNotice');
-    if (zeroNotice) zeroNotice.style.display = target === 'duration_days' && direction === 'decrease' && isPositiveInteger(value) && after === 0 ? 'block' : 'none';
+  function closeIterationAdjustmentForm(event, force) {
+    if (event && event.target !== event.currentTarget) return;
+    var modal = document.getElementById('iterationAdjustmentModal');
+    if (!force && modal && modal.dataset.submitState === 'unknown') { showToast('请先核对本次调整结果', 'warning'); return; }
+    var backdrop = document.getElementById('iterationAdjustmentBackdrop'); if (backdrop) backdrop.remove();
   }
 
   function collectIterationAdjustment() {
-    var profile = getIterationAdjustmentProfile();
-    var direction = getSelectedAdjustmentValue('iterationAdjustmentDirection');
-    var target = getSelectedAdjustmentValue('iterationAdjustmentTarget');
-    var valueInput = document.getElementById('iterationAdjustmentValue');
-    var reasonInput = document.getElementById('iterationAdjustmentReason');
+    var modal = document.getElementById('iterationAdjustmentModal');
+    if (!modal) return null;
     return {
-      profile: profile,
-      direction: direction,
-      target: target,
-      value: Number(valueInput && valueInput.value || 0),
-      reason: String(reasonInput && reasonInput.value || '').trim()
+      tenantId: modal.dataset.tenantId, actorId: modal.dataset.actorId, expectedVersion: modal.dataset.accountVersion,
+      businessKey: modal.dataset.businessKey, direction: getSelectedAdjustmentValue('iterationAdjustmentDirection'),
+      target: getSelectedAdjustmentValue('iterationAdjustmentTarget'),
+      mode: document.getElementById('adjustmentClearDuration').checked ? 'clear_duration' : 'amount',
+      value: Number(document.getElementById('iterationAdjustmentValue').value),
+      reason: document.getElementById('iterationAdjustmentReason').value.trim()
     };
   }
 
-  function validateIterationAdjustment(data) {
-    var errors = [];
-    if (!data.direction) errors.push('请选择调整方向');
-    if (!data.target) errors.push('请选择调整对象');
-    if (!isPositiveInteger(data.value)) errors.push('调整值必须为大于 0 的整数');
-    if (!data.reason) errors.push('请填写调整原因');
-    if (data.profile && data.direction === 'decrease' && isPositiveInteger(data.value) && data.value > adjustmentMaxDecrease(data.profile, data.target)) {
-      errors.push('调减值超过当前最大可调减范围');
-    }
-    return errors;
+  function updateIterationAdjustmentPreview() {
+    var modal = document.getElementById('iterationAdjustmentModal'), S = window.RechargeService;
+    if (!modal || ['submitting', 'unknown'].includes(modal.dataset.submitState)) return;
+    var request = collectIterationAdjustment(), p = S.profile(request.tenantId), duration = request.target === 'duration_days';
+    var clearBox = document.getElementById('adjustmentClearDuration'), span = S.durationMinutes(p.entitlement);
+    var canClear = duration && request.direction === 'decrease';
+    document.getElementById('adjustmentClearChoice').style.display = canClear ? 'block' : 'none';
+    if (!canClear) clearBox.checked = false;
+    clearBox.disabled = !(span > 0);
+    var clear = canClear && clearBox.checked;
+    var input = document.getElementById('iterationAdjustmentValue'); input.disabled = clear;
+    input.parentElement.style.display = clear ? 'none' : 'flex';
+    input.placeholder = clear ? '按完整跨度自动扣减' : '请输入正整数';
+    var current = duration ? S.spanText(span) : formatWholeMinutes(p.unifiedMinutePool.availableMinutes);
+    document.getElementById('adjustmentCurrentValue').textContent = current;
+    document.getElementById('adjustmentMaxDecrease').textContent = duration ? (Number.isFinite(span) ? Math.floor(span / 1440) + ' 天（余量可全部归零）' : '—') : current;
+    document.getElementById('iterationAdjustmentUnit').textContent = duration ? '天' : '分钟';
+    document.getElementById('adjustmentExactDelta').textContent = clear ? '本次调减：' + S.spanText(span) : (duration ? '开始不变，结束按输入天数平移；不足一天可选全部归零。' : '仅调整可用分钟，不动冻结。');
+    var v = S.previewAdjustment(collectIterationAdjustment()), amountValid = clear ? span > 0 : isPositiveInteger(request.value);
+    document.getElementById('iterationAdjustmentPreview').textContent = current + ' → ' + (amountValid && v.afterValue >= 0 ? (duration ? S.spanText(v.afterValue) : formatWholeMinutes(v.afterValue)) : '—');
+    var range = function (start, end) { return start && end ? start + ' 至 ' + end : '未开通'; };
+    document.getElementById('adjustmentBeforeRange').textContent = range(v.beforeStartAt, v.beforeEndAt);
+    document.getElementById('adjustmentAfterRange').textContent = amountValid && v.afterValue >= 0 ? range(v.afterStartAt, v.afterEndAt) : '等待有效调整量';
+    document.getElementById('adjustmentAfterStatus').textContent = amountValid && v.afterValue >= 0 ? S.statusText(v.status) : '—';
+    document.getElementById('iterationAdjustmentZeroNotice').style.display = duration && amountValid && v.afterValue === 0 ? 'block' : 'none';
   }
 
   function showIterationAdjustmentValidation(errors) {
-    var container = document.getElementById('iterationAdjustmentValidation');
-    if (!container) return;
-    container.innerHTML = errors.length ? '<strong>请检查以下内容：</strong><ul><li>' + errors.join('</li><li>') + '</li></ul>' : '';
-    container.classList.toggle('visible', errors.length > 0);
+    var el = document.getElementById('iterationAdjustmentValidation'); if (!el) return;
+    el.innerHTML = errors.length ? '<strong>请检查以下内容：</strong><ul><li>' + errors.map(escapeHtmlText).join('</li><li>') + '</li></ul>' : '';
+    el.classList.toggle('visible', errors.length > 0);
   }
-
-  function nextAdjustmentNo() {
-    var datePart = getRechargeIteration().simulatedNow.slice(0, 10).replace(/-/g, '');
-    return 'ADJ' + datePart + String((getRechargeIteration().adjustmentRecords || []).length + 1).padStart(4, '0');
+  function setAdjustmentBusy(busy) {
+    var modal = document.getElementById('iterationAdjustmentModal'); if (!modal) return;
+    modal.querySelectorAll('.recharge-form-body input, .recharge-form-body textarea, .recharge-demo-fail').forEach(function (el) { el.disabled = busy; });
+    var button = document.getElementById('adjustmentSubmitButton'); button.disabled = busy; button.textContent = busy ? '处理中…' : '确认调整';
+    if (!busy) updateIterationAdjustmentPreview();
   }
-
+  function showAdjustmentWriteResult(result) {
+    var modal = document.getElementById('iterationAdjustmentModal'), S = window.RechargeService; if (!modal) return;
+    if (result.status === 'success') {
+      var p = S.profile(modal.dataset.tenantId); closeIterationAdjustmentForm(null, true);
+      var drawer = document.getElementById('tenantBillingBackdrop'); if (drawer) drawer.remove();
+      showBillingDrawer(p.name); switchBillingTab('adjustment'); refreshTenantTable();
+      showToast('手工调整已生效，流水 ' + result.record.adjustmentNo, 'success'); return;
+    }
+    modal.dataset.submitState = result.status; setAdjustmentBusy(result.status === 'unknown');
+    document.getElementById('adjustmentWriteFailure').style.display = ['unknown', 'failed'].includes(result.status) ? 'flex' : 'none';
+    if (result.status === 'conflict') {
+      modal.dataset.accountVersion = result.version;
+      document.getElementById('iterationAdjustmentConflict').style.display = 'flex';
+      updateIterationAdjustmentPreview();
+      showIterationAdjustmentValidation(['账户版本已变化，请核对刷新后的完整区间和调整量，再次确认']);
+    } else if (result.status === 'unknown') {
+      document.getElementById('adjustmentWriteMessage').textContent = '结果待核对，请先查询同次内部流水，不要重复调整。';
+      document.getElementById('adjustmentRecoveryButton').textContent = '核对本次流水';
+      document.getElementById('adjustmentSubmitButton').textContent = '请先核对结果';
+    } else {
+      showIterationAdjustmentValidation(result.errors || ['操作未成功']);
+      document.getElementById('adjustmentWriteMessage').textContent = (result.errors || []).join('；');
+      document.getElementById('adjustmentRecoveryButton').textContent = '按同次标识重试';
+    }
+  }
   function submitIterationAdjustment() {
     if (!requireTenantBillingPermission()) return;
-    var data = collectIterationAdjustment();
-    var errors = validateIterationAdjustment(data);
-    showIterationAdjustmentValidation(errors);
-    if (errors.length) {
-      showToast(errors[0], 'warning');
-      return;
-    }
     var modal = document.getElementById('iterationAdjustmentModal');
-    var openedVersion = modal && modal.dataset.accountVersion;
-    var latestVersion = data.profile.unifiedMinutePool.accountVersion;
-    if (openedVersion !== latestVersion) {
-      if (modal) modal.dataset.accountVersion = latestVersion;
-      var conflict = document.getElementById('iterationAdjustmentConflict');
-      var conflictText = document.getElementById('iterationAdjustmentConflictText');
-      if (conflict) conflict.style.display = 'flex';
-      if (conflictText) conflictText.textContent = '账户版本已从 ' + openedVersion + ' 更新为 ' + latestVersion + '，当前值已刷新，请再次点击确认。';
-      updateIterationAdjustmentPreview();
-      showToast('账户数据已变化，请按刷新后的值重新确认', 'warning');
-      return;
-    }
-    var profile = data.profile;
-    var before = adjustmentCurrentValue(profile, data.target);
-    var after = data.direction === 'decrease' ? before - data.value : before + data.value;
-    var frozenBefore = Number(profile.unifiedMinutePool.frozenMinutes || 0);
-    if (data.target === 'available_minutes') {
-      profile.unifiedMinutePool.availableMinutes = after;
-    } else {
-      profile.entitlement.durationDays = after;
-      profile.entitlement.expiresAt = addIterationDays(profile.entitlement.expiresAt || getRechargeIteration().simulatedNow, data.direction === 'decrease' ? -data.value : data.value);
-      var serviceExpired = after === 0 || parseIterationDate(profile.entitlement.expiresAt) <= parseIterationDate(getRechargeIteration().simulatedNow);
-      profile.entitlement.status = !profile.entitlement.effectiveAt ? 'not_opened' : (serviceExpired ? 'expired' : 'active');
-      if (profile.usageState !== 'error') {
-        if (profile.entitlement.status === 'expired') profile.usageState = 'expired';
-        else if (profile.usageState === 'expired') profile.usageState = 'loaded';
-      }
-    }
-    profile.unifiedMinutePool.accountVersion = profile.id.slice(-4) + '-MP-' + String(Date.now()).slice(-6);
-    var unit = adjustmentUnit(data.target);
-    var record = {
-      adjustmentNo: nextAdjustmentNo(), tenantId: profile.id, tenantName: profile.name,
-      direction: data.direction, target: data.target, value: data.value,
-      beforeValue: before, afterValue: after, valueUnit: unit, reason: data.reason,
-      operatorName: window.getDemoAuth().displayName,
-      operatedAt: getRechargeIteration().simulatedNow,
-      accountVersion: profile.unifiedMinutePool.accountVersion,
-      frozenMinutesBefore: frozenBefore, frozenMinutesAfter: profile.unifiedMinutePool.frozenMinutes,
-      status: 'effective'
-    };
-    getRechargeIteration().adjustmentRecords.unshift(record);
-    closeIterationAdjustmentForm();
-    var backdrop = document.getElementById('tenantBillingBackdrop');
-    if (backdrop) backdrop.remove();
-    showBillingDrawer(profile.name);
-    refreshTenantTable();
-    showToast('手工调整已生效，流水 ' + record.adjustmentNo, 'success');
+    if (!modal || ['submitting', 'unknown'].includes(modal.dataset.submitState)) return;
+    var request = collectIterationAdjustment(), v = window.RechargeService.previewAdjustment(request);
+    showIterationAdjustmentValidation(v.errors); if (v.errors.length) return;
+    modal.dataset.submitState = 'submitting'; setAdjustmentBusy(true);
+    setTimeout(function () {
+      if (document.getElementById('iterationAdjustmentModal') !== modal) return;
+      showAdjustmentWriteResult(window.RechargeService.commitAdjustment(request));
+    }, 360);
   }
-
   function simulateAdjustmentConflict() {
-    if (!requireTenantBillingPermission()) return;
-    var profile = getIterationAdjustmentProfile();
-    if (!profile) return;
-    profile.unifiedMinutePool.accountVersion = profile.unifiedMinutePool.accountVersion + '-NEW';
-    submitIterationAdjustment();
+    var p = getIterationAdjustmentProfile(); if (!p || !requireTenantBillingPermission()) return;
+    p.unifiedMinutePool.accountVersion += '-CONFLICT'; submitIterationAdjustment();
+  }
+  function simulateAdjustmentFailure() { getRechargeIteration().demoStates.failNextAdjustment = true; submitIterationAdjustment(); }
+  function simulateAdjustmentUnknown() { getRechargeIteration().demoStates.unknownNextAdjustment = true; submitIterationAdjustment(); }
+  function retryAdjustmentWrite() {
+    var modal = document.getElementById('iterationAdjustmentModal'); if (!modal) return;
+    if (modal.dataset.submitState === 'unknown') {
+      var result = window.RechargeService.reconcile(modal.dataset.businessKey);
+      if (result.status === 'not_found') { modal.dataset.submitState = 'failed'; setAdjustmentBusy(false); showIterationAdjustmentValidation(['已核对尚未成功，请保留同次标识重试']); }
+      else showAdjustmentWriteResult(result);
+    } else submitIterationAdjustment();
   }
 
   function showLegacyBillingDrawer(tenantName) {
@@ -2574,7 +2564,7 @@
     var tbody = document.querySelector('.tenant-native-table tbody');
     if (tbody) tbody.innerHTML = renderRows();
     var pagination = document.querySelector('.tenant-pagination');
-    if (pagination) pagination.innerHTML = '第 1-' + getTenantRows().length + ' 条/总共 ' + getTenantRows().length + ' 条&nbsp;&nbsp; &lt; <span>1</span> &gt;';
+    if (pagination) pagination.textContent = tenantQuerySummary();
   }
 
   function submitTenantFormModal() {
@@ -2710,12 +2700,19 @@
     updateRechargePreview: updateRechargePreview,
     submitRechargeForm: submitRechargeForm,
     simulateRechargeWriteFailure: simulateRechargeWriteFailure,
+    simulateRechargeConflict: simulateRechargeConflict,
+    simulateRechargeUnknown: simulateRechargeUnknown,
     retryRechargeWrite: retryRechargeWrite,
     openIterationAdjustmentForm: openIterationAdjustmentForm,
     closeIterationAdjustmentForm: closeIterationAdjustmentForm,
     updateIterationAdjustmentPreview: updateIterationAdjustmentPreview,
     submitIterationAdjustment: submitIterationAdjustment,
     simulateAdjustmentConflict: simulateAdjustmentConflict,
+    queryTenantList: queryTenantList,
+    resetTenantFilters: resetTenantFilters,
+    simulateAdjustmentFailure: simulateAdjustmentFailure,
+    simulateAdjustmentUnknown: simulateAdjustmentUnknown,
+    retryAdjustmentWrite: retryAdjustmentWrite,
     closeBillingDrawer: closeBillingDrawer,
     switchBillingTab: switchBillingTab,
     exportTenantBilling: exportTenantBilling,

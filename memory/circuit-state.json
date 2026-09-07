@@ -1,5 +1,43 @@
 {
   "threshold": 3,
-  "failures": [],
-  "lastPassed": {"step":"global","checkpoint":"zero-duration-final","at":"2026-09-05 15:18:14","consecutiveFailures":0}
+  "failures": [
+    { "stepId": "step-02", "checkpoint": "submit-feedback-visible", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "final", "checkpoint": "historical-annotations", "consecutiveFailures": 2, "lastError": "原正式标注与本轮来源、字段和目标冲突；仅允许人工独立生成审核后明确回写。新提示词/文档/52锚点合同已通过，保持S9，不重复无变化检查。", "updatedAt": "2026-09-07" },
+    { "stepId": "s9-documents", "checkpoint": "document-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-02", "checkpoint": "drawer-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "global", "checkpoint": "global-extra", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "s8-preflight", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "navigation", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "step-verification", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-06", "checkpoint": "browser-evidence", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-05", "checkpoint": "step-verification", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    {
+      "stepId": "step-04",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07"
+    },
+    {
+      "stepId": "step-01",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:00:00+08:00"
+    },
+    {
+      "stepId": "step-02",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:10:00+08:00"
+    },
+    {
+      "stepId": "step-03",
+      "checkpoint": "layout",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:18:00+08:00"
+    }
+  ]
 }

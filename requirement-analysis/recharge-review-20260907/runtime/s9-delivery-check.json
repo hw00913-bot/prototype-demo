@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:29:15.200152+00:00",
+  "status": "pass",
+  "stage": "S9",
+  "archive_path": "/Users/huhaowen/Documents/33-智能外呼/DEMO_PRESENT/requirement-analysis/recharge-review-20260907/deliverables/智能外呼充值业务评审调整-prototype-input-v0.2.0-20260907-112823.zip",
+  "archive_sha256": "1371df8193805f969ec2f655d823274e2a66f7897d8a26cdcfd7e894272bfead",
+  "manifest_sha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+  "baseline_id": "ra-智能外呼充值业务评审调整-1f8d50570fd1f220",
+  "baseline_fingerprint": "1f8d50570fd1f2206bae207b8ec904f417ef522fff5e48cb24fa1413d9011b01",
+  "manifest_file_count": 55,
+  "zip_entry_count": 56,
+  "required_acceptance_count": 37,
+  "feature_count": 5,
+  "page_count": 7,
+  "action_count": 21,
+  "human_review_artifact_hashes_match": true,
+  "original_files_verified": 241,
+  "original_files_changed": [],
+  "accepted_risk_ids": [
+    "ISSUE-022"
+  ],
+  "checks": [
+    "ZIP CRC and unique complete entry set",
+    "Every file byte count and SHA-256",
+    "Standalone manifest and handoff equal ZIP copies",
+    "Canonical baseline fingerprint",
+    "All gates approved and current trace IDs complete",
+    "All contract entrypoints present",
+    "Human-reviewed diagram hashes preserved",
+    "Review evidence and issue resolution included",
+    "Existing prototype and documents unchanged"
+  ]
+}

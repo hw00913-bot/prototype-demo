@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-008",
+  "scenario_id": "SC-008",
+  "name": "查看当前租户服务期与无模型字段的按日及任务消耗时序",
+  "source_refs": [
+    "inputs/source-index.json#SRC-031",
+    "scenarios/SC-008.json",
+    "interfaces/internal-responsibility-review.json"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "租户用户",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台内部业务",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "内部账户与数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "查看首页真实套餐，打开账户下拉",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "请求当前登录角色和绑定租户概况",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "data",
+      "message": "按服务侧当前租户读取套餐、起止和可用分钟",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "data",
+      "to": "service",
+      "message": "返回真实租户套餐及统一分钟池",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "service",
+      "message": "按北京时间重算服务状态，起止显示到时分",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "service",
+      "to": "ui",
+      "message": "返回只读套餐概况及允许入口",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "ui",
+      "to": "operator",
+      "message": "仅tenant_user显示使用情况；其他管理员只读首页",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "operator",
+      "to": "ui",
+      "message": "进入使用情况",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前角色为tenant_user"
+    },
+    {
+      "step": 9,
+      "from": "ui",
+      "to": "service",
+      "message": "请求当前租户按日消耗，不接受越权租户参数",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝明细，清除越权数据；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "非tenant_user或目标非当前租户"
+    },
+    {
+      "step": 11,
+      "from": "service",
+      "to": "data",
+      "message": "读取当前租户按日分钟",
+      "type": "request",
+      "api_id": null,
+      "condition": "权限范围通过"
+    },
+    {
+      "step": 12,
+      "from": "data",
+      "to": "service",
+      "message": "返回日期与当日消耗，不含模型分类",
+      "type": "response",
+      "api_id": null,
+      "condition": "加载成功"
+    },
+    {
+      "step": 13,
+      "from": "service",
+      "to": "ui",
+      "message": "返回服务概况、可用分钟及日明细",
+      "type": "response",
+      "api_id": null,
+      "condition": "加载成功"
+    },
+    {
+      "step": 14,
+      "from": "ui",
+      "to": "operator",
+      "message": "展示服务概况和无数据空态",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功但无日记录"
+    },
+    {
+      "step": 15,
+      "from": "service",
+      "to": "ui",
+      "message": "显示失败而非0余额，可保留条件重试",
+      "type": "error",
+      "api_id": null,
+      "condition": "加载失败；本次结束"
+    },
+    {
+      "step": 16,
+      "from": "operator",
+      "to": "ui",
+      "message": "选择某日查看任务明细",
+      "type": "request",
+      "api_id": null,
+      "condition": "日记录存在"
+    },
+    {
+      "step": 17,
+      "from": "ui",
+      "to": "service",
+      "message": "携带当前租户与所选日期请求任务明细",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 18,
+      "from": "service",
+      "to": "service",
+      "message": "再次核验当前角色/租户，切租户不沿用旧数据",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 19,
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝二级越权请求；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "二级范围检查不通过"
+    },
+    {
+      "step": 20,
+      "from": "service",
+      "to": "data",
+      "message": "读取该日任务与同口径日汇总",
+      "type": "request",
+      "api_id": null,
+      "condition": "二级范围通过"
+    },
+    {
+      "step": 21,
+      "from": "data",
+      "to": "service",
+      "message": "返回任务ID/名、接通/未接通数及消耗分钟",
+      "type": "response",
+      "api_id": null,
+      "condition": "任务加载成功"
+    },
+    {
+      "step": 22,
+      "from": "service",
+      "to": "service",
+      "message": "校验任务分钟合计=当日分钟，不按模型拆分",
+      "type": "event",
+      "api_id": null,
+      "condition": "任务加载成功"
+    },
+    {
+      "step": 23,
+      "from": "service",
+      "to": "ui",
+      "message": "返回可展示任务及当日合计",
+      "type": "response",
+      "api_id": null,
+      "condition": "合计一致"
+    },
+    {
+      "step": 24,
+      "from": "ui",
+      "to": "operator",
+      "message": "显示无大小模型字段的任务明细",
+      "type": "response",
+      "api_id": null,
+      "condition": "合计一致且有任务"
+    },
+    {
+      "step": 25,
+      "from": "ui",
+      "to": "operator",
+      "message": "显示任务空态；保留服务、返回及重试",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功且无任务、当日合计为0"
+    },
+    {
+      "step": 26,
+      "from": "service",
+      "to": "ui",
+      "message": "提示合计待核对，不伪改数字，可刷新",
+      "type": "error",
+      "api_id": null,
+      "condition": "合计不一致"
+    },
+    {
+      "step": 27,
+      "from": "service",
+      "to": "ui",
+      "message": "保留日期和返回入口，允许重试",
+      "type": "error",
+      "api_id": null,
+      "condition": "任务加载失败"
+    },
+    {
+      "step": 28,
+      "from": "operator",
+      "to": "ui",
+      "message": "返回日列表，保留本租户原查询条件",
+      "type": "event",
+      "api_id": null,
+      "condition": "返回"
+    }
+  ],
+  "notes": [
+    "仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。",
+    "参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。",
+    "时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。"
+  ]
+}

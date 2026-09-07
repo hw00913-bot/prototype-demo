@@ -4676,6 +4676,12 @@ button.user-dropdown-item:focus-visible { outline: 2px solid #1677ff; outline-of
 .tenant-commercial-tag.commercial { color: #0958d9; background: #e6f4ff; border: 1px solid #91caff; }
 .tenant-commercial-tag.trial { color: #ad6800; background: #fff7e6; border: 1px solid #ffd591; }
 .tenant-service-status.active { color: #237804; background: #f6ffed; border: 1px solid #b7eb8f; }
+.tenant-service-status.pending { color: #ad6800; background: #fff7e6; border: 1px solid #ffd591; }
+.recharge-datetime { width: 100%; min-width: 0; height: 38px; padding: 0 10px; box-sizing: border-box; border: 1px solid #d9d9d9; border-radius: 6px; font: inherit; color: #262626; }
+.recharge-datetime[readonly] { background: #f5f5f5; color: #595959; }
+.recharge-preview-wide { grid-column: 1 / -1; }
+.recharge-preview-wide strong { white-space: normal; }
+.tenant-account-card.service small { white-space: normal; overflow: visible; line-height: 1.7; }
 .tenant-service-status.expired { color: #cf1322; background: #fff1f0; border: 1px solid #ffa39e; }
 .tenant-service-status.not-opened { color: #595959; background: #fafafa; border: 1px solid #d9d9d9; }
 .tenant-minute-value { color: #595959; white-space: nowrap; }
@@ -4686,6 +4692,8 @@ button.user-dropdown-item:focus-visible { outline: 2px solid #1677ff; outline-of
 .tenant-iteration-context strong { display: block; overflow: hidden; color: #262626; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .tenant-recharge-drawer { width: min(1180px, calc(100vw - 48px)); }
 .tenant-recharge-drawer .biz-drawer-header { align-items: center; }
+body.has-delivery-nav #tenantBillingBackdrop { top: var(--delivery-nav-height, 48px); }
+body.has-delivery-nav #tenantBillingDrawer { top: var(--delivery-nav-height, 48px); height: calc(100vh - var(--delivery-nav-height, 48px)); }
 .tenant-drawer-subtitle { margin-left: 14px; color: #8c8c8c; font-size: 12px; font-weight: 400; }
 .tenant-account-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tenant-account-card { min-width: 0; padding: 16px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fff; }
@@ -4745,6 +4753,11 @@ body.has-delivery-nav .recharge-form-modal { max-height: calc(100vh - var(--deli
 .recharge-validation { display: none; margin-top: 14px; padding: 10px 14px; border: 1px solid #ffa39e; border-radius: 6px; background: #fff1f0; color: #a8071a; font-size: 12px; }
 .recharge-validation.visible { display: block; }
 .recharge-validation ul { margin: 6px 0 0; padding-left: 18px; }
+.recharge-form-feedback { flex: none; max-height: min(180px, 28vh); overflow-y: auto; padding: 0 24px; }
+.recharge-form-feedback .recharge-validation,
+.recharge-form-feedback .recharge-write-failure { margin: 0 0 10px; }
+.recharge-form-feedback .recharge-validation:focus-visible { outline: 2px solid #a8071a; outline-offset: -2px; }
+.recharge-form-feedback .recharge-write-failure { flex-wrap: wrap; }
 .recharge-write-failure { align-items: center; gap: 10px; margin-top: 14px; padding: 11px 13px; border: 1px solid #ffa39e; border-radius: 6px; background: #fff1f0; color: #a8071a; font-size: 12px; }
 .recharge-write-failure span { flex: 1; }
 .recharge-form-footer { align-items: center; }
@@ -4765,6 +4778,23 @@ body.has-delivery-nav .recharge-form-modal { max-height: calc(100vh - var(--deli
 .adjustment-account-snapshot small { display: block; margin-top: 5px; color: #8c8c8c; font-size: 11px; }
 .adjustment-conflict { align-items: center; gap: 10px; margin-top: 14px; padding: 11px 13px; border: 1px solid #ffd591; border-radius: 6px; background: #fff7e6; color: #ad6800; font-size: 12px; }
 .adjustment-conflict span { flex: 1; }
+.adjustment-clear-choice { margin: 0 0 18px; padding: 12px; border: 1px solid #ffd591; border-radius: 6px; background: #fff7e6; }
+.adjustment-clear-choice label { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.adjustment-clear-choice small { display: block; margin-top: 6px; line-height: 1.6; color: #8c6b3e; }
+.adjustment-range-preview { padding: 12px 14px; margin: 0 0 16px; border: 1px solid #d6e4ff; border-radius: 6px; background: #f5f8ff; }
+.adjustment-range-preview > div { margin: 5px 0; }
+.adjustment-range-preview span { display: block; color: #8c8c8c; font-size: 12px; margin-bottom: 4px; }
+.adjustment-range-preview strong { font-size: 13px; color: #0958d9; font-weight: 500; }
+.adjustment-preview-value { height: auto; min-height: 36px; line-height: 1.6; padding: 8px 10px; overflow-wrap: anywhere; }
+body.has-delivery-nav .adjustment-form-backdrop { top: var(--delivery-nav-height, 48px); }
+body.has-delivery-nav .iteration-adjustment-modal { max-height: calc(100vh - var(--delivery-nav-height, 48px) - 48px); }
+.tenant-record-table .record-service-range { white-space: normal; min-width: 160px; line-height: 1.6; }
+.tenant-review-filters { flex-wrap: wrap; gap: 14px 18px; }
+.tenant-review-filters .filter-item { min-width: 0; }
+.tenant-review-filters .filter-item label { white-space: nowrap; }
+.tenant-review-filters .filter-input { width: 145px; }
+.tenant-review-filters #tenantFilterName { width: 180px; }
+.tenant-native-table td:nth-child(5) { min-width: 185px; white-space: normal; line-height: 1.7; }
 @media (max-width: 720px) {
   .adjustment-choice-grid, .adjustment-input-grid, .adjustment-account-snapshot { grid-template-columns: 1fr; }
 }
@@ -4824,11 +4854,10 @@ body.has-delivery-nav .recharge-form-modal { max-height: calc(100vh - var(--deli
 .usage-detail-context strong { display: block; color: #262626; font-size: 15px; }
 .usage-detail-context small { display: block; margin-top: 5px; color: #8c8c8c; font-size: 11px; }
 .usage-task-card { margin-top: 14px; }
-.usage-task-table { min-width: 880px; }
+.usage-task-table { min-width: 700px; }
 .usage-task-table tfoot td { border-top: 1px solid #d9d9d9; background: #fafafa; color: #262626; font-weight: 600; }
 .usage-task-table tfoot td:last-child { color: #0958d9; }
 .usage-task-table tfoot small { margin-left: 8px; color: #52c41a; font-size: 11px; font-weight: 400; }
-.usage-model-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border: 1px solid #d6e4ff; border-radius: 11px; background: #f0f7ff; color: #0958d9; font-size: 11px; }
 .usage-data-mismatch { margin-top: 14px; padding: 11px 14px; border: 1px solid #ffa39e; border-radius: 8px; background: #fff1f0; color: #a8071a; font-size: 13px; }
 .usage-state-card > small { color: #8c8c8c; font-size: 12px; }
 @media (max-width: 720px) {
@@ -5075,3 +5104,16 @@ body.has-delivery-nav .recharge-form-modal { max-height: calc(100vh - var(--deli
 .account-radio-label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #1f1f1f; cursor: pointer; user-select: none; }
 .account-radio-label input[type="radio"] { margin: 0; width: 16px; height: 16px; accent-color: #1677ff; cursor: pointer; }
 .account-form-error { color: #ff4d4f; font-size: 12px; margin-top: 4px; }
+
+/* 业务评审：时分区间与窄屏用量阅读 */
+.home-card, .usage-metric, .usage-detail-context > div { min-width: 0; }
+.home-validity, .usage-metric > small { overflow-wrap: anywhere; }
+.home-validity { display: block; }
+.tenant-pagination { margin: 0; }
+.usage-task-table th { white-space: nowrap; }
+.usage-data-mismatch .btn { margin-left: 12px; }
+@media (max-width: 640px) {
+  .home-card-grid { grid-template-columns: minmax(0, 1fr); }
+  .usage-tenant-heading, .usage-section-heading { gap: 12px; }
+  .usage-tenant-heading h1 { overflow-wrap: anywhere; }
+}

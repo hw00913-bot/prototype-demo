@@ -662,7 +662,7 @@ var MockTenantFrozenTasks = [
  * 新充值、手工调整、冻结与消耗均以租户级 unifiedMinutePool 为唯一余额事实源。
  */
 var MockRechargeIteration = {
-  simulatedNow: '2026-09-04 10:20:00',
+  simulatedNow: '2026-09-07 10:20',
 
   products: {
     trial_package: {
@@ -672,7 +672,7 @@ var MockRechargeIteration = {
       unit: '个',
       defaultDurationDays: 30,
       defaultCreditMinutes: 500,
-      usageRule: '仅试用租户可开通，默认 0 元、30 天、500 分钟。价格、使用时长及入账分钟均可手工编辑；开通保留试用标记，分钟进入统一分钟池。'
+      usageRule: '仅试用租户可开通，默认 0 元、开始后 30 天、500 分钟。价格、开始/结束时间及入账分钟均可手工编辑；成功即入统一分钟池，开始前不可新外呼。'
     },
     standard_annual: {
       code: 'standard_annual',
@@ -692,11 +692,18 @@ var MockRechargeIteration = {
       unit: '包',
       defaultDurationMode: 'remaining_service_period',
       defaultCreditMinutesPerPack: 3500,
-      usageRule: '仅限当前服务有效期内购买和使用，支持多包、多次叠加。'
+      usageRule: '仅有效商用服务可购买，支持多包、多次叠加。开始仅作配置记录，结束跟随租户到期，不延长服务；提交成功即入统一分钟池。'
     }
   },
 
   tenants: [
+    {
+      id: '2054064400455667788', name: '杭州东风南方杭锐店', type: '门店',
+      commercialFlag: 'commercial', commercialFlagLabel: '商用',
+      entitlement: { productType: 'standard_annual', status: 'pending', effectiveAt: '2026-09-08 09:30', expiresAt: '2027-09-08 09:30', durationDays: 365 },
+      unifiedMinutePool: { availableMinutes: 10000, frozenMinutes: 0, consumedMinutes: 0, accountVersion: 'HR-MP-001' },
+      rechargeState: 'empty_history', usageState: 'empty'
+    },
     {
       id: '2054055500566778899',
       name: '宁波海达京汉店',
@@ -714,7 +721,7 @@ var MockRechargeIteration = {
       type: '门店',
       commercialFlag: 'commercial',
       commercialFlagLabel: '商用',
-      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-06-12 08:00:00', expiresAt: '2027-06-11 23:59:59', durationDays: 365 },
+      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-06-12 08:00', expiresAt: '2027-06-11 23:59', durationDays: 365 },
       unifiedMinutePool: { availableMinutes: 28500, frozenMinutes: 1200, consumedMinutes: 6840, accountVersion: 'YX-MP-018' },
       rechargeState: 'loaded',
       usageState: 'loaded'
@@ -725,7 +732,7 @@ var MockRechargeIteration = {
       type: '门店',
       commercialFlag: 'trial',
       commercialFlagLabel: '试用',
-      entitlement: { productType: 'trial_package', status: 'active', effectiveAt: '2026-08-01 09:00:00', expiresAt: '2026-11-29 23:59:59', durationDays: 120 },
+      entitlement: { productType: 'trial_package', status: 'active', effectiveAt: '2026-08-01 09:00', expiresAt: '2026-11-29 23:59', durationDays: 120 },
       unifiedMinutePool: { availableMinutes: 7800, frozenMinutes: 300, consumedMinutes: 1970, accountVersion: 'YF-MP-007' },
       rechargeState: 'loaded',
       usageState: 'loaded'
@@ -736,7 +743,7 @@ var MockRechargeIteration = {
       type: '门店',
       commercialFlag: 'trial',
       commercialFlagLabel: '试用',
-      entitlement: { productType: 'trial_package', status: 'expired', effectiveAt: '2026-05-01 09:00:00', expiresAt: '2026-07-30 23:59:59', durationDays: 90 },
+      entitlement: { productType: 'trial_package', status: 'expired', effectiveAt: '2026-05-01 09:00', expiresAt: '2026-07-30 23:59', durationDays: 90 },
       unifiedMinutePool: { availableMinutes: 0, frozenMinutes: 0, consumedMinutes: 3500, accountVersion: 'HY-MP-003' },
       rechargeState: 'empty_history',
       usageState: 'expired'
@@ -747,7 +754,7 @@ var MockRechargeIteration = {
       type: '门店',
       commercialFlag: 'commercial',
       commercialFlagLabel: '商用',
-      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-09-01 09:00:00', expiresAt: '2027-08-31 23:59:59', durationDays: 365 },
+      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-09-01 09:00', expiresAt: '2027-08-31 23:59', durationDays: 365 },
       unifiedMinutePool: { availableMinutes: 10000, frozenMinutes: 0, consumedMinutes: 0, accountVersion: 'HX-MP-001' },
       rechargeState: 'loaded',
       usageState: 'empty'
@@ -758,7 +765,7 @@ var MockRechargeIteration = {
       type: '门店',
       commercialFlag: 'commercial',
       commercialFlagLabel: '商用',
-      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-03-01 09:00:00', expiresAt: '2027-02-28 23:59:59', durationDays: 365 },
+      entitlement: { productType: 'standard_annual', status: 'active', effectiveAt: '2026-03-01 09:00', expiresAt: '2027-02-28 23:59', durationDays: 365 },
       unifiedMinutePool: { availableMinutes: 16600, frozenMinutes: 420, consumedMinutes: 2980, accountVersion: 'SZ-MP-009' },
       rechargeState: 'error',
       usageState: 'error'
@@ -766,45 +773,53 @@ var MockRechargeIteration = {
   ],
 
   authContexts: {
+    superAuditor: {
+      id: 'AUTH-SUPER-02', username: 'super-review', displayName: '评审超管', role: 'super_admin',
+      currentTenantId: null, accessibleTenantIds: ['*']
+    },
+    pendingTenantUser: {
+      id: 'AUTH-TENANT-PENDING', username: 'demo-hangrui', displayName: '杭锐待生效用户', role: 'tenant_user',
+      currentTenantId: '2054064400455667788', accessibleTenantIds: ['2054064400455667788']
+    },
     unopenedTrialUser: {
-      id: 'AUTH-TENANT-TRIAL-NEW', displayName: '京汉试用用户', role: 'tenant_user',
+      id: 'AUTH-TENANT-TRIAL-NEW', username: 'demo-jinghan', displayName: '京汉试用用户', role: 'tenant_user',
       currentTenantId: '2054055500566778899', accessibleTenantIds: ['2054055500566778899']
     },
     tenantUser: {
-      id: 'AUTH-TENANT-YX',
+      id: 'AUTH-TENANT-YX', username: 'demo-yuxing',
       displayName: '渝兴租户用户',
       role: 'tenant_user',
       currentTenantId: '2054080803329462274',
       accessibleTenantIds: ['2054080803329462274']
     },
     multiTenantUser: {
-      id: 'AUTH-MULTI-YF',
+      id: 'AUTH-MULTI-YF', username: 'demo-multi-yufa',
       displayName: '区域租户用户',
       role: 'tenant_user',
       currentTenantId: '2054073731284819970',
       accessibleTenantIds: ['2054080803329462274', '2054073731284819970']
     },
     emptyTenantUser: {
-      id: 'AUTH-TENANT-EMPTY', displayName: '海星租户用户', role: 'tenant_user',
+      id: 'AUTH-TENANT-EMPTY', username: 'demo-haixing', displayName: '海星租户用户', role: 'tenant_user',
       currentTenantId: '2054082200233445566', accessibleTenantIds: ['2054082200233445566']
     },
     expiredTenantUser: {
-      id: 'AUTH-TENANT-EXPIRED', displayName: '海粤租户用户', role: 'tenant_user',
+      id: 'AUTH-TENANT-EXPIRED', username: 'demo-haiyue', displayName: '海粤租户用户', role: 'tenant_user',
       currentTenantId: '2054091001122334455', accessibleTenantIds: ['2054091001122334455']
     },
     errorTenantUser: {
-      id: 'AUTH-TENANT-ERROR', displayName: '三住租户用户', role: 'tenant_user',
+      id: 'AUTH-TENANT-ERROR', username: 'demo-sanzhu', displayName: '三住租户用户', role: 'tenant_user',
       currentTenantId: '2054073300344556677', accessibleTenantIds: ['2054073300344556677']
     },
     rechargeAdmin: {
-      id: 'AUTH-RECHARGE-01',
+      id: 'AUTH-RECHARGE-01', username: 'demo-readonly-admin',
       displayName: '其他管理员',
       role: 'recharge_admin',
       currentTenantId: '2054073731284819970',
       accessibleTenantIds: ['2054073731284819970']
     },
     superAdmin: {
-      id: 'AUTH-SUPER-01',
+      id: 'AUTH-SUPER-01', username: 'super-product',
       displayName: '超级管理员',
       role: 'super_admin',
       currentTenantId: null,

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "gate": "G2",
+  "status": "confirmed_by_user",
+  "analysis_version": "0.2.0",
+  "title": "业务评审调整 · G2 确认清单",
+  "facts_source": [
+    "memory/business-rules.json",
+    "interfaces/interface-index.json",
+    "interfaces/internal-responsibility-review.json",
+    "runtime/open-items.json"
+  ],
+  "decisions": [
+    {
+      "key": "duration_zero",
+      "related_ids": [
+        "ISSUE-019",
+        "BR-030",
+        "BR-031"
+      ],
+      "title": "手工调整继续输入增减时长，并保留精确归零",
+      "recommendation": "保留原按正整数天输入的调增/调减，再增加“全部调减至0”。全部调减取当前完整服务跨度 end-start（精确到分钟）作为本次调减量，结束变为开始，状态立即已过期；不是清空分钟余额。",
+      "example": "开始 09-07 10:30、结束 09-08 11:00，共1天30分钟。调减1天后结束为09-07 11:00；再执行全部归零可扣除最后30分钟，结束变为09-07 10:30。",
+      "alternative": "若希望任意精确增减，可改成天/小时/分钟输入；未经用户选择不实现此替代。",
+      "decision": "保留原按正整数天输入的调增/调减，再增加“全部调减至0”。全部调减取当前完整服务跨度 end-start（精确到分钟）作为本次调减量，结束变为开始，状态立即已过期；不是清空分钟余额。",
+      "status": "adopted",
+      "alternative_status": "not_adopted"
+    },
+    {
+      "key": "time_boundary",
+      "related_ids": [
+        "ISSUE-020",
+        "BR-025"
+      ],
+      "title": "所有页面统一服务状态算法",
+      "recommendation": "按北京时间（Asia/Shanghai），开始时间包含、结束时间不包含：开始即有效，结束即过期。未开始为待生效；归零无条件已过期，优先于未来开始判断。",
+      "example": "09-10 10:30开始、10-10 10:30结束：开始前1分钟待生效，开始整点有效，结束整点已过期。",
+      "decision": "按北京时间（Asia/Shanghai），开始时间包含、结束时间不包含：开始即有效，结束即过期。未开始为待生效；归零无条件已过期，优先于未来开始判断。",
+      "status": "adopted"
+    },
+    {
+      "key": "credit_timing",
+      "related_ids": [
+        "ISSUE-021",
+        "BR-028",
+        "BR-029"
+      ],
+      "title": "统一分钟池不新增延迟入账或分包生效",
+      "recommendation": "充值提交成功即入统一分钟池；未来服务开始仅控制新外呼准入。话费包开始默认操作时间、可在租户服务区间内编辑，仅作配置记录；结束跟随租户，既不分包管理，也不按每包开始延迟释放分钟。",
+      "example": "服务未来开始时可以看到已入账分钟，但不能新发外呼；话费包不会因编辑开始字段而拆分独立可用余额。",
+      "decision": "充值提交成功即入统一分钟池；未来服务开始仅控制新外呼准入。话费包开始默认操作时间、可在租户服务区间内编辑，仅作配置记录；结束跟随租户，既不分包管理，也不按每包开始延迟释放分钟。",
+      "status": "adopted"
+    }
+  ],
+  "interface_conclusion": "API-001/002/003均为not_required：不新增外部充值单、支付、账号认证或用量查询接口。内部字段、身份快照、版本与幂等是本轮原型的设计要求；未验证任何生产HTTP合同。",
+  "risk_confirmation": {
+    "related_ids": [
+      "ISSUE-022",
+      "BR-037"
+    ],
+    "recommendation": "本轮只做静态原型及业务演示；生产端点、认证、超时、回调、幂等存储和配额须在正式开发时独立核验，不从原型猜测。"
+  },
+  "verification_limit": "静态图像已逐张检查；浏览器因本地URL安全策略未完成预览，不绕过限制。ISSUE-023要求正式冻结前补齐浏览器视觉及控件核验。",
+  "preservation": "原型、旧需求包、原说明文档等241个已跟踪文件未改动；未提交或推送GitHub。",
+  "next_after_confirmation": "记录具体G2决策，必要时回到受影响阶段更新图与规则，再生成时序、页面规划和功能清单；仍不直接修改原型。",
+  "confirmed_at": "2026-09-07T02:57:51.897Z",
+  "confirmed_by": "用户",
+  "confirmation_source": "inputs/source-index.json#SRC-031"
+}

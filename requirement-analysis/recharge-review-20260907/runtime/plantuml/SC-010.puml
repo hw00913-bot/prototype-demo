@@ -1,0 +1,103 @@
+@startuml
+title SC-010 · 超级管理员按起止时间开通试用服务
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #D19724
+  DiamondFontColor #754B00
+  BackgroundColor<<event>> #F4EDFF
+  BorderColor<<event>> #8A5AC2
+  FontColor<<event>> #5D348D
+  BackgroundColor<<start_label>> #EEF2FF
+  BorderColor<<start_label>> #315EFB
+  BackgroundColor<<end_label>> #F2F4F7
+  BorderColor<<end_label>> #667085
+  BackgroundColor<<failure>> #FFF0F3
+  BorderColor<<failure>> #C9364F
+  FontColor<<failure>> #8F1930
+}
+skinparam swimlaneBorderColor #BAC5D5
+skinparam swimlaneTitleBackgroundColor #E9EDF3
+skinparam swimlaneTitleFontColor #344054
+skinparam swimlaneTitleFontSize 13
+!pragma useVerticalIf on
+|#EDF4FF|lane_1| 超级管理员
+|#EFFAF5|lane_2| 外呼中台
+|lane_1|
+start
+:发起套餐开通; <<start_label>>
+|lane_1|
+:选择租户与充值类型;
+|lane_2|
+if (超管且允许开通？) then (是)
+|lane_2|
+:载入0元 / 30天 / 500分钟;
+|lane_1|
+:编辑开始、结束、价格和分钟;
+|lane_2|
+if (字段与时间边界合法？) then (是)
+|lane_2|
+:展示区间、状态和分钟变化;
+|lane_1|
+if (确认本次实际值？) then (确认)
+|lane_2|
+:复核版本并提交账户和账号流水;
+|lane_2|
+switch (本次提交结果？)
+case (首次成功)
+|lane_2|
+:保存实际区间并增加统一分钟;
+|lane_2|
+:刷新服务状态并联动准入;
+|lane_2|
+switch (当前业务时间所处区间？)
+case (now ＜ start · ALT-007)
+|lane_2|
+:待生效：开始前禁止新外呼; <<end_label>>
+stop
+case (start ≤ now ＜ end)
+|lane_2|
+:有效：仍须通过原余额准入; <<end_label>>
+stop
+case (now ≥ end · ALT-008)
+|lane_2|
+:已过期：禁止新外呼; <<end_label>>
+stop
+endswitch
+case (同次已成功 · ALT-004)
+|lane_2|
+:返回原流水，不重复入账; <<failure>>
+stop
+case (账户版本变化 · ALT-005)
+|lane_2|
+:账户未改；刷新并重新预览确认; <<failure>>
+stop
+case (写入失败或结果不明 · ALT-006)
+|lane_2|
+:明确失败保留输入重试；未知先核对流水; <<failure>>
+stop
+endswitch
+else (取消 · ALT-003)
+|lane_1|
+:取消本次操作，账户不变; <<failure>>
+stop
+endif
+else (否 · ALT-002)
+|lane_2|
+:定位错误、保留输入；修正后可重新提交; <<failure>>
+stop
+endif
+else (否 · ALT-001)
+|lane_2|
+:拦截：无权限、类型不匹配或重复开通; <<failure>>
+stop
+endif
+@enduml

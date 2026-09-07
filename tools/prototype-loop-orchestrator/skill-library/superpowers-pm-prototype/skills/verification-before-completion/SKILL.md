@@ -40,7 +40,8 @@ description: 面向 PM 原型 loop 的完成前验证门禁。Use before claimin
 - 核心导航可用。
 - 核心用户路径可走通。
 - 桌面端和移动端布局可接受。
-- 标注运行时兼容。
+- 只有 `requestedDeliverables.annotations=true` 时，标注运行时兼容且已请求标注产物通过检查。
+- 只有 `requestedDeliverables.interactionDoc=true` 时，功能说明文档通过检查。
 - `memory/verification-log.md` 已更新。
 
 ## 输出
@@ -71,4 +72,4 @@ description: 面向 PM 原型 loop 的完成前验证门禁。Use before claimin
 - 不用“应该可以”替代验证。
 - 不用旧验证结果证明当前状态。
 - 不在全局验证失败时生成最终标注。
-- 不在标注缺失时进入交付。
+- 不在**已明确请求**的标注或说明文档缺失时进入交付；未请求的可选产物不得阻塞完成。

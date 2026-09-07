@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "id": "ISSUE-015",
+      "title": "开始/结束时间精度",
+      "severity": "high",
+      "status": "resolved",
+      "description": "原要求未指定日期或时分精度。",
+      "resolution_needed": "用户SRC-026确认按日期和时分。使用YYYY-MM-DD HH:mm。",
+      "related_ids": [
+        "US-008"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-026"
+      ]
+    },
+    {
+      "id": "ISSUE-016",
+      "title": "手工时间段编辑与归零表达",
+      "severity": "high",
+      "status": "resolved",
+      "description": "用户SRC-027明确手工也直接改起止时间；原归零能力仍需确定时间段表达。",
+      "resolution_needed": "SRC-029覆盖SRC-027：手工恢复按时长输入调增/调减，保留归零，不直接编辑时间段。非整天精确归零的细则由ISSUE-019跟踪。",
+      "related_ids": [
+        "US-009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-027",
+        "inputs/source-index.json#SRC-029"
+      ]
+    },
+    {
+      "id": "ISSUE-017",
+      "title": "未来开始与待生效",
+      "severity": "high",
+      "status": "resolved",
+      "description": "原状态只有未开通、有效、已过期，尚无待生效。",
+      "resolution_needed": "用户SRC-028确认允许未来开始，增加待生效且开始前禁止新外呼。",
+      "related_ids": [
+        "US-008",
+        "US-007",
+        "US-010"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-028"
+      ]
+    },
+    {
+      "id": "ISSUE-018",
+      "title": "话费包区间与统一分钟池",
+      "severity": "high",
+      "status": "resolved",
+      "description": "单个包若独立提前到期，会要求分包余额与失效机制，超出既有统一分钟池实现。",
+      "resolution_needed": "SRC-030确认结束时间跟随租户服务到期，不新增分包管理；本次不实现单包过期扣回。",
+      "related_ids": [
+        "US-008",
+        "SC-003"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-030"
+      ]
+    },
+    {
+      "id": "ISSUE-019",
+      "title": "时分级充值区间与按天手工调整的非整天归零边界",
+      "severity": "high",
+      "status": "resolved",
+      "description": "充值精确到时分可形成非整天区间，而最新要求手工保持原输入时长方式，原型原单位为天且只接受正整数。若不补边界，最后不足一天可能无法精确归零。",
+      "resolution_needed": "保留原按正整数天输入的调增/调减，再增加“全部调减至0”。全部调减取当前完整服务跨度 end-start（精确到分钟）作为本次调减量，结束变为开始，状态立即已过期；不是清空分钟余额。",
+      "related_ids": [
+        "US-008",
+        "US-009",
+        "SC-009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-029",
+        "inputs/source-index.json#SRC-024"
+      ],
+      "resolved_at": "2026-09-07T02:57:51.897Z",
+      "resolution_source": "inputs/source-index.json#SRC-031",
+      "resolution": "保留原按正整数天输入的调增/调减，再增加“全部调减至0”。全部调减取当前完整服务跨度 end-start（精确到分钟）作为本次调减量，结束变为开始，状态立即已过期；不是清空分钟余额。"
+    },
+    {
+      "id": "ISSUE-020",
+      "title": "业务时区与起止端点的统一口径",
+      "severity": "medium",
+      "status": "resolved",
+      "description": "未来开始和时分精度已确认；同一时分端点如何计算需明确。",
+      "resolution_needed": "按北京时间（Asia/Shanghai），开始时间包含、结束时间不包含：开始即有效，结束即过期。未开始为待生效；归零无条件已过期，优先于未来开始判断。",
+      "related_ids": [
+        "BR-025",
+        "US-007",
+        "US-008",
+        "US-009",
+        "US-010"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028",
+        "inputs/source-index.json#SRC-029"
+      ],
+      "resolved_at": "2026-09-07T02:57:51.897Z",
+      "resolution_source": "inputs/source-index.json#SRC-031",
+      "resolution": "按北京时间（Asia/Shanghai），开始时间包含、结束时间不包含：开始即有效，结束即过期。未开始为待生效；归零无条件已过期，优先于未来开始判断。"
+    },
+    {
+      "id": "ISSUE-021",
+      "title": "未来开始与话费包开始记录不引入延迟分池",
+      "severity": "medium",
+      "status": "resolved",
+      "description": "统一分钟池及结束跟随已确认；需要明确可编辑开始字段是否仅用于记录/准入，避免被实现为单包延迟生效。",
+      "resolution_needed": "充值提交成功即入统一分钟池；未来服务开始仅控制新外呼准入。话费包开始默认操作时间、可在租户服务区间内编辑，仅作配置记录；结束跟随租户，既不分包管理，也不按每包开始延迟释放分钟。",
+      "related_ids": [
+        "BR-029",
+        "SC-002",
+        "SC-003",
+        "SC-008",
+        "SC-010"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028",
+        "inputs/source-index.json#SRC-030"
+      ],
+      "resolved_at": "2026-09-07T02:57:51.897Z",
+      "resolution_source": "inputs/source-index.json#SRC-031",
+      "resolution": "充值提交成功即入统一分钟池；未来服务开始仅控制新外呼准入。话费包开始默认操作时间、可在租户服务区间内编辑，仅作配置记录；结束跟随租户，既不分包管理，也不按每包开始延迟释放分钟。"
+    },
+    {
+      "id": "ISSUE-022",
+      "title": "原型内部分层不等于生产接口已核验",
+      "severity": "low",
+      "status": "accepted_risk",
+      "description": "未提供生产接口合同；本轮无需新增外部接口，但账号来源、服务时间、账户版本及幂等仍有内部实现责任。",
+      "resolution_needed": "本轮只做静态原型及业务演示；生产端点、认证、超时、回调、幂等存储和配额须在正式开发时独立核验，不从原型猜测。",
+      "related_ids": [
+        "BR-037",
+        "API-001",
+        "API-002",
+        "API-003"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-023",
+        "inputs/source-index.json#SRC-024"
+      ],
+      "resolved_at": "2026-09-07T02:57:51.897Z",
+      "resolution_source": "inputs/source-index.json#SRC-031",
+      "resolution": "本轮只做静态原型及业务演示；生产端点、认证、超时、回调、幂等存储和配额须在正式开发时独立核验，不从原型猜测。"
+    },
+    {
+      "id": "ISSUE-023",
+      "title": "正式冻结前补齐合规浏览器视觉核验",
+      "severity": "medium",
+      "status": "resolved",
+      "description": "浏览器安全策略阻止本地file页面；本轮未绕过。19张本地PlantUML图已生成，使用无脚本/无远程资源的静态PNG检查；静态检查不能替代浏览器控件与页面视觉验证。",
+      "resolution_needed": "G2可评审业务规则；S8/G3前须通过允许的预览环境补齐浏览器视觉检查及缩放/目录导航。不得把静态图检查冒充浏览器通过。",
+      "related_ids": [
+        "FLOW-004",
+        "FLOW-005",
+        "FLOW-006",
+        "FLOW-007",
+        "SC-002",
+        "SC-003",
+        "SC-005",
+        "SC-008",
+        "SC-009",
+        "SC-010",
+        "SC-011",
+        "SEQ-002",
+        "SEQ-003",
+        "SEQ-005",
+        "SEQ-008",
+        "SEQ-009",
+        "SEQ-010",
+        "SEQ-011",
+        "PAGE-001",
+        "PAGE-002",
+        "PAGE-003",
+        "PAGE-004",
+        "PAGE-005",
+        "PAGE-006",
+        "PAGE-007"
+      ],
+      "evidence_refs": [
+        "outputs/verification-evidence.json",
+        "runtime/verification-report.json"
+      ],
+      "blocks_final_delivery": false,
+      "resolved_at": "2026-09-07T03:24:08.373Z",
+      "resolved_by": "用户手工核验",
+      "resolution_source": "outputs/verification-evidence.json#manual_browser_review",
+      "resolution": "用户针对三份图集的浏览器显示、缩放及目录跳转检查，明确反馈“以上检查项我已手工确认，没有异常”。按用户手工核验证据结清；不是代理自动浏览器验证通过，不包含G3批准。",
+      "archive_note": "原过程核验仍保留在分析工作目录runtime；交付包内通过outputs/verification-evidence.json保存手工检查与S8报告快照。仅调整审计证据位置，业务与图集不变。"
+    }
+  ]
+}

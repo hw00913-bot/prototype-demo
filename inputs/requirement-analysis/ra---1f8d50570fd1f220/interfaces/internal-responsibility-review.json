@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "status": "confirmed_business_design",
+  "scope": "内部业务设计约束，不是已核验的生产接口定义",
+  "source_refs": [
+    "inputs/source-index.json#SRC-021",
+    "inputs/source-index.json#SRC-023",
+    "inputs/source-index.json#SRC-024",
+    "inputs/source-index.json#SRC-026",
+    "inputs/source-index.json#SRC-028",
+    "inputs/source-index.json#SRC-029",
+    "inputs/source-index.json#SRC-030",
+    "inputs/source-index.json#SRC-031"
+  ],
+  "responsibilities": [
+    {
+      "name": "当前登录身份与权限",
+      "scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-005",
+        "SC-008",
+        "SC-009",
+        "SC-010",
+        "SC-011"
+      ],
+      "owner": "外呼中台",
+      "required_inputs": [
+        "accountId",
+        "username",
+        "role",
+        "currentTenantId"
+      ],
+      "required_outputs": [
+        "当前角色和可访问租户范围",
+        "写流水时的username/账号ID快照"
+      ],
+      "rules": [
+        "仅超管可写充值/调整；使用情况只允许tenant_user当前租户。",
+        "不使用租户名、昵称、角色displayName替换username，不跨账号复用静态username。",
+        "展示层隐藏入口与操作时鉴权均须验证；原租户菜单演示限制保留说明。"
+      ],
+      "production_evidence": "未提供，不新增外部账号接口。"
+    },
+    {
+      "name": "服务区间、状态与新外呼准入",
+      "scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-008",
+        "SC-009",
+        "SC-010",
+        "SC-011"
+      ],
+      "owner": "外呼中台",
+      "required_inputs": [
+        "tenantId",
+        "startAt",
+        "endAt",
+        "businessNow",
+        "accountVersion"
+      ],
+      "required_outputs": [
+        "未开通/待生效/有效/已过期",
+        "实际起止至时分",
+        "可否新发外呼"
+      ],
+      "rules": [
+        "原始时间值保存到分钟；展示、筛选、准入用同一时钟及同一计算函数。",
+        "时区和端点按已确认BR-025；零时长已过期优先。",
+        "话费包结束跟随租户，不形成单包余额或独立失效规则；分钟立即入统一池，按已确认BR-029。"
+      ],
+      "production_evidence": "业务规则已有用户来源；服务端时间序列化、服务器时钟和存储字段文档未提供，原型不得宣称验证生产合同。"
+    },
+    {
+      "name": "充值及手工调整记账",
+      "scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-009",
+        "SC-010"
+      ],
+      "owner": "外呼中台",
+      "required_inputs": [
+        "tenantId",
+        "productType或adjustmentTarget",
+        "actualPrice/quantity/creditMinutes或direction/adjustmentAmount",
+        "startAt/endAt或原时长输入",
+        "reason",
+        "accountVersion",
+        "同次提交标识",
+        "当前登录身份"
+      ],
+      "required_outputs": [
+        "内部流水号",
+        "账户前后值/区间",
+        "操作账号快照",
+        "结果状态"
+      ],
+      "rules": [
+        "价格≥0且最多两位小数，充值分钟/数量及分钟调整量为正整数；非默认原因必填。",
+        "手工按输入时长移动结束，保持开始；允许归零，不允许越界；普通时长按整数天输入，全部归零扣减完整区间至分钟（ISSUE-019已解决）。",
+        "成功账户与流水一致；明确失败不写账户/成功流水；取消不写账；重复返回同次结果。",
+        "版本变化刷新并重新确认；结果未知先核对同次内部流水。幂等/版本为设计要求，不提供未经证实的生产实现承诺。"
+      ],
+      "production_evidence": "只读代码证据证明现有原型做法；未提供生产端点或事务/幂等合同。"
+    },
+    {
+      "name": "日用量与任务明细",
+      "scenario_ids": [
+        "SC-008"
+      ],
+      "owner": "外呼中台",
+      "required_inputs": [
+        "currentTenantId（来自会话）",
+        "所选日期及查询条件"
+      ],
+      "required_outputs": [
+        "服务套餐/区间/状态",
+        "availableMinutes",
+        "每日consumedMinutes",
+        "taskId/taskName/connectedCount/unconnectedCount/consumedMinutes"
+      ],
+      "rules": [
+        "不输出模型列或模型小计；任务合计=所选日汇总，未接通0，每次接通向上取整到分钟。",
+        "加载失败不伪装0余额或无记录；重试保留租户与日期；跨租户切换先清旧数据。"
+      ],
+      "production_evidence": "本期只修展示与聚合校验；生产分页/日切时区需后续接口设计落实，不新增外部用量服务。"
+    },
+    {
+      "name": "租户组合筛选",
+      "scenario_ids": [
+        "SC-011"
+      ],
+      "owner": "外呼中台",
+      "required_inputs": [
+        "名称",
+        "commercialFlag: all/commercial/trial",
+        "serviceStatus: all/not_opened/pending/active/expired",
+        "tenantType: all/headquarters/store",
+        "当前允许范围"
+      ],
+      "required_outputs": [
+        "同口径匹配记录",
+        "匹配总数",
+        "空态或加载错误"
+      ],
+      "rules": [
+        "条件AND取交集，全部忽略对应维度；服务状态不等于启停状态。",
+        "重置名称及三项条件；服务变化后重查重算状态，结果和总数必须一致。"
+      ],
+      "production_evidence": "原型内部筛选逻辑待实现；无新增外部检索接口，未猜测生产搜索参数。"
+    }
+  ],
+  "operational_boundary": {
+    "callback": "无新增外部回调",
+    "auth": "原型模拟角色与当前账号，生产认证不是本轮交付",
+    "timeout": "本地模拟加载/写入失败，不编造生产超时秒数",
+    "rate_limit": "无新增外部接口，不编造生产配额",
+    "idempotency": "保留同次操作不重复改账的验收，生产键规则/存储/保留周期尚未提供",
+    "errors": [
+      "权限/租户范围不符",
+      "类型或服务状态不符",
+      "时间/数值/原因校验失败",
+      "账户版本冲突",
+      "写账失败或结果未知",
+      "读取失败/空数据",
+      "聚合不一致"
+    ]
+  }
+}

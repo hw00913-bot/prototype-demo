@@ -1,0 +1,22 @@
+@startuml
+title FLOW-005 · 有效服务期内补分钟并核对流水
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  StartColor #315EFB
+  EndColor #172033
+}
+start
+:SC-011：筛选有效的商用租户;
+:SC-003：配置话费包数量、价格、实际分钟和开始记录;
+:结束跟随租户到期，不延长服务、不新增分包管理;
+:校验并确认后增加统一分钟池；失败不改账、重复不重复入账;
+:SC-005：核对内部流水、前后值与操作账号快照;
+stop
+@enduml

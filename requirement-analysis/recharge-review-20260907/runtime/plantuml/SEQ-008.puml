@@ -1,0 +1,58 @@
+@startuml
+title SEQ-008 · 查看当前租户服务期与无模型字段的按日及任务消耗时序
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #55657D
+  ArrowFontColor #344054
+  ArrowFontSize 11
+  LifeLineBorderColor #BAC5D5
+  LifeLineBackgroundColor #F7F8FA
+  ParticipantBorderColor #8291A8
+  ParticipantFontColor #25324A
+  ParticipantBackgroundColor #EEF2FF
+}
+hide footbox
+actor "租户用户" as participant_1 #EDF4FF
+participant "中台界面" as participant_2 #EFFAF5
+participant "中台内部业务" as participant_3 #EFFAF5
+participant "内部账户与数据" as participant_4 #EFFAF5
+participant_1 -> participant_2 : 1 ［请求］ 查看首页真实套餐，打开账户下拉
+participant_2 -> participant_3 : 2 ［请求］ 请求当前登录角色和绑定租户概况
+participant_3 -> participant_4 : 3 ［请求］ 按服务侧当前租户读取套餐、起止和可用分钟
+participant_4 --> participant_3 : 4 ［响应］ 返回真实租户套餐及统一分钟池
+participant_3 -> participant_3 : 5 ［事件］ 按北京时间重算服务状态，起止显示到时分
+participant_3 --> participant_2 : 6 ［响应］ 返回只读套餐概况及允许入口
+participant_2 --> participant_1 : 7 ［响应］ 仅tenant_user显示使用情况；其他管理员只读首页
+participant_1 -> participant_2 : 8 ［请求］ ［条件：当前角色为tenant_user］ 进入使用情况
+participant_2 -> participant_3 : 9 ［请求］ 请求当前租户按日消耗，不接受越权租户参数
+participant_3 -> participant_2 : 10 ［错误］ ［条件：非tenant_user或目标非当前租户］ 拒绝明细，清除越权数据；本次结束
+participant_3 -> participant_4 : 11 ［请求］ ［条件：权限范围通过］ 读取当前租户按日分钟
+participant_4 --> participant_3 : 12 ［响应］ ［条件：加载成功］ 返回日期与当日消耗，不含模型分类
+participant_3 --> participant_2 : 13 ［响应］ ［条件：加载成功］ 返回服务概况、可用分钟及日明细
+participant_2 --> participant_1 : 14 ［响应］ ［条件：成功但无日记录］ 展示服务概况和无数据空态
+participant_3 -> participant_2 : 15 ［错误］ ［条件：加载失败；本次结束］ 显示失败而非0余额，可保留条件重试
+participant_1 -> participant_2 : 16 ［请求］ ［条件：日记录存在］ 选择某日查看任务明细
+participant_2 -> participant_3 : 17 ［请求］ 携带当前租户与所选日期请求任务明细
+participant_3 -> participant_3 : 18 ［事件］ 再次核验当前角色/租户，切租户不沿用旧数据
+participant_3 -> participant_2 : 19 ［错误］ ［条件：二级范围检查不通过］ 拒绝二级越权请求；本次结束
+participant_3 -> participant_4 : 20 ［请求］ ［条件：二级范围通过］ 读取该日任务与同口径日汇总
+participant_4 --> participant_3 : 21 ［响应］ ［条件：任务加载成功］ 返回任务ID/名、接通/未接通数及消耗分钟
+participant_3 -> participant_3 : 22 ［事件］ ［条件：任务加载成功］ 校验任务分钟合计=当日分钟，不按模型拆分
+participant_3 --> participant_2 : 23 ［响应］ ［条件：合计一致］ 返回可展示任务及当日合计
+participant_2 --> participant_1 : 24 ［响应］ ［条件：合计一致且有任务］ 显示无大小模型字段的任务明细
+participant_2 --> participant_1 : 25 ［响应］ ［条件：成功且无任务、当日合计为0］ 显示任务空态；保留服务、返回及重试
+participant_3 -> participant_2 : 26 ［错误］ ［条件：合计不一致］ 提示合计待核对，不伪改数字，可刷新
+participant_3 -> participant_2 : 27 ［错误］ ［条件：任务加载失败］ 保留日期和返回入口，允许重试
+participant_1 -> participant_2 : 28 ［事件］ ［条件：返回］ 返回日列表，保留本租户原查询条件
+note over participant_1, participant_4
+仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。
+end note
+note over participant_1, participant_4
+参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。
+end note
+note over participant_1, participant_4
+时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。
+end note
+@enduml

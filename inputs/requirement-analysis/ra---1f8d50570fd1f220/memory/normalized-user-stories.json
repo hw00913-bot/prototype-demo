@@ -1,0 +1,496 @@
+{
+  "schema_version": "1.0",
+  "analysis_version": "0.2.0",
+  "baseline_scope_note": "5项当前受影响业务故事（涵盖4条评审及日期追加确认），其余5项为存量约束；所有既有US/AC保留，不复制旧审批。",
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "为租户设置商用或试用标记",
+      "role": "超级管理员",
+      "trigger": "新建、编辑或查看租户",
+      "goal": "设置并识别租户是商用还是试用",
+      "business_value": "便于运营和管理人员快速识别租户属性",
+      "preconditions": [
+        "租户管理正式为超管专属；当前菜单演示差异不在本次修改范围"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-001",
+          "type": "main",
+          "statement": "租户支持商用和试用两种标记，且创建或编辑后能保存。"
+        },
+        {
+          "id": "AC-002",
+          "type": "main",
+          "statement": "租户列表和充值管理中以可识别的标签展示商用或试用。"
+        },
+        {
+          "id": "AC-003",
+          "type": "exception",
+          "statement": "改变商用/试用标记本身不自动开通权益、不自动增减分钟或改变冻结消耗；试用仅试用套餐、商用仅标准版和话费包的已确认白名单保留。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025"
+      ],
+      "status": "baseline_only",
+      "scope_note": "存量约束或回归依据，不计为本期新增/迭代功能。"
+    },
+    {
+      "id": "US-002",
+      "title": "为租户开通标准版年包",
+      "role": "超级管理员",
+      "trigger": "租户需要开通 AI 智能外呼服务",
+      "goal": "按标准版年包规则完成开通",
+      "business_value": "将标准化商品规则落到租户服务期和通讯额度",
+      "preconditions": [
+        "租户对应同一营业执照下的单店",
+        "操作人是超级管理员"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-004",
+          "type": "main",
+          "statement": "标准版默认5000元、10000分钟，价格与入账分钟可手工编辑；服务期输入服从本次US-008。"
+        },
+        {
+          "id": "AC-005",
+          "type": "main",
+          "statement": "标准版保留默认365天作为开始/结束时间初始化跨度，不保留可编辑天数输入。"
+        },
+        {
+          "id": "AC-006",
+          "type": "main",
+          "statement": "标准版展示包含系统平台、外呼线路/号码、话术设计、流程搭建、效果调优、数据看板与运营/运维服务。"
+        },
+        {
+          "id": "AC-007",
+          "type": "main",
+          "statement": "标准版包含 2 套售前或售后场景话术；页面展示“高于 50% 按新话术场景处理、低于 50% 免费维护”，正好 50% 的归属在确认前不自动判定。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025"
+      ],
+      "status": "baseline_only",
+      "scope_note": "存量约束或回归依据，不计为本期新增/迭代功能。"
+    },
+    {
+      "id": "US-003",
+      "title": "在服务期内购买话费充值包",
+      "role": "超级管理员",
+      "trigger": "租户在有效服务期内需要增加通讯分钟",
+      "goal": "按需购买一个或多个话费充值包",
+      "business_value": "在不变更服务套餐的情况下补充可用通讯时长",
+      "preconditions": [
+        "租户已处于有效服务期",
+        "操作人是超级管理员"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-008",
+          "type": "main",
+          "statement": "话费充值包默认每包1000元、3500分钟，实际总价及分钟可编辑；区间配置按US-008及ISSUE-018确认结果处理。"
+        },
+        {
+          "id": "AC-009",
+          "type": "main",
+          "statement": "支持一次选择多个充值包或多次购买；未手工修改时，默认入账分钟数按包数与 3,500 相乘计算。"
+        },
+        {
+          "id": "AC-010",
+          "type": "exception",
+          "statement": "话费充值包新增的通讯时长仅在租户有效服务期内使用。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025"
+      ],
+      "status": "baseline_only",
+      "scope_note": "存量约束或回归依据，不计为本期新增/迭代功能。"
+    },
+    {
+      "id": "US-004",
+      "title": "按新规则计量通讯分钟",
+      "role": "租户运营人员",
+      "trigger": "外呼电话已接通并产生通话时长",
+      "goal": "按可解释的分钟规则扣减通讯额度",
+      "business_value": "保证充值额度与实际已接通通话消耗一致",
+      "preconditions": [
+        "存在可用通讯分钟额度"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-011",
+          "type": "main",
+          "statement": "只有电话接通后的通话时长进入通讯分钟计量。"
+        },
+        {
+          "id": "AC-012",
+          "type": "main",
+          "statement": "单次已接通电话按max(1,ceil(秒数/60))计分钟，未接通为0；本期不修改计量公式。"
+        },
+        {
+          "id": "AC-013",
+          "type": "exception",
+          "statement": "未接通的呼叫不得按已接通通讯分钟扣减。"
+        },
+        {
+          "id": "AC-036",
+          "type": "main",
+          "statement": "标准版、试用套餐、话费包及手工分钟调整进入同一租户级分钟池，大/小模型共用冻结、释放与消耗；去掉明细模型字段不改此规则。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025"
+      ],
+      "status": "baseline_only",
+      "scope_note": "存量约束或回归依据，不计为本期新增/迭代功能。"
+    },
+    {
+      "id": "US-005",
+      "title": "保留现有额度冻结与消耗闭环",
+      "role": "租户运营人员",
+      "trigger": "外呼任务占用、释放或结算通讯额度",
+      "goal": "新充值方案下继续使用现有冻结和实际消耗规则",
+      "business_value": "避免充值改造破坏已有外呼任务的额度风控与结算",
+      "preconditions": [
+        "已有冻结、释放和消耗基线可供回归核对"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-014",
+          "type": "main",
+          "statement": "新套餐和充值包记入的额度继续参与现有任务预冻结、完成/终止释放和实际通话消耗。"
+        },
+        {
+          "id": "AC-015",
+          "type": "exception",
+          "statement": "本轮不因新增商用/试用标记而分叉或取消原有冻结、释放和消耗规则。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025"
+      ],
+      "status": "baseline_only",
+      "scope_note": "存量约束或回归依据，不计为本期新增/迭代功能。"
+    },
+    {
+      "id": "US-006",
+      "title": "按登录账号追溯内部充值与手工调整流水",
+      "role": "超级管理员",
+      "trigger": "超级管理员完成充值或手工调整后核对流水",
+      "goal": "从内部流水核对实际起止区间、分钟变化和真实操作账号",
+      "business_value": "避免把租户或角色显示名误认为执行操作的账号",
+      "preconditions": [
+        "操作人是超级管理员",
+        "选定目标租户并具备当前登录账号上下文"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-016",
+          "type": "main",
+          "statement": "新充值流程不将外部充值单号作为必填项或发起条件。"
+        },
+        {
+          "id": "AC-017",
+          "type": "main",
+          "statement": "开通或充值时不再需要执行“读取外部充值单→反显外部单据→确认关联”。"
+        },
+        {
+          "id": "AC-018",
+          "type": "main",
+          "statement": "充值成功由系统生成内部流水，记录租户、商品、数量、价格、实际开始时间、实际结束时间、入账分钟、前后值、操作账号名、操作时间、原因与状态，不再以手填实际时长为主展示。"
+        },
+        {
+          "id": "AC-037",
+          "type": "main",
+          "statement": "充值及手工调整流水操作人读取操作时登录账号的username；不能取tenantName、displayName角色名或昵称，账号ID与账号名快照关联保存。"
+        },
+        {
+          "id": "AC-038",
+          "type": "exception",
+          "statement": "切换演示账号后新流水取新账号，既有流水仍显示原操作账号；不得根据当前查看者或当前租户覆盖历史记录。"
+        },
+        {
+          "id": "AC-039",
+          "type": "exception",
+          "statement": "已有内部演示记录无可核对账号名时显示已知账号ID或明确缺失状态，不能推断租户名为账号名，不虚构生产历史回填。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-023",
+        "inputs/source-index.json#SRC-024"
+      ],
+      "status": "in_scope",
+      "scope_note": "本次评审影响的既有业务能力；保留ID并更新验收。",
+      "affected_request_items": [
+        3
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "查看当前租户有效期及不含模型字段的使用明细",
+      "role": "租户用户",
+      "trigger": "需要了解当前租户的服务剩余情况和使用变化",
+      "goal": "从账户下拉查看起止有效期、服务状态、可用分钟及按日/任务消耗",
+      "business_value": "让租户用户随时了解可用服务与额度消耗，减少超期或余额不足的不确定性",
+      "preconditions": [
+        "用户为tenant_user且已登录",
+        "存在合法的当前租户上下文；其他管理员与超管没有使用明细权限"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-019",
+          "type": "main",
+          "statement": "使用情况入口保留在账户下拉，仅租户用户可用；超管及其他管理员不因此获得明细权限。"
+        },
+        {
+          "id": "AC-020",
+          "type": "main",
+          "statement": "首页、租户概览与使用情况按同一配置开始/结束时间显示至时分；未来开始为待生效，期间禁止新外呼，到期后状态同步变化。"
+        },
+        {
+          "id": "AC-021",
+          "type": "main",
+          "statement": "使用情况将当前租户统一分钟池余额展示为可用分钟数，数值单位为“分钟”，不以金额表示。"
+        },
+        {
+          "id": "AC-022",
+          "type": "main",
+          "statement": "使用明细一级页面按日列出当前租户的通话分钟数消耗，每条至少展示日期和当日消耗分钟数。"
+        },
+        {
+          "id": "AC-023",
+          "type": "exception",
+          "statement": "页面仅返回当前租户的使用数据，不得混入其他租户的有效期、余额或明细。"
+        },
+        {
+          "id": "AC-024",
+          "type": "exception",
+          "statement": "按日明细或任务明细没有数据时展示明确空状态；数据加载失败时给出失败提示和重试入口。"
+        },
+        {
+          "id": "AC-025",
+          "type": "main",
+          "statement": "某日可进入任务明细，展示任务ID/名称、已接通/未接通及消耗分钟，不展示大小模型列，任务消耗合计必须等于当日日汇总。"
+        },
+        {
+          "id": "AC-026",
+          "type": "exception",
+          "statement": "超级管理员账号不展示或提供右上角“使用情况”及其明细入口。"
+        },
+        {
+          "id": "AC-040",
+          "type": "main",
+          "statement": "一级和二级使用明细都不提供大小模型字段或模型维度小计，不影响其他外呼模块选模型的功能。"
+        },
+        {
+          "id": "AC-041",
+          "type": "exception",
+          "statement": "移除模型列后表头、每行和合计行仍对齐，分钟值、日任务一致性、空态、失败重试与租户隔离保持不变。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028"
+      ],
+      "status": "in_scope",
+      "scope_note": "本次评审影响的既有业务能力；保留ID并更新验收。",
+      "affected_request_items": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "以起止时间配置充值服务区间",
+      "role": "超级管理员",
+      "trigger": "为符合套餐条件的租户开通服务或补充话费包",
+      "goal": "直接指定精确到时分的开始时间和结束时间，并确认本次入账分钟",
+      "business_value": "支持明确的合同服务区间及未来开始，不再手工换算天数",
+      "preconditions": [
+        "操作人是超级管理员",
+        "试用/商用商品白名单及未到期不重复开通限制保留"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-027",
+          "type": "main",
+          "statement": "充值表单以开始时间和结束时间替代“实际使用时长（天）”，精确至YYYY-MM-DD HH:mm；标准版/试用可配置两个端点，话费包结束跟随租户到期。价格与实际入账分钟仍可编辑。"
+        },
+        {
+          "id": "AC-028",
+          "type": "main",
+          "statement": "标准版/试用未手改时结束时间按选定开始时间分别加365天/30天初始化；成功后以用户实际提交的起止时间生效，不用默认跨度覆盖手工配置。"
+        },
+        {
+          "id": "AC-029",
+          "type": "main",
+          "statement": "成功充值生成内部流水并记录实际起止时间、价格与入账分钟，分钟进入统一池；账户服务状态决定能否新外呼，不依赖外部充值单号。"
+        },
+        {
+          "id": "AC-030",
+          "type": "exception",
+          "statement": "充值起止时间必填且可解析，结束必须晚于开始；价格非负且最多两位小数，入账分钟为正整数。实际配置偏离默认值时原因必填；非法表单不写入账户或成功流水。"
+        },
+        {
+          "id": "AC-042",
+          "type": "main",
+          "statement": "允许未来开始，开始前状态为待生效且不可发起新外呼；当前时刻到达开始后进入有效，到达结束后进入已过期，列表/首页/使用情况口径一致。"
+        },
+        {
+          "id": "AC-043",
+          "type": "exception",
+          "statement": "修改开始或结束时间时预览同步显示实际区间；用户已编辑的结束时间不得因其他字段变化被静默覆盖，结束先于开始需明确报错。"
+        },
+        {
+          "id": "AC-044",
+          "type": "exception",
+          "statement": "话费包只能在有效服务期内购买，其开始不得超出租户服务期、结束跟随租户到期；不延长或重写租户服务期，不新增分包余额、独立过期或到期扣回。"
+        },
+        {
+          "id": "AC-045",
+          "type": "exception",
+          "statement": "已有有效或待生效的服务套餐不能重复开通；需要修正时长仍通过原调增/调减功能，失败或重复提交不重复入账。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028",
+        "inputs/source-index.json#SRC-030"
+      ],
+      "status": "in_scope",
+      "scope_note": "本次评审影响的既有业务能力；保留ID并更新验收。",
+      "affected_request_items": [
+        1
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "按时长调增调减服务期或可用分钟",
+      "role": "超级管理员",
+      "trigger": "需要在不发起套餐充值的情况下修正租户账户",
+      "goal": "保留输入时长调增/调减的原有交互，同时支持可用分钟双向调整",
+      "business_value": "延续用户熟悉的调整方式，保持日期预览和归零能力",
+      "preconditions": [
+        "操作人是超级管理员",
+        "已选定需要调整的租户"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-031",
+          "type": "main",
+          "statement": "手工调整保留调增/调减两个方向，两个方向都可选使用时长或可用分钟；使用时长仍输入调整量，不直接编辑开始/结束时间。按原规则开始不变、结束随时长平移，精度衔接见ISSUE-019。"
+        },
+        {
+          "id": "AC-032",
+          "type": "main",
+          "statement": "手工调整不要求输入或关联外部充值单号。"
+        },
+        {
+          "id": "AC-033",
+          "type": "main",
+          "statement": "手工调整成功后生成内部调整流水，记录方向、对象、调整量、前后值、原因、操作账号名及生效时间；时长调整可核对调整前后服务起止区间。"
+        },
+        {
+          "id": "AC-034",
+          "type": "exception",
+          "statement": "分钟不得减为负，不直接修改冻结；时长支持调减至0，归零即已过期，不允许越过零值。非整天时长的精确归零方式按ISSUE-019确认。"
+        },
+        {
+          "id": "AC-035",
+          "type": "exception",
+          "statement": "未选方向/对象、调整量无效或原因为空时拒绝提交；分钟仍为正整数。版本冲突刷新当前值后再次确认，不覆盖他人变更。"
+        },
+        {
+          "id": "AC-046",
+          "type": "main",
+          "statement": "按输入时长调整结束时间后重新判断待生效/有效/已过期；归零后禁止新外呼，不清空可用分钟、冻结或既有任务，旧任务继续结算/释放。"
+        },
+        {
+          "id": "AC-047",
+          "type": "exception",
+          "statement": "时长调整的预览和流水显示原方向/调整量/前后时长，并可核对前后区间；不能把日期变化误写为分钟调整，操作人不能为租户名。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028",
+        "inputs/source-index.json#SRC-029"
+      ],
+      "status": "in_scope",
+      "scope_note": "本次评审影响的既有业务能力；保留ID并更新验收。",
+      "affected_request_items": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "按三类属性组合筛选租户",
+      "role": "超级管理员",
+      "trigger": "需要从租户列表定位特定业务标记、服务状态或组织类型的租户",
+      "goal": "结合名称、商用/试用、服务状态、总部/门店定位结果并可重置",
+      "business_value": "减少人工逐行查找，快速识别待生效或过期租户",
+      "preconditions": [
+        "租户管理列表可读",
+        "沿用正式超管范围与已说明的原型菜单演示差异，不扩展非超管操作权限"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC-048",
+          "type": "main",
+          "statement": "保留租户名称条件，新增商用/试用筛选：全部、商用、试用。"
+        },
+        {
+          "id": "AC-049",
+          "type": "main",
+          "statement": "服务状态筛选：全部、未开通、待生效、有效、已过期；服务状态不得使用租户启用/停用替代。"
+        },
+        {
+          "id": "AC-050",
+          "type": "main",
+          "statement": "租户类型筛选：全部、总部、门店，与商用/试用保持独立条件。"
+        },
+        {
+          "id": "AC-051",
+          "type": "main",
+          "statement": "点击查询按所有已选条件的交集过滤，名称按现有业务约定匹配，列表和结果总数同步；任一条件为全部不限制该维度。"
+        },
+        {
+          "id": "AC-052",
+          "type": "exception",
+          "statement": "组合无结果显示明确空态，重置清空名称并将三类选择恢复全部，返回完整当前可见租户集。"
+        },
+        {
+          "id": "AC-053",
+          "type": "exception",
+          "statement": "服务期修改后重新查询按最新计算状态筛选；未来开始租户只属于待生效，不能同时匹配有效或未开通。"
+        }
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-023",
+        "inputs/source-index.json#SRC-028"
+      ],
+      "status": "in_scope",
+      "scope_note": "新增筛选能力；不改变总部/门店定义或创建/充值权限。",
+      "affected_request_items": [
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-011",
+  "scenario_id": "SC-011",
+  "name": "按业务标记、服务状态和组织类型定位租户时序",
+  "source_refs": [
+    "inputs/source-index.json#SRC-031",
+    "scenarios/SC-011.json",
+    "interfaces/internal-responsibility-review.json"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台内部业务",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "内部账户与数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "输入名称、商用/试用、服务状态、租户类型",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "operator",
+      "to": "ui",
+      "message": "点击查询或刷新，保留所选条件",
+      "type": "request",
+      "api_id": null,
+      "condition": "查询/刷新"
+    },
+    {
+      "step": 3,
+      "from": "operator",
+      "to": "ui",
+      "message": "点击重置，清除名称和三个条件",
+      "type": "request",
+      "api_id": null,
+      "condition": "重置"
+    },
+    {
+      "step": 4,
+      "from": "ui",
+      "to": "service",
+      "message": "提交当前条件和会话允许范围",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "service",
+      "message": "沿用原租户管理权限范围，不因筛选扩大数据",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "service",
+      "to": "data",
+      "message": "读取允许范围内最新租户资料与起止",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "data",
+      "to": "service",
+      "message": "返回业务标记、组织类型及服务数据",
+      "type": "response",
+      "api_id": null,
+      "condition": "读取成功"
+    },
+    {
+      "step": 8,
+      "from": "service",
+      "to": "ui",
+      "message": "返回失败及重试，条件保留；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "读取失败"
+    },
+    {
+      "step": 9,
+      "from": "service",
+      "to": "service",
+      "message": "按同一业务时间重算四种服务状态",
+      "type": "event",
+      "api_id": null,
+      "condition": "读取成功"
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "service",
+      "message": "名称和三个条件取AND交集，全部忽略该维度",
+      "type": "event",
+      "api_id": null,
+      "condition": "读取成功"
+    },
+    {
+      "step": 11,
+      "from": "service",
+      "to": "ui",
+      "message": "返回匹配记录与同口径总数",
+      "type": "response",
+      "api_id": null,
+      "condition": "查询成功"
+    },
+    {
+      "step": 12,
+      "from": "ui",
+      "to": "operator",
+      "message": "展示匹配列表与总数",
+      "type": "response",
+      "api_id": null,
+      "condition": "匹配数大于0"
+    },
+    {
+      "step": 13,
+      "from": "ui",
+      "to": "operator",
+      "message": "显示无结果空态和总数0，不回退全量",
+      "type": "response",
+      "api_id": null,
+      "condition": "匹配数为0"
+    },
+    {
+      "step": 14,
+      "from": "operator",
+      "to": "ui",
+      "message": "调整条件或充值/调整后重新查询",
+      "type": "request",
+      "api_id": null,
+      "condition": "后续操作"
+    },
+    {
+      "step": 15,
+      "from": "ui",
+      "to": "service",
+      "message": "使用当前条件重新请求最新资料",
+      "type": "request",
+      "api_id": null,
+      "condition": "重新查询作为下一次尝试"
+    }
+  ],
+  "notes": [
+    "仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。",
+    "参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。",
+    "时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。"
+  ]
+}

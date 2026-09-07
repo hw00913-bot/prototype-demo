@@ -1,0 +1,403 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:19:06.787Z",
+  "kind": "business_design_reference_examples",
+  "status": "pass",
+  "scope": "按已确认规则独立演算边界示例，非原型运行测试或生产接口测试；日期显式+08:00，不依赖机器时区。",
+  "passed": 28,
+  "cases": [
+    {
+      "name": "未开通",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": null,
+        "end": null,
+        "now": 1788832800000
+      },
+      "expected": "未开通",
+      "actual": "未开通",
+      "status": "pass"
+    },
+    {
+      "name": "开始前一分钟",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788921000000,
+        "now": 1788832740000
+      },
+      "expected": "待生效",
+      "actual": "待生效",
+      "status": "pass"
+    },
+    {
+      "name": "开始时分",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788921000000,
+        "now": 1788832800000
+      },
+      "expected": "有效",
+      "actual": "有效",
+      "status": "pass"
+    },
+    {
+      "name": "结束前一分钟",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788921000000,
+        "now": 1788920940000
+      },
+      "expected": "有效",
+      "actual": "有效",
+      "status": "pass"
+    },
+    {
+      "name": "结束时分",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788921000000,
+        "now": 1788921000000
+      },
+      "expected": "已过期",
+      "actual": "已过期",
+      "status": "pass"
+    },
+    {
+      "name": "未来起点归零优先已过期",
+      "rule_ids": [
+        "BR-025"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788832800000,
+        "now": 1788832740000
+      },
+      "expected": "已过期",
+      "actual": "已过期",
+      "status": "pass"
+    },
+    {
+      "name": "普通调减一天剩余30分钟",
+      "rule_ids": [
+        "BR-030",
+        "BR-031"
+      ],
+      "input": {
+        "spanMinutes": 1470,
+        "days": 1
+      },
+      "expected": 30,
+      "actual": 30,
+      "status": "pass"
+    },
+    {
+      "name": "普通调减两天越界",
+      "rule_ids": [
+        "BR-031"
+      ],
+      "input": {
+        "spanMinutes": 1470,
+        "days": 2
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "全部调减精确1470分钟",
+      "rule_ids": [
+        "BR-031"
+      ],
+      "input": {
+        "start": 1788832800000,
+        "end": 1788921000000
+      },
+      "expected": 1470,
+      "actual": 1470,
+      "status": "pass"
+    },
+    {
+      "name": "不足一天也能全部归零",
+      "rule_ids": [
+        "BR-031"
+      ],
+      "input": {
+        "spanMinutes": 30,
+        "mode": "clear"
+      },
+      "expected": 0,
+      "actual": 0,
+      "status": "pass"
+    },
+    {
+      "name": "零跨度不重复零量调整",
+      "rule_ids": [
+        "BR-031"
+      ],
+      "input": {
+        "spanMinutes": 0
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "调整量校验 1",
+      "rule_ids": [
+        "BR-030"
+      ],
+      "input": {
+        "value": 1
+      },
+      "expected": true,
+      "actual": true,
+      "status": "pass"
+    },
+    {
+      "name": "调整量校验 0",
+      "rule_ids": [
+        "BR-030"
+      ],
+      "input": {
+        "value": 0
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "调整量校验 0.5",
+      "rule_ids": [
+        "BR-030"
+      ],
+      "input": {
+        "value": 0.5
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "调整量校验 -1",
+      "rule_ids": [
+        "BR-030"
+      ],
+      "input": {
+        "value": -1
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "价格允许0",
+      "rule_ids": [
+        "BR-024"
+      ],
+      "input": {
+        "price": "0"
+      },
+      "expected": true,
+      "actual": true,
+      "status": "pass"
+    },
+    {
+      "name": "价格禁止3位小数",
+      "rule_ids": [
+        "BR-024"
+      ],
+      "input": {
+        "price": "1.001"
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "未来开始充值立即入统一池",
+      "rule_ids": [
+        "BR-029"
+      ],
+      "input": {
+        "available": 500,
+        "frozen": 20,
+        "consumed": 8,
+        "credited": 500,
+        "future": true
+      },
+      "expected": {
+        "available": 1000,
+        "frozen": 20,
+        "consumed": 8
+      },
+      "actual": {
+        "available": 1000,
+        "frozen": 20,
+        "consumed": 8
+      },
+      "status": "pass"
+    },
+    {
+      "name": "分钟调减只动可用",
+      "rule_ids": [
+        "BR-031",
+        "BR-035"
+      ],
+      "input": {
+        "available": 500,
+        "frozen": 20,
+        "consumed": 8,
+        "reduced": 500
+      },
+      "expected": {
+        "available": 0,
+        "frozen": 20,
+        "consumed": 8
+      },
+      "actual": {
+        "available": 0,
+        "frozen": 20,
+        "consumed": 8
+      },
+      "status": "pass"
+    },
+    {
+      "name": "调减不可动冻结补差额",
+      "rule_ids": [
+        "BR-031"
+      ],
+      "input": {
+        "available": 500,
+        "frozen": 20,
+        "reduced": 501
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "计费 false/61",
+      "rule_ids": [
+        "BR-035"
+      ],
+      "input": {
+        "connected": false,
+        "seconds": 61
+      },
+      "expected": 0,
+      "actual": 0,
+      "status": "pass"
+    },
+    {
+      "name": "计费 true/0",
+      "rule_ids": [
+        "BR-035"
+      ],
+      "input": {
+        "connected": true,
+        "seconds": 0
+      },
+      "expected": 1,
+      "actual": 1,
+      "status": "pass"
+    },
+    {
+      "name": "计费 true/59",
+      "rule_ids": [
+        "BR-035"
+      ],
+      "input": {
+        "connected": true,
+        "seconds": 59
+      },
+      "expected": 1,
+      "actual": 1,
+      "status": "pass"
+    },
+    {
+      "name": "计费 true/60",
+      "rule_ids": [
+        "BR-035"
+      ],
+      "input": {
+        "connected": true,
+        "seconds": 60
+      },
+      "expected": 1,
+      "actual": 1,
+      "status": "pass"
+    },
+    {
+      "name": "计费 true/61",
+      "rule_ids": [
+        "BR-035"
+      ],
+      "input": {
+        "connected": true,
+        "seconds": 61
+      },
+      "expected": 2,
+      "actual": 2,
+      "status": "pass"
+    },
+    {
+      "name": "已有流水账号快照不随切换改名",
+      "rule_ids": [
+        "BR-032"
+      ],
+      "input": {
+        "old": "example_admin_a",
+        "current": "example_admin_b"
+      },
+      "expected": "example_admin_a",
+      "actual": "example_admin_a",
+      "status": "pass"
+    },
+    {
+      "name": "使用情况仅当前登录租户",
+      "rule_ids": [
+        "BR-033"
+      ],
+      "input": {
+        "sessionTenant": "example-a",
+        "queryTenant": "example-b"
+      },
+      "expected": false,
+      "actual": false,
+      "status": "pass"
+    },
+    {
+      "name": "名称和三项条件取交集",
+      "rule_ids": [
+        "BR-036"
+      ],
+      "input": {
+        "name": "渝发",
+        "flag": "trial",
+        "status": "pending",
+        "type": "multi"
+      },
+      "expected": [
+        "a"
+      ],
+      "actual": [
+        "a"
+      ],
+      "status": "pass"
+    }
+  ]
+}

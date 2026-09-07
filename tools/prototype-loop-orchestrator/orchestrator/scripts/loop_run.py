@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 
-LOOP_TOOL_VERSION = "2026-08-12-loop-integrity-v4"
+LOOP_TOOL_VERSION = "2026-09-06-analysis-generation-order-v1"
 
 STAGES = [f"S{i}" for i in range(10)]
 STAGE_NAMES = {
@@ -29,7 +29,7 @@ STAGE_NAMES = {
     "S6": "需求实现拆分",
     "S7": "实现与单步验证循环",
     "S8": "全局验证",
-    "S9": "标注提示词准备",
+    "S9": "按需补充与收尾",
 }
 
 # A stage is complete only after the gate that allows the next stage has passed.
@@ -138,6 +138,11 @@ STAGE_DISPATCH = {
 }
 
 STAGE_REMINDERS: dict[str, str] = {
+    "S0": "LLM Wiki/query 材料须先进入需求分析 Loop；原型只消费 G3 冻结结论。未纳入基线的新材料不要在原型阶段读取。",
+    "S1": "只补充原型专属决策，不制定 Wiki 调用计划、不读取 Wiki/query 正文；业务资料缺口退回需求分析 Loop。",
+    "S3": "从冻结基线保留基础事实、功能、规则、字段与 FLOW/SC/SEQ 入口；来源索引仅作追溯，不读取 Wiki/query 正文。",
+    "S6": "按已确认基础事实及相关 SC/SEQ 规划交互、Mock 与分支验收；发布图页不能替代实现时序逻辑。",
+    "S7": "按当前步骤的冻结事实与流程/时序实现状态反馈；图集只读复用，不重算几何，也不直接消费 Wiki。",
     "S8": "S8 需要进行全局验证（打开入口页面、检查核心导航、验证跨页面流程），完成全局验证并记录 Scope: global / Result: pass 后，再运行 complete --stage S8。",
 }
 
@@ -159,7 +164,6 @@ STARTUP_PLAN_REQUIRED_SECTIONS = [
     "## 非本期范围",
     "## UI 风格",
     "## 参考资料",
-    "## LLM WIKI 调用计划",
     "## 数据和字段来源",
     "## 整体页面结构",
     "## 核心流程",
@@ -168,11 +172,16 @@ STARTUP_PLAN_REQUIRED_SECTIONS = [
     "## S2 前待确认问题",
 ]
 STARTUP_PLAN_PLACEHOLDERS = ("待补充", "待确认", "待定", "TODO", "TBD")
+PLACEHOLDER_PATTERNS = [
+    re.compile(r"^\s*[-*]\s*(待补充|待确认|待定|TODO|TBD)[。.]?\s*$", re.IGNORECASE),
+    re.compile(r"[:：|]\s*(待补充|待确认|待定|TODO|TBD)[。.]?\s*(?:\||$)", re.IGNORECASE),
+]
 CLAUDE_PATH = Path("CLAUDE.md")
 CLAUDE_REQUIRED_MARKERS = [
     "@memory/project.md",
     "@memory/project-startup-plan.md",
     "@memory/business-rules.md",
+    "@memory/feature-list.md",
     "@memory/source-materials.md",
     "@memory/open-items.md",
     "## Loop 阶段预检",
@@ -189,6 +198,10 @@ FINAL_SNAPSHOT_PATTERNS = [
     "memory/verification-log.md",
     "memory/source-materials.md",
     "memory/field-map.md",
+    "memory/feature-list.md",
+    "memory/requirement-analysis-baseline.json",
+    "config/requirement-analysis.json",
+    "inputs/requirement-analysis/**/*",
     "flowcharts/**/*",
     "related-systems/**/*.html",
     "docs/**/*.html",
@@ -200,6 +213,8 @@ FINAL_SNAPSHOT_PATTERNS = [
 ]
 FINAL_SNAPSHOT_EXCLUDED_PARTS = {".git", "node_modules", "tools"}
 PLAN_APPROVAL_VERSION = "plan-approval-v1"
+IMPORTED_PLAN_APPROVAL_VERSION = "plan-approval-v2-analysis"
+ANALYSIS_CONFIG_PATH = Path("config/requirement-analysis.json")
 ITERATION_ARCHIVE_ROOT = Path(".loop-history/iterations")
 
 PROJECT_MEMORY_REQUIRED = {
@@ -212,6 +227,7 @@ PROJECT_MEMORY_REQUIRED = {
         "## 交付方式",
     ],
     Path("memory/business-rules.md"): ["#"],
+    Path("memory/feature-list.md"): ["FUNC-"],
     Path("memory/source-materials.md"): ["SRC-"],
     Path("memory/field-map.md"): ["FLD-", "No field-level source"],
     Path("memory/open-items.md"): ["#"],
@@ -250,6 +266,38 @@ def write_json(path: Path, data: dict) -> None:
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def requirement_analysis_binding(project: Path) -> tuple[str | None, list[str]]:
+    """Return the imported baseline manifest hash and any binding errors."""
+    config_path = project / ANALYSIS_CONFIG_PATH
+    config = load_json(config_path)
+    if not config or config.get("mode") in {None, "none"}:
+        return None, []
+    if config.get("mode") != "imported":
+        return None, ["config/requirement-analysis.json mode 只允许 none 或 imported"]
+    errors: list[str] = []
+    if config.get("status") != "verified":
+        errors.append("导入的需求分析基线未标记为 verified")
+    manifest_hash = str(config.get("manifestSha256") or "")
+    if not re.fullmatch(r"[0-9a-f]{64}", manifest_hash):
+        errors.append("导入的需求分析基线缺少有效 manifestSha256")
+    relative = str(config.get("baselineRoot") or "")
+    if not relative:
+        errors.append("导入的需求分析基线缺少 baselineRoot")
+        return manifest_hash or None, errors
+    baseline = (project / relative).resolve()
+    try:
+        baseline.relative_to(project.resolve())
+    except ValueError:
+        errors.append("导入的需求分析 baselineRoot 越出项目目录")
+        return manifest_hash or None, errors
+    manifest_path = baseline / "delivery-manifest.json"
+    if not manifest_path.is_file():
+        errors.append("导入的需求分析基线缺少 delivery-manifest.json")
+    elif manifest_hash and file_sha256(manifest_path) != manifest_hash:
+        errors.append("导入的需求分析 manifest 已变化；必须重新导入并重新批准计划")
+    return manifest_hash or None, errors
 
 
 def final_snapshot_files(project: Path) -> list[Path]:
@@ -370,8 +418,7 @@ def validate_startup_plan(project: Path) -> list[str]:
     for section in STARTUP_PLAN_REQUIRED_SECTIONS:
         if section not in text:
             errors.append(f"项目启动规划缺少章节：{section}")
-    content_lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
-    if any(marker in line for line in content_lines for marker in STARTUP_PLAN_PLACEHOLDERS):
+    if contains_unresolved_placeholder(text):
         errors.append("项目启动规划仍包含占位内容，S1 不能完成")
     return errors
 
@@ -387,8 +434,7 @@ def validate_claude_rules(project: Path) -> list[str]:
     for marker in CLAUDE_REQUIRED_MARKERS:
         if marker not in text:
             errors.append(f"CLAUDE.md 缺少项目级执行规则或记忆引用：{marker}")
-    content_lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
-    if any(marker in line for line in content_lines for marker in STARTUP_PLAN_PLACEHOLDERS):
+    if contains_unresolved_placeholder(text):
         errors.append("CLAUDE.md 仍包含占位内容，S2 不能完成")
     return errors
 
@@ -416,10 +462,26 @@ def validate_project_memory(project: Path) -> list[str]:
             for marker in markers:
                 if marker not in text:
                     errors.append(f"项目记忆缺少内容标记：{relative.as_posix()} -> {marker}")
-        content_lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
-        if any(marker in line for line in content_lines for marker in STARTUP_PLAN_PLACEHOLDERS):
+        if contains_unresolved_placeholder(text):
             errors.append(f"项目记忆仍包含占位内容：{relative.as_posix()}")
     return errors
+
+
+def contains_unresolved_placeholder(text: str) -> bool:
+    """Return true only for standalone template values, not business prose.
+
+    Risk descriptions may legitimately contain words such as ``待确认`` while
+    still being fully specified (for example, an accepted-risk statement).
+    Treating every substring occurrence as a template placeholder makes an
+    imported, hash-locked fact impossible to consume without modification.
+    """
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if any(pattern.search(line) for pattern in PLACEHOLDER_PATTERNS):
+            return True
+    return False
 
 
 def freeze_startup_plan(project: Path, frozen_at: str | None = None) -> None:
@@ -432,6 +494,15 @@ def freeze_startup_plan(project: Path, frozen_at: str | None = None) -> None:
         "frozenAtStage": "S2",
         "frozenAt": frozen_at or datetime.now().isoformat(timespec="seconds"),
     }
+    analysis_hash, analysis_errors = requirement_analysis_binding(project)
+    if analysis_errors:
+        raise ValueError("；".join(analysis_errors))
+    if analysis_hash:
+        frozen["requirement-analysis:manifest"] = {
+            "sha256": analysis_hash,
+            "frozenAtStage": "S2",
+            "frozenAt": frozen_at or datetime.now().isoformat(timespec="seconds"),
+        }
     write_json(workflow_path, workflow)
 
 
@@ -443,6 +514,19 @@ def mark_iteration_flags(project: Path, **flags: object) -> None:
     write_json(path, workflow)
 
 
+def requested_deliverables(project: Path) -> dict[str, bool]:
+    """Return explicit optional-deliverable requests; missing legacy flags mean false."""
+    workflow = load_json(project / "config" / "workflow.json")
+    iteration = workflow.get("currentIteration")
+    raw = iteration.get("requestedDeliverables") if isinstance(iteration, dict) else None
+    if not isinstance(raw, dict):
+        raw = {}
+    return {
+        "interactionDoc": raw.get("interactionDoc") is True,
+        "annotations": raw.get("annotations") is True,
+    }
+
+
 def plan_approval_id(
     project: Path,
     iteration_name: str,
@@ -451,18 +535,20 @@ def plan_approval_id(
     evidence: str,
     startup_hash: str,
     claude_hash: str,
+    analysis_manifest_hash: str | None = None,
 ) -> str:
-    payload = ":".join(
-        [
-            project_record_salt(project),
-            iteration_name,
-            approved_at,
-            approved_by,
-            evidence,
-            startup_hash,
-            claude_hash,
-        ]
-    )
+    parts = [
+        project_record_salt(project),
+        iteration_name,
+        approved_at,
+        approved_by,
+        evidence,
+        startup_hash,
+        claude_hash,
+    ]
+    if analysis_manifest_hash:
+        parts.extend(["requirement-analysis", analysis_manifest_hash])
+    payload = ":".join(parts)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -489,6 +575,19 @@ def validate_plan_approval(project: Path) -> list[str]:
     if errors:
         return errors
 
+    requested = iteration.get("requestedDeliverables")
+    if requested is not None:
+        if not isinstance(requested, dict):
+            errors.append("currentIteration.requestedDeliverables 必须是对象")
+        else:
+            for key in ("interactionDoc", "annotations"):
+                if key not in requested or not isinstance(requested.get(key), bool):
+                    errors.append(
+                        f"可选交付开关必须是布尔值：currentIteration.requestedDeliverables.{key}"
+                    )
+    if errors:
+        return errors
+
     startup_path = project / STARTUP_PLAN_PATH
     claude_path = project / CLAUDE_PATH
     if not startup_path.exists() or not claude_path.exists():
@@ -496,10 +595,17 @@ def validate_plan_approval(project: Path) -> list[str]:
 
     startup_hash = file_sha256(startup_path)
     claude_hash = file_sha256(claude_path)
+    analysis_hash, analysis_errors = requirement_analysis_binding(project)
+    errors.extend(analysis_errors)
     if iteration.get("approvedStartupPlanSha256") != startup_hash:
         errors.append("项目启动规划在 PM 确认后发生变化，必须重新执行 approve-plan")
     if iteration.get("approvedClaudeSha256") != claude_hash:
         errors.append("CLAUDE.md 在 PM 确认后发生变化，必须重新执行 approve-plan")
+    if analysis_hash:
+        if iteration.get("approvedRequirementAnalysisManifestSha256") != analysis_hash:
+            errors.append("需求分析冻结基线未被当前 PM 计划批准记录绑定，必须重新执行 approve-plan")
+        if iteration.get("planApprovalVersion") != IMPORTED_PLAN_APPROVAL_VERSION:
+            errors.append("导入基线项目必须使用 plan-approval-v2-analysis 审批记录")
     expected = plan_approval_id(
         project,
         str(iteration["name"]),
@@ -508,6 +614,7 @@ def validate_plan_approval(project: Path) -> list[str]:
         str(iteration["pmApprovalEvidence"]),
         startup_hash,
         claude_hash,
+        analysis_hash,
     )
     if iteration.get("planApprovalId") != expected:
         errors.append("计划审批记录校验失败，必须由 approve-plan 重新生成")
@@ -523,7 +630,8 @@ def approve_plan(args: argparse.Namespace) -> int:
     if current_stage not in {"s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "none"}:
         print(f"- ERROR: 当前阶段 {current_stage} 不允许记录计划确认。")
         return 1
-    errors = validate_startup_plan(project) + validate_claude_rules(project)
+    analysis_hash, analysis_errors = requirement_analysis_binding(project)
+    errors = validate_startup_plan(project) + validate_claude_rules(project) + analysis_errors
     iteration_name = args.iteration_name.strip()
     approved_by = args.approved_by.strip()
     evidence = args.evidence.strip()
@@ -557,6 +665,7 @@ def approve_plan(args: argparse.Namespace) -> int:
         evidence,
         startup_hash,
         claude_hash,
+        analysis_hash,
     )
     mark_iteration_flags(
         project,
@@ -570,9 +679,14 @@ def approve_plan(args: argparse.Namespace) -> int:
         pmApprovalEvidence=evidence,
         approvedStartupPlanSha256=startup_hash,
         approvedClaudeSha256=claude_hash,
-        planApprovalVersion=PLAN_APPROVAL_VERSION,
+        approvedRequirementAnalysisManifestSha256=analysis_hash,
+        planApprovalVersion=IMPORTED_PLAN_APPROVAL_VERSION if analysis_hash else PLAN_APPROVAL_VERSION,
         planApprovalId=approval_id,
         startupPlanFrozenAt=approved_at,
+        requestedDeliverables={
+            "interactionDoc": bool(args.with_interaction_doc),
+            "annotations": bool(args.with_annotations),
+        },
     )
     freeze_startup_plan(project, approved_at)
     write_loop_status(
@@ -583,7 +697,68 @@ def approve_plan(args: argparse.Namespace) -> int:
         output=f"planApprovalId: {approval_id}",
         next_step="计划已冻结；总控现在可以完成 S2。",
     )
-    print(f"Plan approved for iteration: {iteration_name} ({approval_id})")
+    requested_labels = []
+    if args.with_interaction_doc:
+        requested_labels.append("interactionDoc")
+    if args.with_annotations:
+        requested_labels.append("annotations")
+    requested_summary = ", ".join(requested_labels) if requested_labels else "none"
+    print(
+        f"Plan approved for iteration: {iteration_name} ({approval_id}); "
+        f"optional deliverables: {requested_summary}"
+    )
+    return 0
+
+
+def request_deliverables(args: argparse.Namespace) -> int:
+    """Record a later explicit request and reopen S9 when the project is final."""
+    project = Path(args.project).expanduser().resolve()
+    stage = current_workflow_stage(project)
+    if stage in {"s0", "s1", "s2"}:
+        print(
+            "- ERROR: 计划冻结前请在 approve-plan 使用 --with-interaction-doc / "
+            "--with-annotations 记录可选交付。"
+        )
+        return 1
+    if stage not in {"s3", "s4", "s5", "s6", "s7", "s8", "s9", "none"}:
+        print(f"- ERROR: 当前阶段 {stage or 'unknown'} 不允许追加可选交付请求。")
+        return 1
+    if not args.interaction_doc and not args.annotations:
+        print("- ERROR: 至少指定 --interaction-doc 或 --annotations。")
+        return 1
+    requested_by = args.requested_by.strip()
+    evidence = args.evidence.strip()
+    if not requested_by or len(evidence) < 6:
+        print("- ERROR: 必须记录请求人和至少 6 个字符的明确请求依据。")
+        return 1
+    approval_errors = validate_plan_approval(project)
+    if approval_errors:
+        print("\n".join(f"- ERROR: {item}" for item in approval_errors))
+        return 1
+
+    workflow_path = project / "config" / "workflow.json"
+    workflow = load_json(workflow_path)
+    iteration = workflow.setdefault("currentIteration", {})
+    current = requested_deliverables(project)
+    current["interactionDoc"] = current["interactionDoc"] or bool(args.interaction_doc)
+    current["annotations"] = current["annotations"] or bool(args.annotations)
+    iteration["requestedDeliverables"] = current
+    iteration["optionalDeliverableRequest"] = {
+        "requestedAt": datetime.now().isoformat(timespec="seconds"),
+        "requestedBy": requested_by,
+        "evidence": evidence,
+    }
+    if stage == "none":
+        workflow_stages(workflow)["s9"] = "pending"
+        workflow["stage"] = "s9"
+    write_json(workflow_path, workflow)
+    print(
+        "Optional deliverables requested: "
+        f"interactionDoc={str(current['interactionDoc']).lower()}, "
+        f"annotations={str(current['annotations']).lower()}."
+    )
+    if stage == "none":
+        print("Workflow reopened at S9; generate only the requested outputs, then complete S9 again.")
     return 0
 
 
@@ -595,6 +770,7 @@ def archive_iteration_state(project: Path, iteration_name: str) -> Path:
     paths = [
         Path("CLAUDE.md"),
         Path("config/project.json"),
+        Path("config/requirement-analysis.json"),
         Path("config/workflow.json"),
         Path("docs/decisions.md"),
         Path("annotations/annotations.js"),
@@ -1307,6 +1483,12 @@ def complete_stage(args: argparse.Namespace) -> int:
 
 def approve_annotations(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve()
+    if not requested_deliverables(project)["annotations"]:
+        print(
+            "- ERROR: 本轮未明确请求标注。请先使用 request-deliverables "
+            "--annotations 记录请求，再生成或回写标注。"
+        )
+        return 1
     stage = current_workflow_stage(project)
     if stage == "s9":
         print("- ERROR: 当前仍在 S9，请直接运行 complete --stage S9 完成首次 final。")
@@ -1495,11 +1677,32 @@ def main() -> int:
     approval_parser.add_argument("--approved-by", required=True)
     approval_parser.add_argument("--evidence", required=True)
     approval_parser.add_argument(
+        "--with-interaction-doc",
+        action="store_true",
+        help="Explicitly request docs/interaction.html for this iteration (default: not requested)",
+    )
+    approval_parser.add_argument(
+        "--with-annotations",
+        action="store_true",
+        help="Explicitly request the manual annotation prompt and coverage (default: not requested)",
+    )
+    approval_parser.add_argument(
         "--reapprove-existing",
         action="store_true",
         help="Explicitly record PM approval for an existing project already beyond S2 without changing its stage",
     )
     approval_parser.set_defaults(func=approve_plan)
+
+    request_parser = subparsers.add_parser(
+        "request-deliverables",
+        help="Explicitly request optional documentation or annotation outputs after plan approval",
+    )
+    request_parser.add_argument("project", nargs="?", default=".")
+    request_parser.add_argument("--interaction-doc", action="store_true")
+    request_parser.add_argument("--annotations", action="store_true")
+    request_parser.add_argument("--requested-by", required=True)
+    request_parser.add_argument("--evidence", required=True)
+    request_parser.set_defaults(func=request_deliverables)
 
     annotations_parser = subparsers.add_parser(
         "approve-annotations",

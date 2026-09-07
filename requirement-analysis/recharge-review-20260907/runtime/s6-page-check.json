@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:09:12.659Z",
+  "stage": "S6",
+  "status": "pass",
+  "page_count": 7,
+  "covered_scenarios": 7,
+  "source": "planning/page-index.json",
+  "checks": [
+    "页面SC/SEQ引用闭合",
+    "动作SC来源均为所在页面子集",
+    "S6无提前FUNC事实；待S7回填",
+    "弹窗和账户下拉入口不伪造菜单路径",
+    "起止编辑与手工按天输入分离",
+    "字段带逻辑、枚举、空错、格式及业务来源",
+    "页面结构图包含全部7个PAGE且指纹绑定当前事实"
+  ],
+  "visual": {
+    "static_image": "页面结构图已检查，无节点重叠或截断；长名称自动换行，不手工挪坐标",
+    "browser": "ISSUE-023未完成"
+  }
+}

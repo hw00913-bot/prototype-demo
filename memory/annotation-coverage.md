@@ -1,132 +1,253 @@
-# 当前标注覆盖 · SRC-019 / Step 19，SRC-020 / Step20维护
+# 本轮标注提示词覆盖清单
 
-SRC-020 / D-019 / BR-021 / R-034：在Step20业务25项和五视图全局验证通过后，仅维护已验收的本轮正式标注26、29、31、33及现行文档版本。使用时长调减可归0，归零后服务到期并禁止新外呼；分钟余额与已有冻结结算保留。保留全部48个编号与锚点，不读取或继承历史标注。
+状态：本轮提示词已准备，正式annotations/annotations.js未自动回写，旧文件按用户要求保留。此处不登记历史Annotation ID，不将旧红点计算为本轮覆盖。
 
-## 当前输入与范围
+PAGE-001 → sys-tenant 租户列表；PAGE-002 → sys-tenant 充值抽屉与流水；PAGE-003 → sys-tenant 充值表单；PAGE-004 → sys-tenant 手工调整；PAGE-005 → usage 日列表；PAGE-006 → usage 任务明细；PAGE-007 → home；index仅账户下拉入口。
 
-仅使用本次S8证据和重新扫描的当前源码；未读取历史标注、缓存、旧提示词或旧覆盖文件。四页48个业务锚点；正式回写在S9准备完成后按SRC-019执行。
+## 页面和核心目标覆盖
 
-来源：SRC-001、SRC-002、SRC-003、SRC-004、SRC-005、SRC-006、SRC-007、SRC-008、SRC-009、SRC-010、SRC-011、SRC-012、SRC-013、SRC-014、SRC-015、SRC-016、SRC-017、SRC-018、SRC-019、SRC-020。
-字段：FLD-001、FLD-002、FLD-003、FLD-004、FLD-005、FLD-006、FLD-007、FLD-008、FLD-009、FLD-010、FLD-011、FLD-012、FLD-013、FLD-014、FLD-015、FLD-016、FLD-017、FLD-018、FLD-019、FLD-020、FLD-021、FLD-022、FLD-023、FLD-024、FLD-025、FLD-026、FLD-027、FLD-028、FLD-029、FLD-030、FLD-031、FLD-032、FLD-033、FLD-034、FLD-035、FLD-036、FLD-037、FLD-038、FLD-039、FLD-040、FLD-041、FLD-042、FLD-043、FLD-044、FLD-045、FLD-046、FLD-047、FLD-048、FLD-049、FLD-050、FLD-051。
-验收：R-001、R-002、R-003、R-004、R-005、R-006、R-007、R-008、R-009、R-010、R-011、R-012、R-013、R-014、R-015、R-016、R-017、R-018、R-019、R-020、R-021、R-022、R-023、R-024、R-025、R-026、R-027、R-028、R-029、R-030、R-031、R-032、R-033、R-034。R-015明确取消历史兼容；R-033正式回写已验收；R-034在维护后复核。
+52个当前源码对象均进入本轮提示词；核心目标：
+- PAGE-001：tenant-filter-name、tenantFilterCommercial、tenantFilterService、tenantFilterType、tenant-query-total。
+- PAGE-002：recharge-management-drawer、recharge-account-overview、recharge-operator-column、internal-recharge-table、manual-adjustment-table。
+- PAGE-003：recharge-start-at、recharge-end-at、recharge-price-field、recharge-minutes-field、recharge-submit-action。
+- PAGE-004：adjustment-clear-duration、adjustment-after-range、adjustment-value-field、adjustment-submit-action。
+- PAGE-005：usage-header-entry（index入口）、usage-current-tenant-overview、usage-service-status、usage-daily-list。
+- PAGE-006：usage-task-detail、usage-task-minutes、usage-task-table、usage-task-total。
+- PAGE-007：home-current-range、home-tenant-overview。
 
-## 当前锚点覆盖
+## 源码清单
 
-| Page | Target | 功能名称 | Kind | Field Refs | 本轮正式Annotation ID |
-| --- | --- | --- | --- | --- | --- |
-| index | [data-anno="usage-header-entry"] | 当前租户使用情况入口 | action | FLD-004、FLD-005 | 1 |
-| home | [data-anno="home-tenant-overview"] | 当前租户套餐与统一分钟余额 | region | FLD-002、FLD-003、FLD-004、FLD-006、FLD-007、FLD-008、FLD-021、FLD-051 | 2 |
-| sys-tenant | [data-anno="tenant-create-entry"] | 新建租户 | action | FLD-001、FLD-002、FLD-003 | 3 |
-| sys-tenant | [data-anno="tenant-iteration-list"] | 租户标记与统一分钟池列表 | table | FLD-001、FLD-002、FLD-003、FLD-006、FLD-007、FLD-008、FLD-021、FLD-022 | 4 |
-| sys-tenant | [data-anno="tenant-commercial-flag-column"] | 商用或试用标记 | field | FLD-003 | 5 |
-| sys-tenant | [data-anno="recharge-load-error"] | 充值管理加载失败与重试 | region | FLD-006、FLD-021 | 6 |
-| sys-tenant | [data-anno="recharge-account-overview"] | 租户服务与统一分钟池概览 | region | FLD-006、FLD-007、FLD-008、FLD-020、FLD-021、FLD-022、FLD-023 | 7 |
-| sys-tenant | [data-anno="recharge-trial-entry"] | 试用套餐开通入口 | action | FLD-003、FLD-010、FLD-014、FLD-016 | 8 |
-| sys-tenant | [data-anno="recharge-standard-entry"] | 标准版年包充值入口 | action | FLD-010、FLD-014、FLD-016 | 9 |
-| sys-tenant | [data-anno="recharge-pack-entry"] | 话费充值包入口 | action | FLD-010、FLD-012、FLD-016 | 10 |
-| sys-tenant | [data-anno="adjustment-entry"] | 手工调增调减入口 | action | FLD-035、FLD-036、FLD-037 | 11 |
-| sys-tenant | [data-anno="internal-recharge-table"] | 内部充值流水 | region | FLD-024、FLD-025、FLD-026、FLD-027、FLD-028、FLD-029、FLD-030、FLD-031、FLD-032、FLD-033、FLD-034 | 12 |
-| sys-tenant | [data-anno="manual-adjustment-table"] | 手工调整流水 | region | FLD-029、FLD-030、FLD-031、FLD-032、FLD-033、FLD-034、FLD-035、FLD-036、FLD-037 | 13 |
-| sys-tenant | [data-anno="recharge-management-drawer"] | 租户充值管理 | region | FLD-001、FLD-002、FLD-003、FLD-006、FLD-021 | 14 |
-| sys-tenant | [data-anno="billing-tenant-context"] | 充值租户上下文 | region | FLD-001、FLD-002、FLD-003 | 15 |
-| sys-tenant | [data-anno="recharge-package-description"] | 标准版服务和话术规则 | region | FLD-047、FLD-048、FLD-049 | 16 |
-| sys-tenant | [data-anno="recharge-product-form"] | 套餐开通与话费充值表单 | region | FLD-010、FLD-011、FLD-012、FLD-013、FLD-014、FLD-015、FLD-016、FLD-017、FLD-018、FLD-019 | 17 |
-| sys-tenant | [data-anno="recharge-type-field"] | 充值类型 | region | FLD-010 | 18 |
-| sys-tenant | [data-anno="recharge-price-field"] | 实际套餐价格 | region | FLD-011、FLD-028、FLD-050 | 19 |
-| sys-tenant | [data-anno="recharge-quantity-field"] | 充值包数量 | region | FLD-012 | 20 |
-| sys-tenant | [data-anno="recharge-duration-field"] | 实际使用时长 | region | FLD-013、FLD-014 | 21 |
-| sys-tenant | [data-anno="recharge-minutes-field"] | 实际入账分钟 | region | FLD-015、FLD-016 | 22 |
-| sys-tenant | [data-anno="recharge-reason-field"] | 充值偏离原因 | region | FLD-017 | 23 |
-| sys-tenant | [data-anno="recharge-effect-preview"] | 充值生效预览 | region | FLD-018、FLD-019、FLD-020、FLD-021 | 24 |
-| sys-tenant | [data-anno="recharge-submit-action"] | 确认充值并生成内部流水 | action | FLD-014、FLD-016、FLD-017、FLD-024 | 25 |
-| sys-tenant | [data-anno="iteration-adjustment-form"] | 使用时长与可用分钟手工调整 | region | FLD-035、FLD-036、FLD-037、FLD-038、FLD-039、FLD-040 | 26 |
-| sys-tenant | [data-anno="adjustment-direction-field"] | 调整方向 | region | FLD-035 | 27 |
-| sys-tenant | [data-anno="adjustment-target-field"] | 调整对象 | region | FLD-036 | 28 |
-| sys-tenant | [data-anno="adjustment-boundary-state"] | 调整边界与冻结保护 | region | FLD-022、FLD-039、FLD-040 | 29 |
-| sys-tenant | [data-anno="adjustment-value-field"] | 手工调整值 | region | FLD-037 | 30 |
-| sys-tenant | [data-anno="adjustment-result-preview"] | 手工调整前后值预览 | region | FLD-029、FLD-030 | 31 |
-| sys-tenant | [data-anno="adjustment-reason-field"] | 手工调整原因 | region | FLD-038 | 32 |
-| sys-tenant | [data-anno="adjustment-submit-action"] | 确认手工调整 | action | FLD-035、FLD-036、FLD-037、FLD-038、FLD-040 | 33 |
-| sys-tenant | [data-anno="tenant-edit-form"] | 租户信息表单 | region | FLD-001、FLD-002、FLD-003 | 34 |
-| sys-tenant | [data-anno="tenant-commercial-flag-field"] | 商用或试用标记选择 | region | FLD-003 | 35 |
-| usage | [data-anno="usage-access-denied"] | 使用情况权限拦截 | region | FLD-004、FLD-005 | 36 |
-| usage | [data-anno="usage-current-tenant-overview"] | 当前租户有效期与可用分钟 | region | FLD-002、FLD-004、FLD-006、FLD-007、FLD-008、FLD-021 | 37 |
-| usage | [data-anno="usage-daily-empty"] | 按日使用明细空状态 | region | FLD-041、FLD-042 | 38 |
-| usage | [data-anno="usage-load-error"] | 使用情况加载失败与重试 | region | FLD-004、FLD-021、FLD-041 | 39 |
-| usage | [data-anno="usage-expired-state"] | 服务已过期状态 | region | FLD-006、FLD-008 | 40 |
-| usage | [data-anno="usage-daily-list"] | 按日消耗通话分钟 | region | FLD-041、FLD-042 | 41 |
-| usage | [data-anno="usage-detail-state-back"] | 从任务状态返回按日明细 | action | FLD-041 | 42 |
-| usage | [data-anno="usage-task-state"] | 任务分钟明细状态 | region | FLD-002、FLD-004、FLD-041、FLD-043、FLD-045 | 43 |
-| usage | [data-anno="usage-task-detail"] | 每日任务分钟消耗明细 | region | FLD-002、FLD-004、FLD-041、FLD-043、FLD-044、FLD-045、FLD-046 | 44 |
-| usage | [data-anno="usage-detail-back"] | 返回按日使用明细 | action | FLD-041 | 45 |
-| usage | [data-anno="usage-task-mismatch"] | 任务合计与日汇总不一致 | region | FLD-042、FLD-045、FLD-046 | 46 |
-| usage | [data-anno="usage-task-table"] | 任务分钟消耗列表 | region | FLD-043、FLD-044、FLD-045 | 47 |
-| usage | [data-anno="usage-task-total"] | 任务分钟当日合计 | status | FLD-042、FLD-045、FLD-046 | 48 |
+page: index | data-anno: usage-header-entry | selector: [data-anno="usage-header-entry"] | label: 当前租户使用情况入口 | kind: action | fieldRefs: FLD-033,FLD-073 | file: index.html
+page: home | data-anno: home-tenant-overview | selector: [data-anno="home-tenant-overview"] | label: 当前租户套餐与统一分钟余额 | kind: region | fieldRefs: FLD-069,FLD-070,FLD-071,FLD-072,FLD-073,FLD-074,FLD-075,FLD-076 | file: js/pages/home.js
+page: home | data-anno: home-current-range | selector: [data-anno="home-current-range"] | label: 当前服务区间 | kind: status | fieldRefs: FLD-074,FLD-076 | file: js/pages/home.js
+page: sys-tenant | data-anno: tenantFilterCommercial | selector: [data-anno="tenantFilterCommercial"] | label: 商用试用筛选 | kind: filter | fieldRefs: FLD-058 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenantFilterService | selector: [data-anno="tenantFilterService"] | label: 服务状态筛选 | kind: filter | fieldRefs: FLD-059 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenantFilterType | selector: [data-anno="tenantFilterType"] | label: 租户类型筛选 | kind: filter | fieldRefs: FLD-060 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-filter-name | selector: [data-anno="tenant-filter-name"] | label: 租户名称查询 | kind: filter | fieldRefs: FLD-065 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-create-entry | selector: [data-anno="tenant-create-entry"] | label: 新建租户 | kind: action | fieldRefs: FLD-001,FLD-002,FLD-003 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-iteration-list | selector: [data-anno="tenant-iteration-list"] | label: 租户标记与统一分钟池列表 | kind: table | fieldRefs: FLD-001,FLD-002,FLD-003,FLD-006,FLD-007,FLD-008,FLD-021,FLD-022 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-commercial-flag-column | selector: [data-anno="tenant-commercial-flag-column"] | label: 商用或试用标记 | kind: field | fieldRefs: FLD-003 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-query-total | selector: [data-anno="tenant-query-total"] | label: 查询结果总数 | kind: status | fieldRefs: FLD-061 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-load-error | selector: [data-anno="recharge-load-error"] | label: 充值管理加载失败与重试 | kind: region | fieldRefs: FLD-010,FLD-004 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-account-overview | selector: [data-anno="recharge-account-overview"] | label: 租户服务与统一分钟池概览 | kind: region | fieldRefs: FLD-005,FLD-051,FLD-009,FLD-010,FLD-011,FLD-004,FLD-022 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-trial-entry | selector: [data-anno="recharge-trial-entry"] | label: 试用套餐开通入口 | kind: action | fieldRefs: FLD-005,FLD-010,FLD-014,FLD-016 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-standard-entry | selector: [data-anno="recharge-standard-entry"] | label: 标准版年包充值入口 | kind: action | fieldRefs: FLD-005,FLD-010,FLD-014,FLD-016 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-pack-entry | selector: [data-anno="recharge-pack-entry"] | label: 话费充值包入口 | kind: action | fieldRefs: FLD-005,FLD-010,FLD-014,FLD-019,FLD-016 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-entry | selector: [data-anno="adjustment-entry"] | label: 手工调增调减入口 | kind: action | fieldRefs: FLD-035,FLD-036,FLD-037 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: internal-recharge-table | selector: [data-anno="internal-recharge-table"] | label: 内部充值流水 | kind: region | fieldRefs: FLD-024,FLD-066,FLD-067,FLD-031,FLD-054,FLD-068 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-operator-column | selector: [data-anno="recharge-operator-column"] | label: 流水操作账号 | kind: field | fieldRefs: FLD-031,FLD-054 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: manual-adjustment-table | selector: [data-anno="manual-adjustment-table"] | label: 手工调整流水 | kind: region | fieldRefs: FLD-024,FLD-035,FLD-036,FLD-037,FLD-038,FLD-056,FLD-057,FLD-066,FLD-067,FLD-031,FLD-054,FLD-068 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-management-drawer | selector: [data-anno="recharge-management-drawer"] | label: 租户充值管理 | kind: region | fieldRefs: FLD-012,FLD-013,FLD-005,FLD-010,FLD-004 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: billing-tenant-context | selector: [data-anno="billing-tenant-context"] | label: 充值租户上下文 | kind: region | fieldRefs: FLD-012,FLD-013,FLD-005 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-package-description | selector: [data-anno="recharge-package-description"] | label: 标准版服务和话术规则 | kind: region | fieldRefs: FLD-014,FLD-020 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-price-field | selector: [data-anno="recharge-price-field"] | label: 实际套餐价格 | kind: field | fieldRefs: FLD-050 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-quantity-field | selector: [data-anno="recharge-quantity-field"] | label: 充值包数量 | kind: field | fieldRefs: FLD-019 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-start-at | selector: [data-anno="recharge-start-at"] | label: 充值开始时间 | kind: field | fieldRefs: FLD-052 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-end-at | selector: [data-anno="recharge-end-at"] | label: 充值结束时间 | kind: field | fieldRefs: FLD-053 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-minutes-field | selector: [data-anno="recharge-minutes-field"] | label: 实际入账分钟 | kind: field | fieldRefs: FLD-016 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-reason-field | selector: [data-anno="recharge-reason-field"] | label: 充值偏离原因 | kind: field | fieldRefs: FLD-017 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: recharge-submit-action | selector: [data-anno="recharge-submit-action"] | label: 确认充值并生成内部流水 | kind: action | fieldRefs: FLD-052,FLD-053,FLD-016,FLD-017,FLD-024 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-clear-duration | selector: [data-anno="adjustment-clear-duration"] | label: 全部调减至0 | kind: action | fieldRefs: FLD-056,FLD-057 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-value-field | selector: [data-anno="adjustment-value-field"] | label: 手工调整值 | kind: field | fieldRefs: FLD-037 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-after-range | selector: [data-anno="adjustment-after-range"] | label: 调整后服务区间 | kind: status | fieldRefs: FLD-026,FLD-027 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-reason-field | selector: [data-anno="adjustment-reason-field"] | label: 手工调整原因 | kind: field | fieldRefs: FLD-038 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: adjustment-submit-action | selector: [data-anno="adjustment-submit-action"] | label: 确认手工调整 | kind: action | fieldRefs: FLD-035,FLD-036,FLD-037,FLD-038,FLD-029 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-edit-form | selector: [data-anno="tenant-edit-form"] | label: 租户信息表单 | kind: region | fieldRefs: FLD-001,FLD-002,FLD-003 | file: js/pages/sys-tenant.js
+page: sys-tenant | data-anno: tenant-commercial-flag-field | selector: [data-anno="tenant-commercial-flag-field"] | label: 商用或试用标记选择 | kind: region | fieldRefs: FLD-003 | file: js/pages/sys-tenant.js
+page: usage | data-anno: usage-access-denied | selector: [data-anno="usage-access-denied"] | label: 使用情况权限拦截 | kind: region | fieldRefs: FLD-033,FLD-073 | file: js/pages/usage.js
+page: usage | data-anno: usage-current-tenant-overview | selector: [data-anno="usage-current-tenant-overview"] | label: 当前租户有效期与可用分钟 | kind: region | fieldRefs: FLD-030,FLD-032,FLD-033,FLD-034,FLD-039,FLD-043,FLD-044 | file: js/pages/usage.js
+page: usage | data-anno: usage-service-status | selector: [data-anno="usage-service-status"] | label: 服务状态 | kind: status | fieldRefs: FLD-039 | file: js/pages/usage.js
+page: usage | data-anno: usage-daily-empty | selector: [data-anno="usage-daily-empty"] | label: 按日使用明细空状态 | kind: region | fieldRefs: FLD-041,FLD-042 | file: js/pages/usage.js
+page: usage | data-anno: usage-load-error | selector: [data-anno="usage-load-error"] | label: 使用情况加载失败与重试 | kind: region | fieldRefs: FLD-033,FLD-030,FLD-041 | file: js/pages/usage.js
+page: usage | data-anno: usage-expired-state | selector: [data-anno="usage-expired-state"] | label: 服务已过期状态 | kind: region | fieldRefs: FLD-039,FLD-043 | file: js/pages/usage.js
+page: usage | data-anno: usage-daily-list | selector: [data-anno="usage-daily-list"] | label: 按日消耗通话分钟 | kind: region | fieldRefs: FLD-041,FLD-042 | file: js/pages/usage.js
+page: usage | data-anno: usage-detail-state-back | selector: [data-anno="usage-detail-state-back"] | label: 从任务状态返回按日明细 | kind: action | fieldRefs: FLD-055 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-state | selector: [data-anno="usage-task-state"] | label: 任务分钟明细状态 | kind: region | fieldRefs: FLD-048,FLD-055,FLD-045 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-detail | selector: [data-anno="usage-task-detail"] | label: 每日任务分钟消耗明细 | kind: region | fieldRefs: FLD-048,FLD-055,FLD-045,FLD-046,FLD-047,FLD-049,FLD-062,FLD-063 | file: js/pages/usage.js
+page: usage | data-anno: usage-detail-back | selector: [data-anno="usage-detail-back"] | label: 返回按日使用明细 | kind: action | fieldRefs: FLD-055 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-mismatch | selector: [data-anno="usage-task-mismatch"] | label: 任务合计与日汇总不一致 | kind: region | fieldRefs: FLD-042,FLD-047,FLD-049 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-table | selector: [data-anno="usage-task-table"] | label: 任务分钟消耗列表 | kind: region | fieldRefs: FLD-045,FLD-046,FLD-047,FLD-062,FLD-063 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-minutes | selector: [data-anno="usage-task-minutes"] | label: 任务消耗分钟 | kind: field | fieldRefs: FLD-047 | file: js/pages/usage.js
+page: usage | data-anno: usage-task-total | selector: [data-anno="usage-task-total"] | label: 任务分钟当日合计 | kind: status | fieldRefs: FLD-042,FLD-047,FLD-049 | file: js/pages/usage.js
 
-## 验收与交互说明追溯
+## 验收与来源覆盖
+
+各R与AC/FUNC/PAGE/ACTION通过下表对应交互说明八节及提示词；不是正式标注ID。SRC-001为权威，SRC-002至SRC-010仅索引，SRC-011只保护来源，不生成其历史标注内容。
 
 # 验收映射
 
-> 将冻结需求、原型实现步骤和可观察验证方式建立映射。S7 每步验证后更新 Status 和证据，S8 完成全局复核。
+共53个AC（当前37、沿用回归16）；页面动作另列。S7单步及2026-09-07 S8全局回归通过；详细脚本、截图和保留边界见verification-log，映射不替代验证。正式标注内容回写在S9独立核验。
 
-| Requirement ID | Requirement | Acceptance Criteria | Verification | Status | Decision / Reason |
+| Requirement ID | 需求 | 验收标准 | 验证方式 | 状态 | 说明 | Source IDs |
+|---|---|---|---|---|---|---|
+| R-001 | 为租户设置商用或试用标记 | 租户支持商用和试用两种标记，且创建或编辑后能保存。 | step-04 浏览器/算法断言 | pass | 沿用回归 | AC-001, US-001 |
+| R-002 | 为租户设置商用或试用标记 | 租户列表和充值管理中以可识别的标签展示商用或试用。 | step-04 浏览器/算法断言 | pass | 沿用回归 | AC-002, US-001 |
+| R-003 | 为租户设置商用或试用标记 | 改变商用/试用标记本身不自动开通权益、不自动增减分钟或改变冻结消耗；试用仅试用套餐、商用仅标准版和话费包的已确认白名单保留。 | step-04 浏览器/算法断言 | pass | 沿用回归 | AC-003, US-001 |
+| R-004 | 为租户开通标准版年包 | 标准版默认5000元、10000分钟，价格与入账分钟可手工编辑；服务期输入服从本次US-008。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-004, US-002 |
+| R-005 | 为租户开通标准版年包 | 标准版保留默认365天作为开始/结束时间初始化跨度，不保留可编辑天数输入。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-005, US-002 |
+| R-006 | 为租户开通标准版年包 | 标准版展示包含系统平台、外呼线路/号码、话术设计、流程搭建、效果调优、数据看板与运营/运维服务。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-006, US-002 |
+| R-007 | 为租户开通标准版年包 | 标准版包含 2 套售前或售后场景话术；页面展示“高于 50% 按新话术场景处理、低于 50% 免费维护”，正好 50% 的归属在确认前不自动判定。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-007, US-002 |
+| R-008 | 在服务期内购买话费充值包 | 话费充值包默认每包1000元、3500分钟，实际总价及分钟可编辑；区间配置按US-008及ISSUE-018确认结果处理。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-008, US-003 |
+| R-009 | 在服务期内购买话费充值包 | 支持一次选择多个充值包或多次购买；未手工修改时，默认入账分钟数按包数与 3,500 相乘计算。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-009, US-003 |
+| R-010 | 在服务期内购买话费充值包 | 话费充值包新增的通讯时长仅在租户有效服务期内使用。 | step-02 浏览器/算法断言 | pass | 沿用回归 | AC-010, US-003 |
+| R-011 | 按新规则计量通讯分钟 | 只有电话接通后的通话时长进入通讯分钟计量。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-011, US-004 |
+| R-012 | 按新规则计量通讯分钟 | 单次已接通电话按max(1,ceil(秒数/60))计分钟，未接通为0；本期不修改计量公式。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-012, US-004 |
+| R-013 | 按新规则计量通讯分钟 | 未接通的呼叫不得按已接通通讯分钟扣减。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-013, US-004 |
+| R-014 | 按新规则计量通讯分钟 | 标准版、试用套餐、话费包及手工分钟调整进入同一租户级分钟池，大/小模型共用冻结、释放与消耗；去掉明细模型字段不改此规则。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-036, US-004 |
+| R-015 | 保留现有额度冻结与消耗闭环 | 新套餐和充值包记入的额度继续参与现有任务预冻结、完成/终止释放和实际通话消耗。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-014, US-005 |
+| R-016 | 保留现有额度冻结与消耗闭环 | 本轮不因新增商用/试用标记而分叉或取消原有冻结、释放和消耗规则。 | step-01 浏览器/算法断言 | pass | 沿用回归 | AC-015, US-005 |
+| R-017 | 按登录账号追溯内部充值与手工调整流水 | 新充值流程不将外部充值单号作为必填项或发起条件。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-016, US-006 |
+| R-018 | 按登录账号追溯内部充值与手工调整流水 | 开通或充值时不再需要执行“读取外部充值单→反显外部单据→确认关联”。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-017, US-006 |
+| R-019 | 按登录账号追溯内部充值与手工调整流水 | 充值成功由系统生成内部流水，记录租户、商品、数量、价格、实际开始时间、实际结束时间、入账分钟、前后值、操作账号名、操作时间、原因与状态，不再以手填实际时长为主展示。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-018, US-006 |
+| R-020 | 按登录账号追溯内部充值与手工调整流水 | 充值及手工调整流水操作人读取操作时登录账号的username；不能取tenantName、displayName角色名或昵称，账号ID与账号名快照关联保存。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-037, US-006 |
+| R-021 | 按登录账号追溯内部充值与手工调整流水 | 切换演示账号后新流水取新账号，既有流水仍显示原操作账号；不得根据当前查看者或当前租户覆盖历史记录。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-038, US-006 |
+| R-022 | 按登录账号追溯内部充值与手工调整流水 | 已有内部演示记录无可核对账号名时显示已知账号ID或明确缺失状态，不能推断租户名为账号名，不虚构生产历史回填。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-039, US-006 |
+| R-023 | 查看当前租户有效期及不含模型字段的使用明细 | 使用情况入口保留在账户下拉，仅租户用户可用；超管及其他管理员不因此获得明细权限。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-019, US-007 |
+| R-024 | 查看当前租户有效期及不含模型字段的使用明细 | 首页、租户概览与使用情况按同一配置开始/结束时间显示至时分；未来开始为待生效，期间禁止新外呼，到期后状态同步变化。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-020, US-007 |
+| R-025 | 查看当前租户有效期及不含模型字段的使用明细 | 使用情况将当前租户统一分钟池余额展示为可用分钟数，数值单位为“分钟”，不以金额表示。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-021, US-007 |
+| R-026 | 查看当前租户有效期及不含模型字段的使用明细 | 使用明细一级页面按日列出当前租户的通话分钟数消耗，每条至少展示日期和当日消耗分钟数。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-022, US-007 |
+| R-027 | 查看当前租户有效期及不含模型字段的使用明细 | 页面仅返回当前租户的使用数据，不得混入其他租户的有效期、余额或明细。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-023, US-007 |
+| R-028 | 查看当前租户有效期及不含模型字段的使用明细 | 按日明细或任务明细没有数据时展示明确空状态；数据加载失败时给出失败提示和重试入口。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-024, US-007 |
+| R-029 | 查看当前租户有效期及不含模型字段的使用明细 | 某日可进入任务明细，展示任务ID/名称、已接通/未接通及消耗分钟，不展示大小模型列，任务消耗合计必须等于当日日汇总。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-025, US-007 |
+| R-030 | 查看当前租户有效期及不含模型字段的使用明细 | 超级管理员账号不展示或提供右上角“使用情况”及其明细入口。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-026, US-007 |
+| R-031 | 查看当前租户有效期及不含模型字段的使用明细 | 一级和二级使用明细都不提供大小模型字段或模型维度小计，不影响其他外呼模块选模型的功能。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-040, US-007 |
+| R-032 | 查看当前租户有效期及不含模型字段的使用明细 | 移除模型列后表头、每行和合计行仍对齐，分钟值、日任务一致性、空态、失败重试与租户隔离保持不变。 | step-05 浏览器/算法断言 | pass | 本轮验收 | AC-041, US-007 |
+| R-033 | 以起止时间配置充值服务区间 | 充值表单以开始时间和结束时间替代“实际使用时长（天）”，精确至YYYY-MM-DD HH:mm；标准版/试用可配置两个端点，话费包结束跟随租户到期。价格与实际入账分钟仍可编辑。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-027, US-008 |
+| R-034 | 以起止时间配置充值服务区间 | 标准版/试用未手改时结束时间按选定开始时间分别加365天/30天初始化；成功后以用户实际提交的起止时间生效，不用默认跨度覆盖手工配置。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-028, US-008 |
+| R-035 | 以起止时间配置充值服务区间 | 成功充值生成内部流水并记录实际起止时间、价格与入账分钟，分钟进入统一池；账户服务状态决定能否新外呼，不依赖外部充值单号。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-029, US-008 |
+| R-036 | 以起止时间配置充值服务区间 | 充值起止时间必填且可解析，结束必须晚于开始；价格非负且最多两位小数，入账分钟为正整数。实际配置偏离默认值时原因必填；非法表单不写入账户或成功流水。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-030, US-008 |
+| R-037 | 以起止时间配置充值服务区间 | 允许未来开始，开始前状态为待生效且不可发起新外呼；当前时刻到达开始后进入有效，到达结束后进入已过期，列表/首页/使用情况口径一致。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-042, US-008 |
+| R-038 | 以起止时间配置充值服务区间 | 修改开始或结束时间时预览同步显示实际区间；用户已编辑的结束时间不得因其他字段变化被静默覆盖，结束先于开始需明确报错。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-043, US-008 |
+| R-039 | 以起止时间配置充值服务区间 | 话费包只能在有效服务期内购买，其开始不得超出租户服务期、结束跟随租户到期；不延长或重写租户服务期，不新增分包余额、独立过期或到期扣回。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-044, US-008 |
+| R-040 | 以起止时间配置充值服务区间 | 已有有效或待生效的服务套餐不能重复开通；需要修正时长仍通过原调增/调减功能，失败或重复提交不重复入账。 | step-02 浏览器/算法断言 | pass | 本轮验收 | AC-045, US-008 |
+| R-041 | 按时长调增调减服务期或可用分钟 | 手工调整保留调增/调减两个方向，两个方向都可选使用时长或可用分钟；使用时长仍输入调整量，不直接编辑开始/结束时间。按原规则开始不变、结束随时长平移，精度衔接见ISSUE-019。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-031, US-009 |
+| R-042 | 按时长调增调减服务期或可用分钟 | 手工调整不要求输入或关联外部充值单号。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-032, US-009 |
+| R-043 | 按时长调增调减服务期或可用分钟 | 手工调整成功后生成内部调整流水，记录方向、对象、调整量、前后值、原因、操作账号名及生效时间；时长调整可核对调整前后服务起止区间。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-033, US-009 |
+| R-044 | 按时长调增调减服务期或可用分钟 | 分钟不得减为负，不直接修改冻结；时长支持调减至0，归零即已过期，不允许越过零值。非整天时长的精确归零方式按ISSUE-019确认。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-034, US-009 |
+| R-045 | 按时长调增调减服务期或可用分钟 | 未选方向/对象、调整量无效或原因为空时拒绝提交；分钟仍为正整数。版本冲突刷新当前值后再次确认，不覆盖他人变更。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-035, US-009 |
+| R-046 | 按时长调增调减服务期或可用分钟 | 按输入时长调整结束时间后重新判断待生效/有效/已过期；归零后禁止新外呼，不清空可用分钟、冻结或既有任务，旧任务继续结算/释放。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-046, US-009 |
+| R-047 | 按时长调增调减服务期或可用分钟 | 时长调整的预览和流水显示原方向/调整量/前后时长，并可核对前后区间；不能把日期变化误写为分钟调整，操作人不能为租户名。 | step-03 浏览器/算法断言 | pass | 本轮验收 | AC-047, US-009 |
+| R-048 | 按三类属性组合筛选租户 | 保留租户名称条件，新增商用/试用筛选：全部、商用、试用。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-048, US-010 |
+| R-049 | 按三类属性组合筛选租户 | 服务状态筛选：全部、未开通、待生效、有效、已过期；服务状态不得使用租户启用/停用替代。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-049, US-010 |
+| R-050 | 按三类属性组合筛选租户 | 租户类型筛选：全部、总部、门店，与商用/试用保持独立条件。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-050, US-010 |
+| R-051 | 按三类属性组合筛选租户 | 点击查询按所有已选条件的交集过滤，名称按现有业务约定匹配，列表和结果总数同步；任一条件为全部不限制该维度。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-051, US-010 |
+| R-052 | 按三类属性组合筛选租户 | 组合无结果显示明确空态，重置清空名称并将三类选择恢复全部，返回完整当前可见租户集。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-052, US-010 |
+| R-053 | 按三类属性组合筛选租户 | 服务期修改后重新查询按最新计算状态筛选；未来开始租户只属于待生效，不能同时匹配有效或未开通。 | step-04 浏览器/算法断言 | pass | 本轮验收 | AC-053, US-010 |
+| R-054 | 租户管理列表与编辑 | 按页面规划核对字段、操作、权限和异常 | step-04 DOM与交互 | pass | 页面及操作覆盖 | PAGE-001, FUNC-001, FUNC-002, FUNC-003, FUNC-005, ACTION-016, ACTION-017, ACTION-018, ACTION-002 |
+| R-055 | 租户充值管理 | 按页面规划核对字段、操作、权限和异常 | step-02 DOM与交互 | pass | 页面及操作覆盖 | PAGE-002, FUNC-001, FUNC-002, FUNC-003, ACTION-003, ACTION-019, ACTION-004, ACTION-005, ACTION-006 |
+| R-056 | 套餐开通与充值包表单 | 按页面规划核对字段、操作、权限和异常 | step-02 DOM与交互 | pass | 页面及操作覆盖 | PAGE-003, FUNC-001, FUNC-003, ACTION-007, ACTION-008, ACTION-020 |
+| R-057 | 手工调增/调减弹窗 | 按页面规划核对字段、操作、权限和异常 | step-03 DOM与交互 | pass | 页面及操作覆盖 | PAGE-004, FUNC-002, FUNC-003, ACTION-009, ACTION-010, ACTION-021, ACTION-022 |
+| R-058 | 当前租户使用情况与按日明细 | 按页面规划核对字段、操作、权限和异常 | step-05 DOM与交互 | pass | 页面及操作覆盖 | PAGE-005, FUNC-004, ACTION-011, ACTION-012, ACTION-013 |
+| R-059 | 每日任务通话分钟消耗明细 | 按页面规划核对字段、操作、权限和异常 | step-05 DOM与交互 | pass | 页面及操作覆盖 | PAGE-006, FUNC-004, ACTION-014, ACTION-015 |
+| R-060 | 首页当前租户套餐概况 | 按页面规划核对字段、操作、权限和异常 | step-05 DOM与交互 | pass | 页面及操作覆盖 | PAGE-007, FUNC-004 |
+| R-061 | 复用发布冻结业务流程图集 | 冻结来源、图集语义及导航正确 | step-06 来源与浏览器 | pass | 只读发布 | FUNC-001,FUNC-002,FUNC-003,FUNC-004,FUNC-005,FLOW-004,FLOW-005,FLOW-006,FLOW-007,SC-002,SC-003,SC-005,SC-008,SC-009,SC-010,SC-011 |
+| R-062 | 复用发布冻结交互时序图集 | 冻结来源、图集语义及导航正确 | step-07 来源与浏览器 | pass | 只读发布 | FUNC-001,FUNC-002,FUNC-003,FUNC-004,FUNC-005,SEQ-002,SEQ-003,SEQ-005,SEQ-008,SEQ-009,SEQ-010,SEQ-011 |
+# 资料来源
+
+| Source ID | Name | Type | Location | Version | Status |
 | --- | --- | --- | --- | --- | --- |
-| R-033 | 四项评审修正 | 渝发显示试用套餐；其他管理员只读本租户套餐；标注运行时识别首页/用量及账户锚点；计算说明统一分钟池并保留原文 | STEP-19；SRC-019；D-018；BR-020；账户/权限/计算及文档21项断言 | Pass | S7业务和运行时通过；正式48条数据按S9后回写另行验收，全部回写验证前不宣称用户四项全部完成；菜单和已编辑额度保留 |
-| R-034 | 时长调减允许归零 | 最大调减量=当前总天数，结果可为0且服务过期；不清空分钟或冻结，超额/非法输入/缺原因/版本冲突不写账；文档及当前标注一致 | STEP-20；SRC-020；D-019；BR-021；/tmp/recharge-zero-days.M70AM4/check.js | Pass | 25项业务、11项规则与文档、五视图10组通过；120/30/1归零与0再调增通过，48条标注合同和当前4条规则已核对，原文档保留 |
-| R-001 | 商用/试用标记 | 可创建/编辑并展示两种标记；仅改标记不影响账务 | STEP-02；AC-001~003；SRC-002；FLD-003；编辑后对比有效期和分钟池 | Pass | step-02 标记保存回显，账户值前后不变 |
-| R-002 | 标准版年包 | 默认 5,000 元、365 天、10,000 分钟，服务与两套话术说明完整 | STEP-04；AC-004~007；SRC-003；FLD-011、013、015、047~049；默认值和预览检查 | Pass | step-04 默认商品、套餐说明及写账结果符合规则 |
-| R-003 | 话费充值包 | 有效服务期内可购买；默认 1,000 元/包、3,500 分钟/包，数量叠加正确 | STEP-04；AC-008~010；FLD-010~016；多包、改值和过期租户检查 | Pass | step-04 两包联动 2,000 元/7,000 分钟，过期购买被拦截 |
-| R-004 | 保留冻结与消耗 | 余额足够才冻结；未接通 0；接通按分钟；完成/终止幂等结算 | STEP-08；AC-011~015；BR-008~009；FLD-021~023；五类数据断言 | Pass | step-08 计费 1/2/0 分钟，完成、终止及重复回调断言通过 |
-| R-005 | 内部充值记录 | 新充值生成完整内部流水，账户与记录一致 | STEP-03~04；AC-016~018；BR-006~007；FLD-024~034；提交后检查全列及前后值 | Pass | step-03/04 内部单号、实际值、原因、操作人、时间与状态齐全 |
-| R-006 | 使用情况概览 | 普通租户用户从右上角进入，展示当前租户有效期、状态和可用分钟 | STEP-06；AC-019~021；FLD-004~008、021；切换角色并核对当前租户 | Pass | step-06 普通与多租户账号均只展示 currentTenantId 对应概览 |
-| R-007 | 按日使用明细 | 当前租户按日展示消耗；空/异常可识别；不混入其他租户 | STEP-06；AC-022~024；FLD-041~042；日期、分钟、隔离与状态检查 | Pass | step-06 三日数据、空/过期/中断重试和跨租户拦截均通过 |
-| R-008 | 任务级二级明细 | 从日明细下钻任务，任务分钟合计等于日汇总 | STEP-07；AC-025；FLD-043~046；两日 DOM 求和及 mismatch 检查 | Pass | step-07 任务合计 326/248/195 均与对应日汇总一致 |
-| R-009 | 超级管理员权限 | 超管不显示或提供使用情况及明细入口 | STEP-06~07；AC-026；FLD-005；切换超管并检查入口和直达保护 | Pass | step-06/07 超管入口隐藏，直达只返回权限拦截 |
-| R-010 | 充值值手工编辑 | 使用天数和入账分钟均可编辑，未改用默认值，改值以提交值生效 | STEP-04；AC-027~029；FLD-013~019；修改两字段并核对账户/流水 | Pass | step-04 年包与话费包的默认/改值路径均正确入账 |
-| R-011 | 充值校验 | 天数/分钟为正整数；偏离默认值原因必填；无额外审批 | STEP-04；AC-030；FLD-014、016、017；0/负数/小数/无原因及合法值检查 | Pass | step-04 非法值和缺原因均阻止提交，合法值直接写入 |
-| R-012 | 手工调整四组合 | 调增/调减均支持使用时长/可用分钟，生成完整流水 | STEP-05；AC-031~033；FLD-024~038；四组合切换与两类提交 | Pass | step-05 四组合的单位、边界和预览正确，调增/调减流水齐全 |
-| R-013 | 手工调减边界 | 不修改冻结、不减为负；缺方向/对象/值/原因时阻止提交 | STEP-05；AC-034~035；FLD-022、035~040；越界、缺字段与版本冲突检查 | Pass | step-05 越界/缺字段/冲突均不写入，冻结分钟前后不变 |
-| R-014 | 统一分钟池 | 标准版、话费包和手工分钟调整进入同一池，大/小模型共同消费 | STEP-01、03~08；AC-036；BR-005；FLD-020~023；跨操作核对同一池 | Pass | 各充值、调整、冻结/结算操作均使用 unifiedMinutePool |
-| R-015 | 历史记录兼容（已取消） | 旧功能未上线，不实现旧单号/金额兼容 | SRC-015；D-014；STEP-14 | Descoped | 用户明确取消；当前内部流水及无外部依赖继续验收 |
-| R-016 | 管理端空态与异常态 | 无记录展示空态；加载中断可重试；写账中断不生成成功记录 | STEP-03~05；BR-007；FLD-024、034；切换 mock 状态并对比记录 | Pass | step-03/04/05 空态、重试、原子写入和版本冲突状态通过 |
-| R-017 | 业务流程图 | 本地 HTML 展示管理端、租户端、任务和账本泳道，包含主路径、判断和回流 | STEP-09；SRC-004/006；lane/node/edge 合同、坐标与浏览器检查 | Pass | step-09 生成 7 lane/28 node/21 edge，唯一、无重叠且列对齐 |
-| R-018 | 时序交互图 | 本地 HTML 展示充值、调整、冻结和用量查询的参与者与消息顺序 | STEP-10；SRC-007；participant/message 合同与 DOM 顺序检查 | Pass | step-10 生成 5 participant/23 message，唯一且自上而下有序 |
-| R-019 | 无新增外部系统依赖 | D智链读取/关联不在新流程；关联系统页为明确空态并说明 not_required | STEP-03、10；SRC-010；D-004；新表单与 related systems empty 合同检查 | Pass | 新流程无外部单号；关联系统空态无伪卡片并标记 not_required |
-| R-020 | 五视图与人工标注准备 | 原型、说明、业务流程、时序、关联系统可切换；关键元素有稳定 data-anno | STEP-02~10；SRC-011；FLD-001~049；导航、锚点唯一性与字段引用检查 | Pass | 五视图资源就绪，标注合同在 S9 生成人工提示词前保持只读 |
+| SRC-001 | 需求分析冻结基线 | verified-package | inputs/requirement-analysis/ra---1f8d50570fd1f220 | 0.2.0 | verified / immutable |
+| SRC-002 | business-rules-06e8fdb.md | upstream-evidence-index | inputs/baseline/business-rules-06e8fdb.md | frozen | integrity-checked / evidence-only |
+| SRC-003 | legacy-id-catalog.json | upstream-evidence-index | inputs/baseline/legacy-id-catalog.json | frozen | integrity-checked / evidence-only |
+| SRC-004 | source-materials-06e8fdb.md | upstream-evidence-index | inputs/baseline/source-materials-06e8fdb.md | frozen | integrity-checked / evidence-only |
+| SRC-005 | current-prototype-evidence.md | upstream-evidence-index | inputs/current-prototype-evidence.md | frozen | integrity-checked / evidence-only |
+| SRC-006 | g2-confirmation.md | upstream-evidence-index | inputs/g2-confirmation.md | frozen | integrity-checked / evidence-only |
+| SRC-007 | glossary.md | upstream-evidence-index | inputs/glossary.md | frozen | integrity-checked / evidence-only |
+| SRC-008 | review-input.md | upstream-evidence-index | inputs/review-input.md | frozen | integrity-checked / evidence-only |
+| SRC-009 | source-index.json | upstream-evidence-index | inputs/source-index.json | frozen | integrity-checked / evidence-only |
+| SRC-010 | user-stories.md | upstream-evidence-index | inputs/user-stories.md | frozen | integrity-checked / evidence-only |
+| SRC-011 | 原型底座完整说明与正式标注保护记录 | baseline-reference | .loop-history/pre-recharge-review-thKbqTFk/prototype-before-iteration.tar.gz | 06e8fdb | preservation-only / not annotation input |
 
-## 规则
+## Source Policy
 
-| Requirement ID | Requirement | Acceptance Criteria | Verification | Status | Decision / Reason |
-| --- | --- | --- | --- | --- | --- |
-| R-028 | 试用套餐正名与租户配置隔离 | 试用仅试用套餐，商用仅标准版/话费包；入口、单选、打开、提交同一白名单；默认与手改值生效且名称一致 | STEP-13；SRC-014；FLD-003、FLD-010、FLD-026、FLD-051；浏览器切换/直调/篡改/写账 | Pass | D-013；试用1类/商用2类、双向提交拦截、实际写账与跨页对账通过 |
-| R-029 | 删除历史兼容数据 | 仅内部充值记录和手工调整流水，无兼容入口、面板或专用数据；当前写账不受影响 | STEP-14；SRC-015；D-014；浏览器双页签/空态/充值/调整 | Pass | step-14 双页签/空态正常；商用充值、手工调整与试用开通写账正确，冻结值未变 |
-| R-030 | 超级管理员创建充值调整 | 超管可创建、试用/商用充值及四组合调整，操作人正确；非超管无入口且直调/切换角色后不可写账；超管无用量明细 | STEP-16；SRC-016；D-015；FLD-005、031；角色正反向测试 | Pass | step-16 三类充值/四种调整、实际操作人、角色拒绝和切换取消均通过 |
-| R-031 | 非超管验证与说明同步 | 白名单直达租户账号，首页/日/任务数据一致；同步说明规则，文档入口现按R-032恢复全量 | STEP-17；SRC-017；D-016；FLD-004、005；浏览器入口与对账检查 | Pass | step-17账号及对账通过；原v1.6入口安排由SRC-018/R-032覆盖 |
-| R-032 | 全量文档保留与权限差异说明 | 原23小节和历史版本保留，原入口恢复；全量v3.2、迭代v1.7注明超管专属与菜单/页面未隔离差异，本次不改权限逻辑 | STEP-18；SRC-018；D-017；BR-019；全文对照与浏览器检查 | Pass | 原23小节/15条版本保留、18个非本期小节逐字一致；原入口和全量链接可达，权限规则及演示限制分开呈现；菜单现状和现有操作校验保持 |
-
-最新覆盖：R-026/R-027（SRC-013）替代 R-017/R-018 的重绘图方式及 R-022 的同套餐假设。
-
-| Requirement ID | Requirement | Acceptance Criteria | Verification | Status | Decision / Reason |
-| --- | --- | --- | --- | --- | --- |
-| R-021 | 删除冻结结算展示区 | 充值抽屉无截图说明区，原冻结/结算行为继续有效 | STEP-11；SRC-012；页面与账本断言 | Pass | D-011 |
-| R-022 | 试用租户开通套餐 | 有开通使用套餐入口，开通更新服务期与分钟，保留试用标记 | STEP-11；SRC-012；FLD-003、FLD-051；未开通试用租户操作 | Pass | 沿用已确认同套餐规则 |
-| R-023 | 套餐价格手工编辑 | 总价可编辑，校验合法性与偏离原因，保存实际总价 | STEP-11；SRC-012；FLD-011、FLD-028、FLD-050；金额与数量联动 | Pass | D-011 |
-| R-024 | 账户下拉使用情况 | 入口在账户下拉内，进入后关闭，超管隐藏 | STEP-11；SRC-012；FLD-004、FLD-005；菜单与权限检查 | Pass | D-011 |
-| R-025 | 首页更新新版口径 | 当前套餐、有效期、统一可用分钟与充值/用量一致，切租户刷新 | STEP-11；SRC-012；FLD-004、FLD-021、FLD-051；跨页对账 | Pass | D-011 |
-| R-026 | 直接复用需求分析两图 | 两图各 7 个场景、原始 SVG/原文完整复用，交付导航正常 | STEP-12；SRC-006、SRC-007、SRC-013；原图逐字比对、浏览器导航 | Pass | D-012；源SVG完全一致，桌面和窄屏正常 |
-| R-027 | 独立使用套餐 | 试用租户第三种类型默认 0 元/30 天/500 分钟，均可编辑，写入独立类型并同步首页 | STEP-12；SRC-013；FLD-010~016、FLD-026、FLD-050、FLD-051；默认/改值/边界/回归 | Pass | D-012；默认与改值写账、权限、四组合调整和冻结回归通过 |
-
-- 每个核心需求均映射到至少一个实现步骤、字段或来源。
-- S7 单步通过后将对应行更新为 Pass，并写入可复现证据。
-- S8 只在全部 STEP 有 pass 记录后执行全局验证。
-- OI-001~OI-005 不写成生产规则；默认处理见 `memory/open-items.md`。
-- 使用 `n/a`、`deferred`、`descoped`、`skipped`、`不适用`、`已取消` 或 `跳过` 时，Decision / Reason 必须记录明确范围依据。
+- `SRC-001` 是本轮原型的权威业务事实源；其 manifest 和所有文件会在每个后续门禁重新校验。
+- 其他 SRC-* 是上游证据索引，仅用于审计追溯；完整性通过不代表原始内容已被业务确认。
+- 原型 Agent 不读取 LLM Wiki/query 正文，不访问 wiki_ref/raw_ref 目标；这些字段只保留来源、覆盖与风险元数据。
+- 原型业务与字段事实只由冻结结构化结论物化；新增 Wiki 材料或缺口退回需求分析 Loop。
+- SRC-011仅记录底座备份来源。按用户最新要求，现行说明文档已删除被替代规则，不恢复历史正文；正式标注的处理单独确认。旧标注不读取、不合并，不进入本轮提示词。当前规则只使用SRC-001。
 
 
-上列当前验收中的创建/标记、充值及内部流水、手工调整、使用情况与首页分别由docs/interaction.html第四章第1–6小节及对应锚点覆盖；计算与保留冻结规则见docs/计算逻辑.html现行第1–8节，权限只引用全量说明五.7，版本修正见全量v3.3及迭代v1.8。图集与关联系统只由第三章本地链接和global证据覆盖，不添加业务标注；R-015取消，无兼容锚点。
+## 字段引用覆盖
 
-## 回写与验证说明
+- FLD-021 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-003 商用/试用：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-058 商用/试用筛选：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-007 服务开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-006 服务状态：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-059 服务状态筛选：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-008 服务结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-001 租户ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-002 租户名称：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-065 租户名称查询：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-064 租户类型：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-060 租户类型筛选：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-061 结果总数：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-024 内部流水号：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-022 冻结分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-004 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-005 商用/试用：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-051 当前服务套餐：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-031 操作人：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-068 操作时间、原因和状态：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-054 操作账号ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-009 服务开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-010 服务状态：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-011 服务结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-067 流水前后值：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-066 流水实际起止：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-012 租户ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-013 租户名称：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-017 偏离默认值原因：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-014 充值类型：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-015 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-050 套餐价格（本次总价）：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-016 实际入账分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-052 本次开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-053 本次结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-018 租户ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-040 账户版本：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-019 购买数量：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-020 默认区间跨度：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-023 冻结分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-025 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-057 完整服务跨度：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-056 时长调整方式：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-026 服务开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-027 服务结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-028 租户ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-038 调整原因：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-036 调整对象：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-035 调整方向：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-037 调整量：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-029 账户版本：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-030 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-032 当前服务套餐：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-033 当前登录租户：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-042 当日消耗分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-041 日期：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-034 服务开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-039 服务状态：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-043 服务结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-044 租户名称：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-045 任务ID：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-046 任务名称：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-047 任务消耗分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-048 当前登录租户：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-049 当日合计：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-062 接通数：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-055 日期：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-063 未接通数：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-069 可用分钟：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-070 商用/试用：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-071 当前服务套餐：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-072 当前登录租户：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-073 当前角色：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-074 服务开始时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-075 服务状态：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
+- FLD-076 服务结束时间：已列入提示词字段事实；按匹配锚点解释，未声明的字段不强行挂锚点。
 
-本轮正式回写已在S9提示词收尾后按SRC-019执行，以上1至48为当前生成的正式编号。浏览器在首页、账户下拉、租户列表/新建、三类充值、调整及流水、用量正常/空/错误/过期/拒绝/任务/对账异常状态逐项验证，48条均出现且target唯一；首页十维说明和8字段换行、红点隐藏/恢复、桌面/窄屏弹窗通过。弹窗仅标当前层，交付文档/图集隐藏业务标注。证据：/tmp/recharge-four-fixes.ux4u0X/annotations.js及截图；最终控制快照以approve-annotations结果为准。上文S7验收摘录是生成时事实，R-033的最终结果见当前memory/acceptance-map.md。
+## 交付边界
 
-编号计划由当前锚点顺序新生成，不继承历史Annotation ID。每条含10维说明、真实sourceRefs、合同fieldRefs和逐行字段解释。S9只完成提示词与本清单，SRC-019触发的正式回写随后独立执行；运行approve-annotations成功才标记回写完成。
+- docs/interaction.html v2.1、全量v3.6、计算v2.3仅展示当前规则；按用户最新要求删除已被替代的正文与版本规则，不从备份或旧文档恢复。
+- 新红点需人工生成、审核并明确回写后复验，旧标注内容不代表当前规则。不能使用空文件冒充完成。
+- 正式文件已存在，final若报旧字段/来源/已移除锚点冲突，保留现场并交由人工处理，不自行覆盖或关闭校验。

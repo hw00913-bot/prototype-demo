@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T03:25:20.872Z",
+  "stage": "S8",
+  "status": "pass",
+  "automated_checks": {
+    "status": "pass",
+    "errors": 0,
+    "warnings": 0,
+    "report": "runtime/verification-report.json"
+  },
+  "semantic_checks": {
+    "features": 5,
+    "current_acceptance": 37,
+    "covered_acceptance": 37,
+    "scenarios": 7,
+    "pages": 7,
+    "actions": 21,
+    "reference_examples_passed": 28,
+    "reference_examples_scope": "设计规则独立演算，不等同原型运行测试"
+  },
+  "visual_checks": {
+    "plantuml_local": 19,
+    "native_compare_baselines": 18,
+    "static_png_review": "静态图已检查；当前版本的SEQ002/003/010、FLOW006及页面结构已复查，未发现节点文字覆盖或截断。长时序以条件标签区分路径，仅满足条件的消息执行。",
+    "browser_status": "pass_user_reported",
+    "browser_reason": "用户明确反馈以上检查项已手工确认，没有异常；范围为三份图集显示、缩放及目录跳转。并非代理浏览器自动化通过。",
+    "browser_evidence": "runtime/manual-browser-review.json",
+    "reviewed_artifact_hashes_unchanged": true
+  },
+  "preservation": {
+    "tracked_original_files": 241,
+    "changed_original_files": [],
+    "prototype_modified": false,
+    "original_docs_modified": false
+  },
+  "blocking_issue_ids": [],
+  "accepted_risk_ids": [
+    "ISSUE-022"
+  ],
+  "gate_status": {
+    "G1": "approved",
+    "G2": "approved",
+    "G3": "pending"
+  },
+  "next_step": "完成S8并请求用户G3最终基线冻结批准；未收到G3批准前不打包、不交接或修改原型。",
+  "resolved_this_review": [
+    "ISSUE-023"
+  ]
+}

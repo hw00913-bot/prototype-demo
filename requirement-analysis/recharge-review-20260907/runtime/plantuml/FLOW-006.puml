@@ -1,0 +1,22 @@
+@startuml
+title FLOW-006 · 手工调增调减与跨视图状态一致
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  StartColor #315EFB
+  EndColor #172033
+}
+start
+:SC-009：超管选择调增/调减与时长/可用分钟，输入调整量和原因;
+:预览前后值；时长仅移动结束，不足一天使用“全部调减至0”，扣减完整区间至分钟;
+:校验并保存；时长归零立即已过期，已有分钟和冻结结算保留;
+:SC-005：核对调整量、前后区间和真实操作账号;
+:SC-008与SC-011：用户查看或管理端重新查询时读取同一新状态;
+stop
+@enduml

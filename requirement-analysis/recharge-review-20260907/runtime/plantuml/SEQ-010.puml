@@ -1,0 +1,65 @@
+@startuml
+title SEQ-010 · 超级管理员按起止时间开通试用服务时序
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #55657D
+  ArrowFontColor #344054
+  ArrowFontSize 11
+  LifeLineBorderColor #BAC5D5
+  LifeLineBackgroundColor #F7F8FA
+  ParticipantBorderColor #8291A8
+  ParticipantFontColor #25324A
+  ParticipantBackgroundColor #EEF2FF
+}
+hide footbox
+actor "超级管理员" as participant_1 #EDF4FF
+participant "中台界面" as participant_2 #EFFAF5
+participant "中台内部业务" as participant_3 #EFFAF5
+participant "内部账户与数据" as participant_4 #EFFAF5
+participant_1 -> participant_2 : 1 ［请求］ 选择目标租户并打开服务套餐
+participant_2 -> participant_3 : 2 ［请求］ 请求当前会话、租户资料与充值许可
+participant_3 -> participant_4 : 3 ［请求］ 读取当前账号、租户服务和账户版本
+participant_4 --> participant_3 : 4 ［响应］ 返回username、账号ID、标记、起止、分钟和版本
+participant_3 -> participant_3 : 5 ［请求］ 校验超管、套餐白名单及未开通或已过期
+participant_3 -> participant_2 : 6 ［错误］ ［条件：权限/类型/状态不符］ 拒绝操作并说明原因；本次结束
+participant_3 --> participant_2 : 7 ［响应］ ［条件：入口校验通过］ 返回0元、开始+30天、500分钟默认值
+participant_1 -> participant_2 : 8 ［请求］ ［条件：入口校验通过］ 编辑实际开始/结束、价格、分钟及原因
+participant_2 -> participant_2 : 9 ［事件］ ［条件：编辑或提交］ 校验时间、金额、整数分钟/数量和偏离原因
+participant_2 -> participant_1 : 10 ［错误］ ［条件：表单不合法］ 定位错误并保留输入；本次提交结束
+participant_2 --> participant_1 : 11 ［响应］ ［条件：表单合法］ 展示真实区间、状态及可用分钟前后值
+participant_1 -> participant_2 : 12 ［事件］ ［条件：用户取消］ 取消并关闭；账户不变
+participant_1 -> participant_2 : 13 ［请求］ ［条件：预览合法且未取消］ 确认本次实际值
+participant_2 -> participant_3 : 14 ［请求］ ［条件：已确认］ 提交业务标识、租户版本、实际配置及原因
+participant_3 -> participant_3 : 15 ［事件］ ［条件：收到提交］ 复核会话及业务字段；账号取服务侧会话
+participant_3 -> participant_2 : 16 ［错误］ ［条件：复核失败］ 拒绝字段/权限变化，保留输入；不写账
+participant_3 -> participant_4 : 17 ［请求］ ［条件：复核通过］ 按同次业务标识查询结果
+participant_4 --> participant_3 : 18 ［响应］ ［条件：重复提交］ 返回同次已有成功流水
+participant_3 --> participant_2 : 19 ［响应］ ［条件：同次已成功］ 回显原结果，不重复加分钟；本次结束
+participant_3 -> participant_4 : 20 ［请求］ ［条件：尚未成功且复核通过］ 比较版本并同次保存账户和username快照流水
+participant_4 -> participant_3 : 21 ［错误］ ［条件：版本不匹配］ 返回版本冲突，账户未变
+participant_3 -> participant_2 : 22 ［错误］ ［条件：版本冲突］ 刷新数据并要求重新预览确认；本次结束
+participant_4 -> participant_3 : 23 ［错误］ ［条件：写入失败］ 明确写入失败，账户和成功流水均未变
+participant_3 -> participant_2 : 24 ［错误］ ［条件：明确失败］ 保留输入，可按同次标识重试；本次结束
+participant_2 -> participant_3 : 25 ［请求］ ［条件：提交响应不可确定］ 结果未知时查询同次内部流水，不盲目换标识
+participant_3 -> participant_4 : 26 ［请求］ ［条件：响应结果核对路径］ 按同次标识核对是否已生成成功流水
+participant_4 --> participant_3 : 27 ［响应］ ［条件：响应结果核对路径］ 返回已成功/明确未成功/仍不能确定
+participant_3 --> participant_2 : 28 ［响应］ ［条件：结果核对路径］ 已成功回显原结果；未成功再重试或继续核对
+participant_4 --> participant_3 : 29 ［响应］ ［条件：本次首次成功］ 成功：保存实际起止，分钟立即入统一池
+participant_3 --> participant_2 : 30 ［响应］ ［条件：成功］ 返回内部流水、账号快照、账户新版本与状态
+participant_2 --> participant_1 : 31 ［响应］ ［条件：成功］ 刷新套餐状况与内部流水
+participant_3 -> participant_3 : 32 ［事件］ ［条件：查看状态或新任务准入］ 按业务时钟重算服务状态
+participant_3 --> participant_2 : 33 ［响应］ ［条件：now ＜ start且区间非零］ 待生效，开始前不允许新外呼
+participant_3 --> participant_2 : 34 ［响应］ ［条件：start ≤ now ＜ end］ 有效，仍按原余额条件判断可否新外呼
+participant_3 --> participant_2 : 35 ［响应］ ［条件：now ≥ end］ 已过期，禁止新外呼；原冻结结算继续
+note over participant_1, participant_4
+仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。
+end note
+note over participant_1, participant_4
+参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。
+end note
+note over participant_1, participant_4
+时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。
+end note
+@enduml

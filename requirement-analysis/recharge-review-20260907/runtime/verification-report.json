@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-09-07T11:28:08+08:00",
+  "status": "pass",
+  "summary": {
+    "input_sources": {
+      "total": 11,
+      "llm_wiki": 0
+    },
+    "user_stories": {
+      "in_scope": 5,
+      "covered": 5
+    },
+    "business_scenarios": {
+      "in_scope": 7,
+      "with_sequence": 7
+    },
+    "sequence_diagrams": {
+      "required": 7,
+      "valid": 7
+    },
+    "business_process_diagrams": {
+      "required": 4,
+      "valid": 4
+    },
+    "swimlane_diagrams": {
+      "required": 7,
+      "valid": 7
+    },
+    "plantuml_diagrams": {
+      "present": 7,
+      "complete": true
+    },
+    "plantuml_business_process_diagrams": {
+      "present": 4,
+      "complete": true
+    },
+    "plantuml_sequence_diagrams": {
+      "present": 7,
+      "complete": true
+    },
+    "interfaces": {
+      "referenced": 0,
+      "resolved": 3
+    },
+    "features": {
+      "total": 5,
+      "new": 0,
+      "iteration": 5,
+      "with_page": 5
+    },
+    "ui_scenarios": {
+      "required": 7,
+      "with_page": 7
+    },
+    "pages": 7,
+    "actions": 21,
+    "trace_links": 383,
+    "blocking_open_items": []
+  },
+  "errors": [],
+  "warnings": []
+}

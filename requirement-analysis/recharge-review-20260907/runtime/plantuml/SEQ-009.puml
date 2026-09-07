@@ -1,0 +1,64 @@
+@startuml
+title SEQ-009 · 按原时长输入方式调增调减服务期或可用分钟时序
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #55657D
+  ArrowFontColor #344054
+  ArrowFontSize 11
+  LifeLineBorderColor #BAC5D5
+  LifeLineBackgroundColor #F7F8FA
+  ParticipantBorderColor #8291A8
+  ParticipantFontColor #25324A
+  ParticipantBackgroundColor #EEF2FF
+}
+hide footbox
+actor "超级管理员" as participant_1 #EDF4FF
+participant "中台界面" as participant_2 #EFFAF5
+participant "中台内部业务" as participant_3 #EFFAF5
+participant "内部账户与数据" as participant_4 #EFFAF5
+participant_1 -> participant_2 : 1 ［请求］ 打开调增/调减，选择时长或可用分钟
+participant_2 -> participant_3 : 2 ［请求］ 请求当前会话、账户和版本
+participant_3 -> participant_4 : 3 ［请求］ 读取起止、可用分钟、冻结分钟及版本
+participant_4 --> participant_3 : 4 ［响应］ 返回当前账户与服务侧账号身份
+participant_3 -> participant_2 : 5 ［错误］ ［条件：非超管或范围错误］ 拒绝无权限或无目标；本次结束
+participant_3 --> participant_2 : 6 ［响应］ ［条件：入口通过］ 返回调整前值、区间和账户版本
+participant_1 -> participant_2 : 7 ［请求］ ［条件：普通时长增减］ 输入正整数天数及原因
+participant_2 -> participant_2 : 8 ［事件］ ［条件：普通时长增减］ 开始不变；结束加减天数，不能早于开始
+participant_1 -> participant_2 : 9 ［请求］ ［条件：时长调减且完整跨度大于0］ 选择“全部调减至0”并填写原因
+participant_2 -> participant_2 : 10 ［事件］ ［条件：全部归零］ 调减量=end-start至分钟；新结束=开始
+participant_1 -> participant_2 : 11 ［请求］ ［条件：可用分钟增减］ 输入正整数分钟及原因
+participant_2 -> participant_2 : 12 ［事件］ ［条件：分钟调整］ 计算可用分钟前后值；不允许小于0或改冻结
+participant_2 -> participant_1 : 13 ［错误］ ［条件：校验失败；本次结束］ 拒绝空值、零量、越界或无原因，保留输入
+participant_2 --> participant_1 : 14 ［响应］ ［条件：校验通过］ 展示方向、量、前后值/区间与新状态
+participant_1 -> participant_2 : 15 ［事件］ ［条件：用户取消］ 取消；不提交，不改账
+participant_1 -> participant_2 : 16 ［请求］ ［条件：未取消且校验通过］ 确认预览
+participant_2 -> participant_3 : 17 ［请求］ ［条件：用户确认］ 提交调整模式、量、原因、原版本和业务标识
+participant_3 -> participant_3 : 18 ［事件］ ［条件：提交复核］ 重验权限/边界；全部归零用当前完整跨度
+participant_3 -> participant_2 : 19 ［错误］ ［条件：复核失败］ 拒绝权限或边界变化；本次结束
+participant_3 -> participant_4 : 20 ［请求］ ［条件：复核通过］ 查同次记录，比较账户版本后同次写账
+participant_4 --> participant_3 : 21 ［响应］ ［条件：同次已成功］ 返回原成功流水，禁止重复增减
+participant_4 -> participant_3 : 22 ［错误］ ［条件：非重复且版本变化］ 版本冲突，未执行调整
+participant_3 -> participant_2 : 23 ［错误］ ［条件：版本冲突，本次结束］ 刷新后重新预览；旧确认失效
+participant_4 -> participant_3 : 24 ［错误］ ［条件：写入失败］ 明确失败，账户未变
+participant_3 -> participant_2 : 25 ［错误］ ［条件：明确失败，本次结束］ 保留输入与标识，可重试
+participant_2 -> participant_3 : 26 ［请求］ ［条件：响应结果未知］ 先查询同次内部流水再决定是否重试
+participant_3 -> participant_4 : 27 ［请求］ ［条件：响应结果核对路径］ 按同次标识核对是否已生成成功流水
+participant_4 --> participant_3 : 28 ［响应］ ［条件：响应结果核对路径］ 返回已成功/明确未成功/仍不能确定
+participant_3 --> participant_2 : 29 ［响应］ ［条件：响应结果核对路径］ 已成功回显；明确未成功可重试；未知继续核对
+participant_4 --> participant_3 : 30 ［响应］ ［条件：首次写入成功］ 返回成功的新区间/分钟及账号快照流水
+participant_3 -> participant_3 : 31 ［事件］ ［条件：成功］ 零时长优先已过期；其他按起止重算状态
+participant_3 --> participant_2 : 32 ［响应］ ［条件：重复已成功或首次成功］ 返回原结果或新结果及最新状态
+participant_2 --> participant_1 : 33 ［响应］ ［条件：成功］ 展示结果与调整流水，不清空分钟或冻结
+participant_3 -> participant_3 : 34 ［事件］ ［条件：后续准入及结算］ 按新状态限制新外呼，旧任务结算释放不变
+note over participant_1, participant_4
+仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。
+end note
+note over participant_1, participant_4
+参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。
+end note
+note over participant_1, participant_4
+时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。
+end note
+@enduml

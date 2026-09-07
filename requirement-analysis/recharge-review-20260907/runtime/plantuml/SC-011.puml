@@ -1,0 +1,71 @@
+@startuml
+title SC-011 · 按业务标记、服务状态和组织类型定位租户
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #D19724
+  DiamondFontColor #754B00
+  BackgroundColor<<event>> #F4EDFF
+  BorderColor<<event>> #8A5AC2
+  FontColor<<event>> #5D348D
+  BackgroundColor<<start_label>> #EEF2FF
+  BorderColor<<start_label>> #315EFB
+  BackgroundColor<<end_label>> #F2F4F7
+  BorderColor<<end_label>> #667085
+  BackgroundColor<<failure>> #FFF0F3
+  BorderColor<<failure>> #C9364F
+  FontColor<<failure>> #8F1930
+}
+skinparam swimlaneBorderColor #BAC5D5
+skinparam swimlaneTitleBackgroundColor #E9EDF3
+skinparam swimlaneTitleFontColor #344054
+skinparam swimlaneTitleFontSize 13
+!pragma useVerticalIf on
+|#EDF4FF|lane_1| 超级管理员
+|#EFFAF5|lane_2| 外呼中台
+|lane_1|
+start
+:定位目标租户; <<start_label>>
+|lane_1|
+:输入名称并选择三个筛选条件;
+|lane_1|
+if (本次列表操作？) then (重置)
+|lane_2|
+:重置名称及三个筛选为全部;
+else (查询或刷新)
+|lane_2|
+:保留所选组合条件;
+endif
+|lane_2|
+:读取允许范围的最新租户资料;
+|lane_2|
+if (资料读取成功？) then (是)
+|lane_2|
+:重算状态并按全部条件取交集;
+|lane_2|
+if (是否存在匹配记录？) then (有)
+|lane_2|
+:展示匹配租户和同口径总数;
+else (无 · ALT-002)
+|lane_2|
+:显示无匹配结果及总数0;
+endif
+|lane_1|
+:核对结果或修改条件再次查询;
+|lane_1|
+:完成定位；可重查或重置; <<end_label>>
+stop
+else (否 · ALT-001)
+|lane_2|
+:保留条件，提示失败并可重试; <<failure>>
+stop
+endif
+@enduml

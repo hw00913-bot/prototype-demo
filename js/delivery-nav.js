@@ -26,6 +26,7 @@
   var root = script && script.src
     ? new URL('../', script.src)
     : new URL('./', window.location.href);
+  function initialize(includeInteractionDoc) {
   var pathname = window.location.pathname.toLowerCase();
   var hostKey = pathname.indexOf('/docs/') >= 0
     ? 'docs'
@@ -43,6 +44,7 @@
     { key: 'sequence-flow', label: '时序交互图', href: new URL('flowcharts/sequence-interaction.html', root).href },
     { key: 'related-systems', label: '关联系统展示', href: new URL('related-systems/index.html', root).href }
   ];
+  items = items.filter(function (item) { return item.key !== 'docs' || includeInteractionDoc; });
   var itemMap = {};
   items.forEach(function (item) { itemMap[item.key] = item; });
 
@@ -168,4 +170,14 @@
 
   var initialMatch = window.location.hash.match(/^#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)$/);
   setView(initialMatch ? initialMatch[1] : hostKey, false);
+  }
+
+  fetch(new URL('config/workflow.json', root), { cache: 'no-store' })
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (workflow) {
+      var requestedDeliverables = workflow && workflow.currentIteration && workflow.currentIteration.requestedDeliverables;
+      return Boolean(requestedDeliverables && requestedDeliverables.interactionDoc === true);
+    })
+    .catch(function () { return false; })
+    .then(initialize);
 })();

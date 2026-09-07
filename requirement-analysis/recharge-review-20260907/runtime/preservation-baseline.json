@@ -1,0 +1,972 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-09-07T10:11:33+08:00",
+  "baseline_commit": "06e8fdb1944f05d1eb2583ff456504d1a24920b7",
+  "scope": "全部既有已跟踪文件，包括旧需求包与原型；本次仅写新目录",
+  "files": [
+    {
+      "path": ".clauderules",
+      "sha256": "56d6181c725ce15b7ff7427c02220a0dd912648e66a1a3ad1721610865fed30e"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "4af61af08f5bdb6a521bb67ea9717af30555e54cf01e55ce60b19ccffd2ef827"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/CLAUDE.md",
+      "sha256": "6e0ec326a89048d6b7a0e7baf8667160da5ebf0f4d312f7fb02967ca9475f8ba"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/annotations/annotations.js",
+      "sha256": "daa88f700c974552694ff26b3451acad5c88f9467e62f2fbe9c2aa6d885398fa"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/config/project.json",
+      "sha256": "9a239c2ac91bc07d4959117876a57b1a28ebf2363793c1e19f394b38d9a79110"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/config/workflow.json",
+      "sha256": "c9f83a973512bba3983e0d41a1ec74b5df3f41ce1b96814891310eb43aa7a222"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/docs/decisions.md",
+      "sha256": "26f0c3ff7965e884bd7a748aba918d7b2a574e2ac06d1188bd4eecd47e52c4b8"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/acceptance-map.md",
+      "sha256": "98bf46b6c2f33cbdf7be49fe75bafa0c424e36fb4985b295edafad7a303c39d1"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/annotation-coverage.md",
+      "sha256": "62a548522924daba9c0aa3e67e6c7e5d1d3fb6371b998000b9de543e5f27e10a"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/annotation-prompt.md",
+      "sha256": "f19d6baa4f4e97e7511f1ea343085913472912da49a3c18570039a70d0fdcdfd"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/business-rules.md",
+      "sha256": "5b5468a90efa53bc9917083c4ab2ee824196038f383d75453dd1e39bb3228138"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/change-log.md",
+      "sha256": "23e6706aea272af97387f05893cddb9f5d4f947ee958d54e70d0c92a7dd737d9"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/circuit-state.json",
+      "sha256": "b8eaa3b4000836ea8edd4bbbad89d5b3d93870892ea270e1a6c43be9a2cce937"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/execution-steps.md",
+      "sha256": "530e1c17704eb3464359ef32f1bb885eec13aac4814de6895f91ff7c5ee4290d"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/field-map.md",
+      "sha256": "7c65c22a17ad8151cd3a3ea0fdaa188791a40b12eef62666023f01e2f019862c"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/final-snapshot.json",
+      "sha256": "b2ae6d33ea21db2a909d4773e36d03aff6bfc70b4b23e38b8f36e156f0532f76"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/loop-status.md",
+      "sha256": "c8f737103258de19a4c6dc3c680a3f619b865316772ddf97f995014c1835c170"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/open-items.md",
+      "sha256": "52f07be3a2c76db9d3212919ce20413dcd4adb87d2b8e5f4af7359a6fe4a49d8"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/project-startup-plan.md",
+      "sha256": "257b1d5fbd0acbc7c4fbd6a8dbf20adb8204c08c34f4fa57ee12678888d3e9f2"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/project-structure.md",
+      "sha256": "bca82f2626deefb43c5dd3591974130d7e4c73d349dc3e4138b0531a1d0931ca"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/project.md",
+      "sha256": "2f49dcd92738f807d7f30ec0bf4244e855c5a6f961c140252db233e4ad990446"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/source-materials.md",
+      "sha256": "31d526c9829e0c40bce85ce1c26d2a192719871ddb34af5cb48c61e4abe0043f"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/stage-log.md",
+      "sha256": "8e2c12ea612524bab0086482a84f6cde11be416ca1e3d1da618a55169674201c"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/task-plan.md",
+      "sha256": "40bf83a539b894107f7c30dbbb47505c59457b4a26d64bad4cd9dc76b6cc86ef"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-154953-iteration/memory/verification-log.md",
+      "sha256": "a2f05f14468c6c70c9785a8aab3e1b37aa9c9eca22425069eebffd1115136902"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/CLAUDE.md",
+      "sha256": "4c652fcc78bad7f48790ea6147e967eb7aaf755d1724e13a4f2895a52d2d2dbf"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/annotations/annotations.js",
+      "sha256": "c853e005e4688b1d38609af9b3b1d7b2257dd984a3b33533f809da1130892b4a"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/config/project.json",
+      "sha256": "135fa9ce410b8e6e2c7df665513b609d0b22219b6007df485377faabd9c7ae5a"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/config/workflow.json",
+      "sha256": "9ad227bc007641650bea63a3f2e6d14d8ba3057c9bd24bb7a4d913c0250c5717"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/docs/decisions.md",
+      "sha256": "505408f6497a7458a55cbc4a4b5b5cb2c421dc16fa217cf03d786d241848e314"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/acceptance-map.md",
+      "sha256": "0c242cef1ab4bffdadda12927a9456bb0e5f43d6e49c244f8f99e4c261ddb98d"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/annotation-coverage.md",
+      "sha256": "732ed30c646cbcb7e3542ed5153e56d66d4d41725b08869a711a92416e144927"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/annotation-prompt.md",
+      "sha256": "cb822a8d1c2dd46ac67da508c21feb8b758e71aefab5426d8cb6f74a349b8913"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/business-rules.md",
+      "sha256": "2d266e81e87a63a50854dde84f32e70049ffb20b46074ca1b7cedad1b5e2e606"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/change-log.md",
+      "sha256": "680783b0ce5cf8cd08bc07cda96ea66b3a122db4c4491973ec8e27b740e3041d"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/circuit-state.json",
+      "sha256": "0a5c7582c5211113fa3a9bb88d76da3ae711b970490113dc32393a0886306970"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/execution-steps.md",
+      "sha256": "0bb8be641f35e1c0f52818f1407afc4e52763460a12615e8acec447f4fcd7ade"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/field-map.md",
+      "sha256": "3ef655b2a32918df6dc29079bd7f4dcb975fae532138407e13d54d64d98c6425"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/final-snapshot.json",
+      "sha256": "457ea23176d66f9c17daaaf5a9bb084fa053f8b813600f91f139ab6373e02cf7"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/loop-status.md",
+      "sha256": "e1ed963a4865ccf5ee4a5526f43813997cbbd0b82b27ba013f0eb90407b42d49"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/open-items.md",
+      "sha256": "6341999f673d05a6a91cca89ad5e0d4c4912744d29f0c6d3ebe615597aa3a144"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/project-startup-plan.md",
+      "sha256": "391b114adbc885b28f13d498cb400702e98f4701f13aa114a9bb949d99b1100b"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/project-structure.md",
+      "sha256": "f5d0c0dbc6865872320739a453eddeff1419228bd109774e9f95a5cec4649ea8"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/project.md",
+      "sha256": "47dcc480584440966ba6f478e386eff19f2bf5d343560e7cc7ef79478168b838"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/source-materials.md",
+      "sha256": "b871bcad4b1becdad0a72f100f36f90f247e9383de92a34593a404404b67d2c9"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/stage-log.md",
+      "sha256": "ede30f0af28f503c65a2c0d8d382ab63677fe8e9f4e5e8f195774d9beceef365"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/task-plan.md",
+      "sha256": "12756663ea26fe10a591ae90f54ab647f4a01dc4a32fc25149199e14e5f5be6e"
+    },
+    {
+      "path": ".loop-history/iterations/20260902-172242-ID/memory/verification-log.md",
+      "sha256": "686801253f7d6e71e318666b6812fbc189bc9b16d6b141bf9b9b4b7a8ddf024b"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/CLAUDE.md",
+      "sha256": "6e0ec326a89048d6b7a0e7baf8667160da5ebf0f4d312f7fb02967ca9475f8ba"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/annotations/annotations.js",
+      "sha256": "a5ad903a0c5da8fe9106c9b6e9813672158699499ed453876d87b0c819b62db8"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/config/project.json",
+      "sha256": "959fe577d234baf3acfdeaaa8c7f617a5e788bb129d8c0452374b6942d5635d8"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/config/workflow.json",
+      "sha256": "ff2f2266e766a8af57cb436c461d221a40c8b4520b0b52ef48a8a725585cc87b"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/docs/decisions.md",
+      "sha256": "83ff9501698bbf4090417346f134bdcc158bc94e0fba5de082cf59a4cbd03f6f"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/acceptance-map.md",
+      "sha256": "7f3d3e69f6b347805da68f3ef257fda708a0f42ce75e0d691ee8766b219fe277"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/annotation-coverage.md",
+      "sha256": "dbd6c4725d099dd20fa436055cc630b9465c3306b169cb08156483c418359dc3"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/annotation-prompt.md",
+      "sha256": "067956c6c4e652a3d8fd8de36b8ff4d0a8d600733388f9517d970643ca6d4601"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/business-rules.md",
+      "sha256": "3357f841f133a023552cc413a48d85c48ad075537179cfd6328d370e9ba26fc0"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/change-log.md",
+      "sha256": "65df37d5f60876d6258ce3b46dd6be09fac8a262bd057a9408326dc250a1f964"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/circuit-state.json",
+      "sha256": "f96d8b24e4eb626591ec450508d2e49194ff7fc5b3a2a499e2c3c23d62a18f9f"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/execution-steps.md",
+      "sha256": "1155f980aa4caefa3fc3acd0bb26ac75aeb24d97e458434b0465734d639b2d23"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/field-map.md",
+      "sha256": "0ceb671c4f4cc02a7e13573d6cfd4d5465045e77c51e08df25c014878750fda0"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/final-snapshot.json",
+      "sha256": "6e7472c4533e215b81d3affe487ad2faf2d05a5d33d08e1e04a5b92be0b33021"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/loop-status.md",
+      "sha256": "536b554567dfef26c5be3170234dab0528acf34e770123f8e740d2af186ffd56"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/open-items.md",
+      "sha256": "8f55e21a0db036b15972f7289c20e3bcff4c9f695531069ddd9b37fe6665045b"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/project-startup-plan.md",
+      "sha256": "ed2c7f240ce22a2cb63e7153efc5719c5cc14f17141fa9ea71c5e0bf0c891310"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/project-structure.md",
+      "sha256": "b850c28b15b943f409505a6d9ef39ce258a0ed97be07793bc44e757ea685358e"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/project.md",
+      "sha256": "23c2d8c53b3384888b0d93fd257288c128368d8023d0cc0b5f2bac879859d7c4"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/source-materials.md",
+      "sha256": "2c0c09c416a3887586b91a306bc221031ad60e5a49786944473b1c57373861f1"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/stage-log.md",
+      "sha256": "ba16adb559f72386d7d7bb53897d54ac478d82d8df68cf0877572fb11ce90bea"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/task-plan.md",
+      "sha256": "7a7b6a34112f0860877666cb45b1ab1cda952ed3801b0b86d97395c9e3ef04be"
+    },
+    {
+      "path": ".loop-history/iterations/20260903-155859-iteration/memory/verification-log.md",
+      "sha256": "43b9f77202c5da1d791e613adfbd0d3289d1be7dcee88e81218ecffc9a42dbc6"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "b2cc60f96a26e5c80b4efdb1b340be51fabb07aa6edff13015615a79fc5f9865"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "c3739dcc9f35c6402d354366500013bf5e6b096a6aa448902f4f8e798077da80"
+    },
+    {
+      "path": "annotations/annotation-runtime.js",
+      "sha256": "311003589314ad5e05559128f9d69fd8aef8c7a570f25b61bd730e8632165f69"
+    },
+    {
+      "path": "annotations/annotation.css",
+      "sha256": "db8ada497e3d15dc379328cba00dd1e2168ad49f3e906c78786978122728bc0a"
+    },
+    {
+      "path": "annotations/annotations.js",
+      "sha256": "6b2af702cc086ac941fe34f1a52be77e2c11df1ee2e0eb3e5cd733eba07783fc"
+    },
+    {
+      "path": "assets/css/app.css",
+      "sha256": "d64975d3a18e35597f8e677c152ccef739ec4b14c220de65c211c7c5d70d3522"
+    },
+    {
+      "path": "assets/css/delivery-diagrams.css",
+      "sha256": "8650e7641d82901c53a4cc43ae53947db984db70536ae4a8185147788cdc3d19"
+    },
+    {
+      "path": "assets/css/global.css",
+      "sha256": "a7b1e5f265b1793d167d1263e7d69408373ae5e59099f2abe34797a3a4ac235e"
+    },
+    {
+      "path": "assets/favicon.svg",
+      "sha256": "2320db4751162c31aa15444479adf403575c4e5bb577febfe656197d3b118bf9"
+    },
+    {
+      "path": "config/nav.json",
+      "sha256": "54f0cae288c20eb095c7ea5ccca82589067a7f74295653304d927b6638e3a237"
+    },
+    {
+      "path": "config/project.json",
+      "sha256": "b45d931c2219fb1e3d6b6fbb340ebb5511ad22d1ba2f13c621b52a86000e1f7a"
+    },
+    {
+      "path": "config/workflow.json",
+      "sha256": "3ecd536abb4fda880123249e4861868737caa5c0e48f738f12ecd1529b7d2084"
+    },
+    {
+      "path": "docs/decisions.md",
+      "sha256": "f8d923673d37f38d54261fce97806127018c5f827dba041612f0c54da44aeac0"
+    },
+    {
+      "path": "docs/interaction.html",
+      "sha256": "aafd66ed4590ed2780078943d6702e8fa22f956ab65f5da8700e4e97bfe3c50a"
+    },
+    {
+      "path": "docs/功能说明文档.html",
+      "sha256": "a589efd04f6f6456e78d69237c0439ae3a0c64f10abb320263f28b279d7e2642"
+    },
+    {
+      "path": "docs/功能说明文档.md",
+      "sha256": "a03a8cf74ab4bbb37122de8135d6f2862d572fdb86a6ff8affd3a2564c700650"
+    },
+    {
+      "path": "docs/计算逻辑.html",
+      "sha256": "618b18491168f6e4e25cee540e660e352906d675f47136612743f66ef72c9f42"
+    },
+    {
+      "path": "flowcharts/business-process.html",
+      "sha256": "19c14a695653efc9e200d1be241d183f79615bd40936dbaa0401b63e2a8ce7b2"
+    },
+    {
+      "path": "flowcharts/sequence-interaction.html",
+      "sha256": "afb19b8514c18937290e6b7eb68a6f2f9b1483ab261b5def2b1fd5651aedf864"
+    },
+    {
+      "path": "index.html",
+      "sha256": "b69602379616f98f1c1e93147324e24c3941b616e6e24290e19183a4ab8e3894"
+    },
+    {
+      "path": "js/app.js",
+      "sha256": "c2d513be66f3627d2de62bf4376253cff7383b22f43f49ddec8432948fa73a06"
+    },
+    {
+      "path": "js/common.js",
+      "sha256": "a95733d7bc6aeb4d97e18875433cfded72fa76d9a1e89493001ee8124fff376c"
+    },
+    {
+      "path": "js/components/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "js/delivery-nav.js",
+      "sha256": "3aa0381614160a4b9282d5c7a198647349260ac1f8f227f09b473d214e7dd00d"
+    },
+    {
+      "path": "js/nav.js",
+      "sha256": "2dd50fac4876820c18160a4d3c31e36036e51928de0ad9b40e40c13bf4526443"
+    },
+    {
+      "path": "js/pages/home.js",
+      "sha256": "3e32b8baf057f690827fff7b99a3b8c351d74d8e6fb7ece712962c0cf65c8574"
+    },
+    {
+      "path": "js/pages/report-billing.js",
+      "sha256": "ef284f044f7f8a93d6ca70afe5c77f14c207ca47b2a2c98cae444ecbe6844fa2"
+    },
+    {
+      "path": "js/pages/report-call.js",
+      "sha256": "9941cabd7e4337d6f62b41f14743c2cfb1013890e2fc07f1ada459748dc59ad9"
+    },
+    {
+      "path": "js/pages/report-clue.js",
+      "sha256": "99e1c95277172d10522d213519b042aa9581e739e834e74d0bcf5f909364ba3c"
+    },
+    {
+      "path": "js/pages/result-clue.js",
+      "sha256": "c9960077170320c469e733e32f82e67de9577a33f1f4026ba0394665899164a7"
+    },
+    {
+      "path": "js/pages/result-records.js",
+      "sha256": "420cbcad759564789afb5adcea51f97e9744ebefe09b5ee8b0728b134095c386"
+    },
+    {
+      "path": "js/pages/scene-block.js",
+      "sha256": "7d957b1417a56733d26baa2f7538153fc8f729b8b705cb3a61fc305133bebc80"
+    },
+    {
+      "path": "js/pages/scene-list.js",
+      "sha256": "ece0834c3b72f2937160a3a65e11db772098d0eb26e765408dd302a28bee668f"
+    },
+    {
+      "path": "js/pages/sys-account.js",
+      "sha256": "06c01e6046eea4e6790ddb4cdef8f3805eabcc226b6a1a934d9bc5de6acedd37"
+    },
+    {
+      "path": "js/pages/sys-scene.js",
+      "sha256": "e37de9675d7e1572cdf714a75ab8599a679f8cad3cdcfa2e1c79ef255234a48d"
+    },
+    {
+      "path": "js/pages/sys-tags.js",
+      "sha256": "6eb352195dc50af2dae1b627ef179dc98555f79cd8bbcd427cddfd9968217232"
+    },
+    {
+      "path": "js/pages/sys-tenant.js",
+      "sha256": "12bad543ad9bc44eceb91352efe187e64194f3703c41b880bdb613e176f4d086"
+    },
+    {
+      "path": "js/pages/usage.js",
+      "sha256": "cda58311823b993b89d4dcb0fd33f1f1b31d9169b297e906f26f27acf882a3b1"
+    },
+    {
+      "path": "memory/acceptance-map.md",
+      "sha256": "48dcb233041aacfe7831db2d327ef81598b959b6f794da0470f651eceac2c834"
+    },
+    {
+      "path": "memory/annotation-coverage.md",
+      "sha256": "035a2de4899f5b80a7129372839a2c47e80daf8c7dd848a99bcd392e0c7d7c6f"
+    },
+    {
+      "path": "memory/annotation-prompt.md",
+      "sha256": "aa9f1a8f854c9fe010905a9ae3d2c0c58ea92fba191fc739d41739eca561bda6"
+    },
+    {
+      "path": "memory/business-rules.md",
+      "sha256": "55c166b663e347750db2f1ad1855231ac986643ae8ae85ae3f08fb6fd0fcc727"
+    },
+    {
+      "path": "memory/change-log.md",
+      "sha256": "2d27c41df686f4dc63efb733492719e47211207f1f3b8017f7064dbce421456f"
+    },
+    {
+      "path": "memory/circuit-state.json",
+      "sha256": "c3fd4c663b5146d520abfc0a1526177d0e7b32354c2e5a2f8458469d9deef18e"
+    },
+    {
+      "path": "memory/execution-steps.md",
+      "sha256": "7669e9137353bf018c14ce7e86c4f9dd9ea58a1f09a2e2ba83ac7d6a90eb4a8e"
+    },
+    {
+      "path": "memory/field-map.md",
+      "sha256": "7f553d55751708aba38cf49ebfef8f6f9b939f318ca7e5692e5685d2dddff8c2"
+    },
+    {
+      "path": "memory/final-snapshot.json",
+      "sha256": "353e5c170b769292eed3a2be10a93fd809de7faa08fc74562aa0d6eb339b57e8"
+    },
+    {
+      "path": "memory/loop-status.md",
+      "sha256": "06a0948d88d1b48594f3efc453f216fd13b8a33160987444a89085a1d5348d80"
+    },
+    {
+      "path": "memory/open-items.md",
+      "sha256": "057130e82e7f27d57003086f0013eb48f5a4502fc4e1c5e5dbaf359073df28b5"
+    },
+    {
+      "path": "memory/project-startup-plan.md",
+      "sha256": "e1d704b284b90c35982eb1e7ec8f9b7ba367a06a198ed23e98f92eacb6e7e906"
+    },
+    {
+      "path": "memory/project-structure.md",
+      "sha256": "225927b16ce679254e799351a8dfc4a7b7c346f3cbb2e36338e782a0da54a026"
+    },
+    {
+      "path": "memory/project.md",
+      "sha256": "872e72bbcba2205d3e149639aa1bf923fc6a6665c6f2c42d901958b7476f3913"
+    },
+    {
+      "path": "memory/source-materials.md",
+      "sha256": "28224afa32b9d1b1306a1a97cb802b0bae0ed19458830cf7fbf64d8434480b8b"
+    },
+    {
+      "path": "memory/stage-log.md",
+      "sha256": "6de20399eabba1d9becb56a5e0928498dcfd59679fc03cb45ec3c6d0208c7a29"
+    },
+    {
+      "path": "memory/task-plan.md",
+      "sha256": "70b28e2b43c9ebf30967f01fc6b1cc81698dd3014a28eeda550575ccdd7d94ff"
+    },
+    {
+      "path": "memory/verification-log.md",
+      "sha256": "2359a088e799127b82b01c3388024565d413167f8a4ffa45b33a77ec7dacedf9"
+    },
+    {
+      "path": "mock/data.js",
+      "sha256": "1e5c847a609083ac9e57e3ef0be06531856b5aae5f95a105522405c0d64940de"
+    },
+    {
+      "path": "related-systems/index.html",
+      "sha256": "0da157ac931a8e88c4daeb45a9b145887bca6f409bb055568d7155bd43a7da90"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/deliverables/delivery-manifest.json",
+      "sha256": "7127f25bbc9fd379ba241db2c9431de7e5e1de307bb0c16112e2e5882c176f3e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/deliverables/智能外呼中台充值功能迭代-prototype-input-v0.1.0-20260904-183144.zip",
+      "sha256": "979115f60d5a58879efd2d3c5e0cad294fa8f65be7af8b664afa59ff75ebb346"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/attachments/recharge-pricing-rules-20260904.png",
+      "sha256": "65da92d29ae6ed059dab3957879f4357119d75f00c3aae1230bfb18f9879f97e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/current-feature-baseline.md",
+      "sha256": "78c33ec83501a5f1364d0392dd0a1a3f90ed88cfd6e7f21eed1036bf31cad5f4"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/glossary.md",
+      "sha256": "89801f8b75bc97cc47e52416b8f31c77b5aef97c92d04370b1d3bb1b3130795f"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/user-stories.md",
+      "sha256": "1f10d286ab3070d62e646ee36574a08b23c5dd10e948b351947d231a2e26573b"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/interfaces/interface-index.json",
+      "sha256": "e50a7aa21d2c1c08a450c199b261516713352a8deb0964ce2327f5211516f9f0"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/business-rules.json",
+      "sha256": "22c8d30b9b4494fe1fde8e59fc3014cbfe6fd7169a0b7322da60ceb17113073c"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/normalized-user-stories.json",
+      "sha256": "1e0984de67566efd7c71112770caa4a0098e25dd63ecbe22bc53ba57f64e2d98"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/project-facts.json",
+      "sha256": "a5621762b7fcc3e30b1b307c5bb0b7dbf35190b4523e6862fdc168df3b83b8ab"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/business-scenario-atlas.html",
+      "sha256": "a32458abff277a6a089aeef4c64c00fdfd0ff906971c5e9e247c454a264332d3"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/business-scenario-list.md",
+      "sha256": "c242f0a31d93136a5dffe5b90878082c9422ed275fa1af6fe551ff8fa40f080d"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/interaction-sequence-atlas.html",
+      "sha256": "ae401859cfd634e21369807ea343712107c034dcaaf05ae6f6ab636915944575"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/menu-and-page-planning-reference.md",
+      "sha256": "f206a47c3a9df9c880cbf1b6b94949e62b6ac8a3e9ffb1f791fffd738c66106e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "9a6415478309569ae1f3ba1360177f311e3990097ceb9847ba92288ed10f159e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "968aa90bf97f34b23bd5049d35ae4c9634aa2660b424eb9becb559affff37a6a"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/planning/page-index.json",
+      "sha256": "f0ff86c6b317db34b80620dd3988c4c552bce856b3d13d3c9168749f48fc9775"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/change-impact.json",
+      "sha256": "c1d5caee09fbbd99551d63a8cc46b63c1f7ac636e933f1e79da9d8affbdcb491"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/loop-state.json",
+      "sha256": "d013edd7be120e8408bf4920e0b9b9665dfc04de9be27118c85a30cd75b8f17e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/open-items.json",
+      "sha256": "6f51cf2be0fed1aefdd467d2bfb117454c13531552c82580a276167aef2a6b8f"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/traceability.json",
+      "sha256": "f8c372761bf94bb393b3101f99de3c926bc232d2463f4d825b18901564f05be9"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/verification-report.json",
+      "sha256": "cfb9a7dddf4cf32f21087d6844aceea45233e3fc592d29fa453b60ee43b00663"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-001.json",
+      "sha256": "d770c3a2e2d64f8e21f140a034eb2792f4aa4dcace9783fba9764c0d9b419fbe"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-002.json",
+      "sha256": "7723861bafc579fe23db7b0252913fa200b4783e3e74136a22b99026db6fc77e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-003.json",
+      "sha256": "33b54af028f37243f5f84d02e5c4a485171721107c3cecffc4d97326f91c895e"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-004.json",
+      "sha256": "d72d67ad7658bf5b2d8ed6316f086a41a4bf81765814caba845cee469a3178f7"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-005.json",
+      "sha256": "1c0c9a20362918670776274f8c00fdcf7e63a20df46fd4de36b6a322d14ddc3a"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-006.json",
+      "sha256": "373bab294287a0dd47db1a2665a21beac546e1ce52a0256d7e2e8b8200eb0347"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-007.json",
+      "sha256": "a2e1b55c643d05470dc78be8403bdb3e65d2f249663072f1383d19cad1119e8a"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-008.json",
+      "sha256": "43891add5c806806a16194a4227992dba25c4cf9a5b6fad011b3f95917fb9b6a"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-009.json",
+      "sha256": "4564178c915628e23468f6fb59176f1ba6e5610486b1eb7840ce83c28bb764f6"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/scenario-index.json",
+      "sha256": "a7776a01a30e50df8a644f074f8ba5ece6f8727599110b8fea354490104d22a2"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-001.json",
+      "sha256": "51660371a1186a9c00b61f100065fe1f4db05dbdb859e068ba815c4267985cb9"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-002.json",
+      "sha256": "1746544a70fd29b80ec823bf7470d390f4a0916b1d9efade29eb6b3cc3aef6a3"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-003.json",
+      "sha256": "056b335449eb7bfa78819e9bff88305950b1de7754790a8ea58705d5e1918fe9"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-004.json",
+      "sha256": "cec12221fb19c62f341e37515f891a9340abcf6d0adcd0259fed3a27138bd22d"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-005.json",
+      "sha256": "377e9048913054b1ac0c75c281481a41df5c33459af7404286e2e874d529c918"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-008.json",
+      "sha256": "b41ffeb00c7409a18579fe77e48b2b38d1920636e01da19d5d67de63b43d3a13"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-009.json",
+      "sha256": "e85058fad91debb5a267c17b9e82114b1384a5d83fe865bb77cc570bcb22521a"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/sequence-index.json",
+      "sha256": "71d3c9b68930b5ffb3fb6e9935edc2067d4334842fc93ddbda30e2d891be7516"
+    },
+    {
+      "path": "tools/loop_preflight.py",
+      "sha256": "1de40f478086bea7572ca45c618589ec3c67d5e38ee1bfdbe17cbffaa08af9f4"
+    },
+    {
+      "path": "tools/loop_run.py",
+      "sha256": "2a75631fc91a0fa4c9445f9174f6b14dec97154dfdef03b9729dc924a62bf47a"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/SKILL.md",
+      "sha256": "cab8067bb963a82ca5bb5ce6c6f4ee630678be0ee118186768e5e7f40e16ff8c"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/docs/design-principles.md",
+      "sha256": "60463362369e3776d70a3d1b63c5d5810791ee982b4278b6ab53379dc541ad46"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/docs/loop-overview.md",
+      "sha256": "665ee9e38ac88130ffb12d1d4352816171e9fe618422efaf08a5183f75295ad4"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/docs/pm-guide.md",
+      "sha256": "7f5535dc85d0877f9a83eb14937e36c780515dbaffca04c8b5e2e0d3fc6a9a15"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/agent-contracts/s1-discussion.yaml",
+      "sha256": "a9ec81a3b8b0ddce278ffe7c3601a5ea1c7ce68c5704a3b720636b39f21f73f7"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/agent-contracts/s3-memory.yaml",
+      "sha256": "10ec02d1f677138d088817f07570433034c4eea6e2432dbb5ee1c48538dfad97"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/agent-contracts/s6-decomposer.yaml",
+      "sha256": "e3d61b165c0af263e8fafa2b8828ff65658636dbadbb1cb81c79f318ebf1d1b1"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/agent-contracts/s7-builder.yaml",
+      "sha256": "2f424fbe77ba936dadb983fd5418a7a48110fb587434c0ca74b3ae94593520a1"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/agent-contracts/s9-annotation.yaml",
+      "sha256": "b9fda9f7099ed4306dfedecbeba93aeeb280d24e93efcfb888514857b86470f1"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/artifacts.yaml",
+      "sha256": "e9e86c1cf17a2973420b42777c86cf3f23b508a47a7b8fe09341dce7d3157e58"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/gates.yaml",
+      "sha256": "5ae61444221cfb4fb4535576c6f93a76f4d9d6b25ac3f8234f96beb4bbee8859"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/scripts/loop_preflight.py",
+      "sha256": "1de40f478086bea7572ca45c618589ec3c67d5e38ee1bfdbe17cbffaa08af9f4"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/scripts/loop_run.py",
+      "sha256": "2a75631fc91a0fa4c9445f9174f6b14dec97154dfdef03b9729dc924a62bf47a"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/orchestrator/workflow.yaml",
+      "sha256": "28af9bed5346f8010e51035b4a343b85ae5cd970ecfb9243afcd57e318ed9fa8"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/annotation-generator/SKILL.md",
+      "sha256": "90a175b8755af55ca2968399ac33837aec3d515ecba59025c9d72bbbae785b19"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/SKILL.md",
+      "sha256": "23f686f3747b69534edc76cc2e05b09634d75ada3ace93a3249f7c0c00bb4c11"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/annotation-kit/annotation-runtime.js",
+      "sha256": "289bea009e6b846df2c127ad63cb59c6e7927bbf2006d9ff89dc94c313e83f61"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/annotation-kit/annotation.css",
+      "sha256": "db8ada497e3d15dc379328cba00dd1e2168ad49f3e906c78786978122728bc0a"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/annotation-kit/clauderules.template",
+      "sha256": "56d6181c725ce15b7ff7427c02220a0dd912648e66a1a3ad1721610865fed30e"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/.gitignore",
+      "sha256": "ef5da8e01926c703453c63346214f5125412260cfde426297fab5c3e59454bbf"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/CLAUDE.md",
+      "sha256": "6e0ec326a89048d6b7a0e7baf8667160da5ebf0f4d312f7fb02967ca9475f8ba"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/annotations/annotations.js",
+      "sha256": "7df94d0c524f36af51f1eb36227d136faf80ddf098d211567bea55459fd884b6"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/assets/css/app.css",
+      "sha256": "f95ff71e3f3c73d192f7c7a1b612db56a8d461d8bbda3a8ad9128e15dd7b740d"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/assets/css/delivery-diagrams.css",
+      "sha256": "13441c07d23e01ed7f1e6b8906db43ff3a0056c1f6f5cf0dd3fb10659e3c7168"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/assets/css/global.css",
+      "sha256": "a7b1e5f265b1793d167d1263e7d69408373ae5e59099f2abe34797a3a4ac235e"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/config/nav.json",
+      "sha256": "34eaa3f2d0c0bf0efdb3108f48ee7267c8a07e017bfc95d3c73b02c46abd794c"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/config/project.json",
+      "sha256": "d76d48e0c88d3a75d399559890012e174cd5770ddd356c9f3ba0f8009e8479a2"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/config/workflow.json",
+      "sha256": "d002e680b55a8a5f09c7ab271cd2e86cb11831bbe58aff9370eea289829d0487"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/docs/decisions.md",
+      "sha256": "d29334c10ea222943b6d2cb06de9adf62175b255f2f4350948e47d70322ef596"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/docs/interaction.html",
+      "sha256": "75a2e9d19715c76b0176b60de8ac1833681e5bd8e9967b17ec359edc2740028f"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/flowcharts/business-process.html",
+      "sha256": "7d81945e71f8ab74bb9ce5012dd2da9cb9d84e9ec5890cdc68f1323441873016"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/flowcharts/sequence-interaction.html",
+      "sha256": "537d042d380d9654862a49a71c17aae19b7ba5773c6717fa37fde8751ef6c191"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/index.html",
+      "sha256": "d77e0ff09ad87ec49311955cf704107a93e3c9687070ab8b69e585dd7859c74e"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/app.js",
+      "sha256": "47bd3f3d3e0afd73c06a01465d58ebcedd5c537939089c274a07776ee23ecfdc"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/common.js",
+      "sha256": "4df9c0345f4fcab27b3cc6db481374c6a717326ce8082075a97e91abe3d55d7e"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/components/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/delivery-nav.js",
+      "sha256": "0ea5dac38e9fd155d686ddee662d472a80aa6b58646344842a77beec40096b32"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/nav.js",
+      "sha256": "06c1e5548f40c435263ca26796c5d4f74b4b74f7257134a19dc7ea56011fa093"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/js/pages/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/acceptance-map.md",
+      "sha256": "71e2bc4533321cd11d2a0d00b22debe9c6845a25eff35779a1948d3ca438da54"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/annotation-coverage.md",
+      "sha256": "8ddcec097ae94c912eee2837c3a67f8649a3c51f25a5b622df5cc73f19cc7920"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/annotation-prompt.md",
+      "sha256": "f5f46dc6d8962cbdb2a0cf90789524cbd33bb2431e369984c2c4124ae6dd4e24"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/business-rules.md",
+      "sha256": "4d33859a3d5a96a2066fec6d2dfabae96ed902a0b28ab313142c281e1cf77fbe"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/change-log.md",
+      "sha256": "b386d01172c85169a3d76fec568c3fad902eb57428534609221ff5ff75e0453c"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/circuit-state.json",
+      "sha256": "b8eaa3b4000836ea8edd4bbbad89d5b3d93870892ea270e1a6c43be9a2cce937"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/execution-steps.md",
+      "sha256": "d2100a34c94b39c81a8a5770ecbc95b2b677b64d55eb9ce4274571e519470762"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/field-map.md",
+      "sha256": "6eee72606afec8fc1b83557a091a3edcaab47db0907bde515f474543d132c8ed"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/loop-status.md",
+      "sha256": "4d3bba44ff00034c8b020828bb63c77b8331937ac5c2e444833a3666da017546"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/open-items.md",
+      "sha256": "1109ee7bd1a7a27590fd18188aa94d3ed1a0eb58f0e07844cf8af256dc5f2eaf"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/project-startup-plan.md",
+      "sha256": "2c0c0b91d3899f317ea400718fc6c9f9cfc1d484e66cba16e9dc348695ccf238"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/project-structure.md",
+      "sha256": "fa8df0a62719e53b21be8c8899dfd09f8483d99ad34db9ee12e0d4437e496a0e"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/project.md",
+      "sha256": "723cf4bf172a853ce9878dd8b643a7b243196e413a927547024ec143c4a872e1"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/source-materials.md",
+      "sha256": "95f2e63c1ee28e7aae12da29da530a395235c452373c0b0dfc35e29092ee5cef"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/stage-log.md",
+      "sha256": "b1c00aafd3f2c6f2cd1d3467bcf52dc8c62c807d5be948bb765da82b1572cb65"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/task-plan.md",
+      "sha256": "87868ac12130fb21840b09a0f7a5918157682ca56c50a20c79a364eb3e2d95f6"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/memory/verification-log.md",
+      "sha256": "8e2b38276ba7c877c3fb39f727dc6a2bf5fcafa09d045b44c53723775617dbee"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/mock/data.js",
+      "sha256": "8cb07d38f4a6edc5b9c8bf1a5ff169e280928e2ea852db30bceb9f8ab8194981"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/related-systems/index.html",
+      "sha256": "99d93729c39b2b3a204bafdb73b7e084dbc1e0a88ee1e94401711df75cc3d6c8"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/assets/templates/tools/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/scripts/create_project.py",
+      "sha256": "48b51eb8789bf33f56faedca8abc5e5d33b22a06f7e2e4c503376696d8ac1ab1"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/memory-generator/SKILL.md",
+      "sha256": "dd85599c5ebc9e4f90f78efecb93e889f0ca62114c7cf18f0b7e28885f5ee3e8"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/playwright-cli/SKILL.md",
+      "sha256": "d74fa4c2fd02d5d81b5a600621c8981e7473102a45e94750b227b41b20c665aa"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/project-decomposer/SKILL.md",
+      "sha256": "6f912436a116e8ee7a1188b1d3dc35234b23a547ddaefd91f25ba233ec72b272"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/prototype-builder/SKILL.md",
+      "sha256": "fda4ee2b25ab454591659a0a9fd4a7f50475f66aa8c841bb17ee6aff50b9f2b3"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/prototype-verifier/SKILL.md",
+      "sha256": "830b020a6140db359a33fd0ea288accbac375f5701052a73f668db7d27afe366"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/structure-reader/SKILL.md",
+      "sha256": "b9114e90b71b08dd04b397dfe52318a7fa58adf3f075b1a71eb532a87c8fa61b"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/superpowers-pm-prototype/skills/brainstorming/SKILL.md",
+      "sha256": "6456ddf85b2831b652b8ecc18d232cc59b8bd230ab2695d706bf2b7ad65a3072"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/superpowers-pm-prototype/skills/systematic-debugging/SKILL.md",
+      "sha256": "cb6b4fd7149f2ce2059da1fd01cd346b6a7ba784a5bd936b2f5232a4c228d471"
+    },
+    {
+      "path": "tools/prototype-loop-orchestrator/skill-library/superpowers-pm-prototype/skills/verification-before-completion/SKILL.md",
+      "sha256": "38d2d58ad4a65da3d15bdbaaa5045d0dc1ca95be1a46444e989cf346c00f4f8b"
+    },
+    {
+      "path": "tools/render_doc_html.py",
+      "sha256": "8522f6251f3daf461e25c8e35e480d3008cf064d2ac9168ee98a4dcb7d93cd4b"
+    }
+  ]
+}

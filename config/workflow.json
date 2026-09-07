@@ -1,29 +1,36 @@
 {
   "workflow": "prototype-loop",
   "version": 1,
-  "projectId": "prototype-df4127ec",
+  "projectId": "v0-2-0-df4127ec",
   "entry": "index.html",
-  "stage": "none",
+  "stage": "s9",
   "currentIteration": {
-    "name": "充值功能迭代",
+    "name": "充值业务评审调整-v0.2.0",
     "status": "active",
     "planConfirmed": true,
     "projectRulesWritten": true,
     "memoryInitialized": true,
-    "confirmedAt": "2026-09-04T19:21:25",
-    "pmApprovedAt": "2026-09-04T19:21:25",
+    "confirmedAt": "2026-09-07T11:42:04",
+    "pmApprovedAt": "2026-09-07T11:42:04",
     "pmApprovedBy": "用户",
-    "pmApprovalEvidence": "用户在查看 S1 启动规划摘要后明确回复“是”，确认按该规划进入后续阶段",
-    "approvedStartupPlanSha256": "e1d704b284b90c35982eb1e7ec8f9b7ba367a06a198ed23e98f92eacb6e7e906",
-    "approvedClaudeSha256": "b2cc60f96a26e5c80b4efdb1b340be51fabb07aa6edff13015615a79fc5f9865",
-    "planApprovalVersion": "plan-approval-v1",
-    "planApprovalId": "4faf021e5d80cbdd",
-    "startupPlanFrozenAt": "2026-09-04T19:21:25"
+    "pmApprovalEvidence": "用户在查看S1启动规划及S2实施安排后明确回复开始执行；沿用既有风格修改7个页面，增量同步完整说明和计算逻辑、版本记录、冻结图集及人工标注交付。",
+    "approvedStartupPlanSha256": "5f3ab3b1d2572a3271010d16baf2b86060d24abbe09dc69393735a85b70e8fa2",
+    "approvedClaudeSha256": "ba2bde07252d150e148ec93807e35039b988d7c1f88811f24b34adbd26c1a0f0",
+    "approvedRequirementAnalysisManifestSha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+    "planApprovalVersion": "plan-approval-v2-analysis",
+    "planApprovalId": "07d457cde5eb6ee4",
+    "startupPlanFrozenAt": "2026-09-07T11:42:04",
+    "requestedDeliverables": {
+      "interactionDoc": true,
+      "annotations": true
+    }
   },
   "artifacts": {
     "decisions": "docs/decisions.md",
     "projectMemory": "memory/project.md",
     "businessRules": "memory/business-rules.md",
+    "featureList": "memory/feature-list.md",
+    "requirementAnalysis": "config/requirement-analysis.json",
     "fieldMap": "memory/field-map.md",
     "taskPlan": "memory/task-plan.md",
     "executionSteps": "memory/execution-steps.md",
@@ -49,7 +56,7 @@
     "checkNavigation": true,
     "checkCoreFlows": true,
     "checkResponsive": true,
-    "checkAnnotations": true
+    "checkAnnotationsWhenRequested": true
   },
   "gates": {
     "requirePreflight": true,
@@ -58,8 +65,8 @@
     "requireVerificationLog": true,
     "requireLocalEvidence": true,
     "requireArtifactReconciliation": true,
-    "requireGlobalVerificationBeforeAnnotations": true,
-    "requireAnnotationCoverage": true,
+    "requireGlobalVerificationBeforeOptionalDeliverables": true,
+    "requireOptionalDeliverablesOnlyWhenRequested": true,
     "requireValidationBeforeHandoff": true
   },
   "stages": {
@@ -72,13 +79,18 @@
     "s6": "completed",
     "s7": "completed",
     "s8": "completed",
-    "s9": "completed"
+    "s9": "pending"
   },
   "frozenArtifacts": {
     "memory/project-startup-plan.md": {
-      "sha256": "e1d704b284b90c35982eb1e7ec8f9b7ba367a06a198ed23e98f92eacb6e7e906",
+      "sha256": "5f3ab3b1d2572a3271010d16baf2b86060d24abbe09dc69393735a85b70e8fa2",
       "frozenAtStage": "S2",
-      "frozenAt": "2026-09-04T19:21:25"
+      "frozenAt": "2026-09-07T11:42:04"
+    },
+    "requirement-analysis:manifest": {
+      "sha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+      "frozenAtStage": "S2",
+      "frozenAt": "2026-09-07T11:42:04"
     }
   }
 }

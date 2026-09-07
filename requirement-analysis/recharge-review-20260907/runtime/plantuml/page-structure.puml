@@ -1,0 +1,18 @@
+@startmindmap
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam wrapWidth 220
+* 智能外呼充值业务评审调整 · 页面结构
+right side
+** 系统管理
+*** 租户管理
+**** PAGE-001 · 租户管理列表与编辑
+** 首页
+*** PAGE-007 · 首页当前租户套餐概况
+** PAGE-002 · 租户充值管理
+** PAGE-003 · 套餐开通与充值包表单
+** PAGE-004 · 手工调增/调减弹窗
+** PAGE-005 · 当前租户使用情况与按日明细
+** PAGE-006 · 每日任务通话分钟消耗明细
+@endmindmap

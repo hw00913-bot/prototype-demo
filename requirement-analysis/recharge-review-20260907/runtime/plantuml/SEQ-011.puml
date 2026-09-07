@@ -1,0 +1,45 @@
+@startuml
+title SEQ-011 · 按业务标记、服务状态和组织类型定位租户时序
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #55657D
+  ArrowFontColor #344054
+  ArrowFontSize 11
+  LifeLineBorderColor #BAC5D5
+  LifeLineBackgroundColor #F7F8FA
+  ParticipantBorderColor #8291A8
+  ParticipantFontColor #25324A
+  ParticipantBackgroundColor #EEF2FF
+}
+hide footbox
+actor "超级管理员" as participant_1 #EDF4FF
+participant "中台界面" as participant_2 #EFFAF5
+participant "中台内部业务" as participant_3 #EFFAF5
+participant "内部账户与数据" as participant_4 #EFFAF5
+participant_1 -> participant_2 : 1 ［请求］ 输入名称、商用/试用、服务状态、租户类型
+participant_1 -> participant_2 : 2 ［请求］ ［条件：查询/刷新］ 点击查询或刷新，保留所选条件
+participant_1 -> participant_2 : 3 ［请求］ ［条件：重置］ 点击重置，清除名称和三个条件
+participant_2 -> participant_3 : 4 ［请求］ 提交当前条件和会话允许范围
+participant_3 -> participant_3 : 5 ［事件］ 沿用原租户管理权限范围，不因筛选扩大数据
+participant_3 -> participant_4 : 6 ［请求］ 读取允许范围内最新租户资料与起止
+participant_4 --> participant_3 : 7 ［响应］ ［条件：读取成功］ 返回业务标记、组织类型及服务数据
+participant_3 -> participant_2 : 8 ［错误］ ［条件：读取失败］ 返回失败及重试，条件保留；本次结束
+participant_3 -> participant_3 : 9 ［事件］ ［条件：读取成功］ 按同一业务时间重算四种服务状态
+participant_3 -> participant_3 : 10 ［事件］ ［条件：读取成功］ 名称和三个条件取AND交集，全部忽略该维度
+participant_3 --> participant_2 : 11 ［响应］ ［条件：查询成功］ 返回匹配记录与同口径总数
+participant_2 --> participant_1 : 12 ［响应］ ［条件：匹配数大于0］ 展示匹配列表与总数
+participant_2 --> participant_1 : 13 ［响应］ ［条件：匹配数为0］ 显示无结果空态和总数0，不回退全量
+participant_1 -> participant_2 : 14 ［请求］ ［条件：后续操作］ 调整条件或充值/调整后重新查询
+participant_2 -> participant_3 : 15 ［请求］ ［条件：重新查询作为下一次尝试］ 使用当前条件重新请求最新资料
+note over participant_1, participant_4
+仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。
+end note
+note over participant_1, participant_4
+参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。
+end note
+note over participant_1, participant_4
+时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。
+end note
+@enduml

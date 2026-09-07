@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-005",
+  "scenario_id": "SC-005",
+  "name": "按真实操作账号核对充值与调整流水时序",
+  "source_refs": [
+    "inputs/source-index.json#SRC-031",
+    "scenarios/SC-005.json",
+    "interfaces/internal-responsibility-review.json"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台内部业务",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "内部账户与数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "进入目标租户的充值或调整流水",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "提交租户范围和记录类型",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "service",
+      "message": "核验超管与允许范围",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝查询；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "权限或范围不符"
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "data",
+      "message": "读取内部记录，不读取外部充值单",
+      "type": "request",
+      "api_id": null,
+      "condition": "核验通过"
+    },
+    {
+      "step": 6,
+      "from": "data",
+      "to": "service",
+      "message": "返回原始实际区间/量、前后值和账号快照",
+      "type": "response",
+      "api_id": null,
+      "condition": "读取成功"
+    },
+    {
+      "step": 7,
+      "from": "data",
+      "to": "service",
+      "message": "返回读取失败",
+      "type": "error",
+      "api_id": null,
+      "condition": "读取失败"
+    },
+    {
+      "step": 8,
+      "from": "service",
+      "to": "ui",
+      "message": "保留条件并显示重试；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "读取失败"
+    },
+    {
+      "step": 9,
+      "from": "service",
+      "to": "ui",
+      "message": "返回无流水空态，不伪造记录",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功但无记录"
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "service",
+      "message": "每条记录优先用写入时username",
+      "type": "event",
+      "api_id": null,
+      "condition": "成功且有账号名"
+    },
+    {
+      "step": 11,
+      "from": "service",
+      "to": "service",
+      "message": "仅用可靠账号ID或“账号信息缺失”",
+      "type": "event",
+      "api_id": null,
+      "condition": "成功但缺username"
+    },
+    {
+      "step": 12,
+      "from": "service",
+      "to": "ui",
+      "message": "返回逐条独立的操作账号与流水内容",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功且有记录"
+    },
+    {
+      "step": 13,
+      "from": "ui",
+      "to": "operator",
+      "message": "显示区间/分钟前后值、方向、原因、账号和时间",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功"
+    },
+    {
+      "step": 14,
+      "from": "operator",
+      "to": "ui",
+      "message": "核对或返回；只读不改账",
+      "type": "event",
+      "api_id": null,
+      "condition": "查看"
+    },
+    {
+      "step": 15,
+      "from": "service",
+      "to": "service",
+      "message": "账号切换只影响新写入身份，不改已有快照",
+      "type": "event",
+      "api_id": null,
+      "condition": "后续切换账号"
+    }
+  ],
+  "notes": [
+    "仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。",
+    "参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。",
+    "时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。"
+  ]
+}

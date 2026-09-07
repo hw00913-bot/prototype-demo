@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-001",
+  "name": "维护租户商用/试用标记",
+  "scope": "out_of_scope",
+  "status": "baseline_preserved",
+  "summary": "存量租户资料维护不新增规则",
+  "actors": [],
+  "trigger": null,
+  "preconditions": [],
+  "main_flow": [],
+  "alternate_flows": [],
+  "postconditions": [],
+  "acceptance_points": [],
+  "source_story_ids": [
+    "US-001"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-024",
+    "inputs/source-index.json#SRC-025"
+  ],
+  "notes": [
+    "保留创建/编辑、商用/试用属性及权限；本期新增筛选见SC-011。",
+    "仅保留已确认排除/回归范围的引用说明，不生成本期泳道、时序、功能或页面。"
+  ]
+}

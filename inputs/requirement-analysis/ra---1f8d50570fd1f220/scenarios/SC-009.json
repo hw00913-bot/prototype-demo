@@ -1,0 +1,498 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-009",
+  "name": "按原时长输入方式调增调减服务期或可用分钟",
+  "summary": "保留方向和调整量，按时长移动结束时间并核对新状态，分钟双向调整和归零保留；不足一天可全部调减至0",
+  "actors": [
+    "超级管理员",
+    "外呼中台"
+  ],
+  "trigger": "需要更正服务区间或可用分钟",
+  "preconditions": [
+    "当前登录超级管理员。",
+    "读取租户原服务区间、可用分钟、冻结分钟及账户版本。",
+    "普通时长按天输入；不足一天可用“全部调减至0”，取当前完整服务跨度精确到分钟。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "超级管理员",
+      "action": "选择增减、对象并输入调整量和原因",
+      "system_response": "保留原按时长输入方式；不直接编辑开始、结束。",
+      "rule_ids": [
+        "BR-030"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "读取调整前区间、分钟和版本",
+      "system_response": "统一分钟池可用值不含冻结；开始/结束保留到时分。",
+      "rule_ids": [
+        "BR-031",
+        "BR-035"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼中台",
+      "action": "按整数天移动服务结束",
+      "system_response": "开始不变；结束按输入量加减。普通按正整数天输入；全部归零按当前完整跨度精确到分钟，不静默取整。",
+      "rule_ids": [
+        "BR-030",
+        "BR-031"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "按增减量预计算可用分钟",
+      "system_response": "调整量为正整数；调减不超过当前可用分钟，不修改冻结值。",
+      "rule_ids": [
+        "BR-031"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "外呼中台",
+      "action": "展示调整量、前后值和服务区间",
+      "system_response": "时长归零显示已过期；提前或延后结束后的状态同步预览；分钟操作不改变服务区间。",
+      "rule_ids": [
+        "BR-025",
+        "BR-030",
+        "BR-031"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "外呼中台",
+      "action": "复核版本并写入调整和账号快照",
+      "system_response": "方向、对象、量、前后值/区间、原因、账号和时间同次保存。",
+      "rule_ids": [
+        "BR-032",
+        "BR-037"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "外呼中台",
+      "action": "刷新状态、流水及原准入条件",
+      "system_response": "读取新账户；后续查看使用情况或组合查询均使用同一状态。",
+      "rule_ids": [
+        "BR-025",
+        "BR-026",
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-001",
+      "condition": "否",
+      "steps": [
+        "拦截本次调整，账户不变"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "condition": "否",
+      "steps": [
+        "拒绝负数或越界；保留输入并指出原因"
+      ]
+    },
+    {
+      "id": "ALT-003",
+      "condition": "取消",
+      "steps": [
+        "取消，无账户变更"
+      ]
+    },
+    {
+      "id": "ALT-004",
+      "condition": "同次已成功",
+      "steps": [
+        "返回原调整结果，不重复增减"
+      ]
+    },
+    {
+      "id": "ALT-005",
+      "condition": "版本变化",
+      "steps": [
+        "刷新账户并重新预览确认"
+      ]
+    },
+    {
+      "id": "ALT-006",
+      "condition": "写入失败或未知",
+      "steps": [
+        "明确失败可重试；未知先核对流水"
+      ]
+    },
+    {
+      "id": "ALT-007",
+      "condition": "使用时长归零",
+      "steps": [
+        "已过期状态优先于未来开始的待生效。",
+        "禁止新外呼，原分钟、冻结及既有任务结算继续保留。"
+      ]
+    },
+    {
+      "id": "ALT-008",
+      "condition": "选择时长调减的“全部调减至0”",
+      "steps": [
+        "读取当前完整区间，不是仅剩余有效时间。",
+        "以end-start精确到分钟生成调减量；结束设为开始，仍填写原因并确认预览。",
+        "已有0时长不再次执行零量业务；提交时重新校验账户版本，归零立即已过期。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "时长调整保持开始，移动结束；归零立即已过期。",
+    "可用分钟与时长可双向调整；不改变未选对象、冻结和既有结算。",
+    "成功生成带操作账号的调整流水；取消/失败/冲突不改账。"
+  ],
+  "acceptance_points": [
+    "AC-031：手工调整保留调增/调减两个方向，两个方向都可选使用时长或可用分钟；使用时长仍输入调整量，不直接编辑开始/结束时间。按原规则开始不变、结束随时长平移，精度衔接见ISSUE-019。",
+    "AC-032：手工调整不要求输入或关联外部充值单号。",
+    "AC-033：手工调整成功后生成内部调整流水，记录方向、对象、调整量、前后值、原因、操作账号名及生效时间；时长调整可核对调整前后服务起止区间。",
+    "AC-034：分钟不得减为负，不直接修改冻结；时长支持调减至0，归零即已过期，不允许越过零值。非整天时长的精确归零方式按ISSUE-019确认。",
+    "AC-035：未选方向/对象、调整量无效或原因为空时拒绝提交；分钟仍为正整数。版本冲突刷新当前值后再次确认，不覆盖他人变更。",
+    "AC-046：按输入时长调整结束时间后重新判断待生效/有效/已过期；归零后禁止新外呼，不清空可用分钟、冻结或既有任务，旧任务继续结算/释放。",
+    "AC-047：时长调整的预览和流水显示原方向/调整量/前后时长，并可核对前后区间；不能把日期变化误写为分钟调整，操作人不能为租户名。"
+  ],
+  "source_story_ids": [
+    "US-009",
+    "US-006"
+  ],
+  "issue_ids": [
+    "ISSUE-019"
+  ],
+  "notes": [
+    "图示一次业务尝试；校验或写入失败保留输入，用户修正/重试为新的尝试，并重新经过权限、版本及幂等检查。没有取消业务重试能力。",
+    "泳道是内部业务职责划分，不代表已验证的生产服务或外部接口。",
+    "账户、内部流水与查询均属外呼中台内部职责，不作为额外系统泳道；节点仍保留各自业务责任。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "user",
+        "name": "超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "console",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "user",
+        "type": "start",
+        "order": 1,
+        "label": "发起手工调整"
+      },
+      {
+        "id": "INPUT",
+        "lane_id": "user",
+        "type": "action",
+        "order": 2,
+        "label": "选择增减、对象并输入调整量和原因",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 3,
+        "label": "超管且租户有效可操作？"
+      },
+      {
+        "id": "SNAPSHOT",
+        "lane_id": "console",
+        "type": "action",
+        "order": 4,
+        "label": "读取调整前区间、分钟和版本",
+        "step_ref": 2
+      },
+      {
+        "id": "DENIED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 5,
+        "label": "拦截本次调整，账户不变"
+      },
+      {
+        "id": "TARGET",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 6,
+        "label": "调整对象？"
+      },
+      {
+        "id": "TIME",
+        "lane_id": "console",
+        "type": "action",
+        "order": 9,
+        "label": "按整数天移动服务结束",
+        "step_ref": 3
+      },
+      {
+        "id": "MINUTE",
+        "lane_id": "console",
+        "type": "action",
+        "order": 8,
+        "label": "按增减量预计算可用分钟",
+        "step_ref": 4
+      },
+      {
+        "id": "VALID",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 11,
+        "label": "输入完整且不越调整边界？"
+      },
+      {
+        "id": "PREVIEW",
+        "lane_id": "console",
+        "type": "action",
+        "order": 12,
+        "label": "展示调整量、前后值和服务区间",
+        "step_ref": 5
+      },
+      {
+        "id": "INVALID",
+        "lane_id": "console",
+        "type": "end",
+        "order": 13,
+        "label": "拒绝负数或越界；保留输入并指出原因"
+      },
+      {
+        "id": "CONFIRM",
+        "lane_id": "user",
+        "type": "decision",
+        "order": 14,
+        "label": "确认调整预览？"
+      },
+      {
+        "id": "COMMIT",
+        "lane_id": "console",
+        "type": "action",
+        "order": 15,
+        "label": "复核版本并写入调整和账号快照",
+        "step_ref": 6
+      },
+      {
+        "id": "CANCEL",
+        "lane_id": "user",
+        "type": "end",
+        "order": 16,
+        "label": "取消，无账户变更"
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 17,
+        "label": "本次调整结果？"
+      },
+      {
+        "id": "APPLY",
+        "lane_id": "console",
+        "type": "action",
+        "order": 18,
+        "label": "刷新状态、流水及原准入条件",
+        "step_ref": 7
+      },
+      {
+        "id": "DUPLICATE",
+        "lane_id": "console",
+        "type": "end",
+        "order": 19,
+        "label": "返回原调整结果，不重复增减"
+      },
+      {
+        "id": "CONFLICT",
+        "lane_id": "console",
+        "type": "end",
+        "order": 20,
+        "label": "刷新账户并重新预览确认"
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "console",
+        "type": "end",
+        "order": 21,
+        "label": "明确失败可重试；未知先核对流水"
+      },
+      {
+        "id": "ZERO",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 22,
+        "label": "本次时长调减至0？"
+      },
+      {
+        "id": "ZERO_END",
+        "lane_id": "console",
+        "type": "end",
+        "order": 23,
+        "label": "立即已过期；保留分钟、冻结与结算"
+      },
+      {
+        "id": "END",
+        "lane_id": "user",
+        "type": "end",
+        "order": 24,
+        "label": "按调整后值核对并完成"
+      },
+      {
+        "id": "TIME_MODE",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 7,
+        "label": "按天调整还是全部归零？"
+      },
+      {
+        "id": "CLEAR_TIME",
+        "lane_id": "console",
+        "type": "action",
+        "order": 10,
+        "label": "取完整跨度为调减量；结束设为开始"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "INPUT"
+      },
+      {
+        "from": "INPUT",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "SNAPSHOT",
+        "label": "是"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENIED",
+        "label": "否",
+        "path_id": "ALT-001",
+        "type": "failure"
+      },
+      {
+        "from": "SNAPSHOT",
+        "to": "TARGET"
+      },
+      {
+        "from": "TARGET",
+        "to": "TIME_MODE",
+        "label": "使用时长"
+      },
+      {
+        "from": "TARGET",
+        "to": "MINUTE",
+        "label": "可用分钟"
+      },
+      {
+        "from": "TIME",
+        "to": "VALID"
+      },
+      {
+        "from": "MINUTE",
+        "to": "VALID"
+      },
+      {
+        "from": "VALID",
+        "to": "PREVIEW",
+        "label": "是"
+      },
+      {
+        "from": "VALID",
+        "to": "INVALID",
+        "label": "否",
+        "path_id": "ALT-002",
+        "type": "failure"
+      },
+      {
+        "from": "PREVIEW",
+        "to": "CONFIRM"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "COMMIT",
+        "label": "确认"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "CANCEL",
+        "label": "取消",
+        "path_id": "ALT-003",
+        "type": "failure"
+      },
+      {
+        "from": "COMMIT",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "APPLY",
+        "label": "首次成功"
+      },
+      {
+        "from": "RESULT",
+        "to": "DUPLICATE",
+        "label": "同次已成功",
+        "path_id": "ALT-004",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "CONFLICT",
+        "label": "版本变化",
+        "path_id": "ALT-005",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "FAIL",
+        "label": "写入失败或未知",
+        "path_id": "ALT-006",
+        "type": "failure"
+      },
+      {
+        "from": "APPLY",
+        "to": "ZERO"
+      },
+      {
+        "from": "ZERO",
+        "to": "ZERO_END",
+        "label": "是",
+        "path_id": "ALT-007"
+      },
+      {
+        "from": "ZERO",
+        "to": "END",
+        "label": "否"
+      },
+      {
+        "from": "TIME_MODE",
+        "to": "TIME",
+        "label": "普通按天增减"
+      },
+      {
+        "from": "TIME_MODE",
+        "to": "CLEAR_TIME",
+        "label": "全部调减至0",
+        "path_id": "ALT-008"
+      },
+      {
+        "from": "CLEAR_TIME",
+        "to": "VALID"
+      }
+    ]
+  }
+}

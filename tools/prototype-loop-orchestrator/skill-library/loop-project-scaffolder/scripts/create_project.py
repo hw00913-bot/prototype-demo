@@ -32,7 +32,8 @@ MIGRATION_MAP = {
     "fix_report_clue.py": "tools/fix_report_clue.py",
 }
 
-# Assets copied from annotation-kit into every generated project.
+# Dormant annotation runtime copied into every project. It does not make
+# annotations a required deliverable; content remains empty unless requested.
 ANNOTATION_COPY_ASSETS = [
     ("annotation-runtime.js", "annotations/annotation-runtime.js"),
     ("annotation.css", "annotations/annotation.css"),
@@ -40,6 +41,7 @@ ANNOTATION_COPY_ASSETS = [
 ]
 
 SCRIPT_COPY_ASSETS = [
+    ("import_analysis.py", "tools/import_analysis.py"),
     ("loop_preflight.py", "tools/loop_preflight.py"),
     ("loop_run.py", "tools/loop_run.py"),
 ]
@@ -55,6 +57,7 @@ RUNTIME_PACKAGE_COPY_PATHS = [
     "orchestrator/gates.yaml",
     "orchestrator/scripts/loop_preflight.py",
     "orchestrator/scripts/loop_run.py",
+    "orchestrator/scripts/import_analysis.py",
     "skill-library/annotation-generator/SKILL.md",
     "skill-library/loop-project-scaffolder/SKILL.md",
     "skill-library/memory-generator/SKILL.md",
@@ -76,8 +79,6 @@ RUNTIME_PACKAGE_COPY_GLOBS = [
 
 # Framework files that must exist in every project (beyond those in templates).
 REQUIRED_FRAMEWORK_PATHS = [
-    "annotations/annotation-runtime.js",
-    "annotations/annotation.css",
     "flowcharts/business-process.html",
     "flowcharts/sequence-interaction.html",
     "related-systems/index.html",
@@ -86,7 +87,16 @@ REQUIRED_FRAMEWORK_PATHS = [
     ".clauderules",
     "tools/loop_preflight.py",
     "tools/loop_run.py",
+    "tools/import_analysis.py",
 ]
+
+# These are real deliverables, not framework placeholders. S9 creates them only
+# when config/workflow.json records an explicit request.
+OPTIONAL_OUTPUT_TEMPLATE_PATHS = {
+    "docs/interaction.html",
+    "memory/annotation-coverage.md",
+    "memory/annotation-prompt.md",
+}
 
 # Files/directories that must never be copied from an iteration base into a
 # fresh generated project. They belong to local tooling, dependencies, or VCS
@@ -122,6 +132,7 @@ BASE_STATE_RESET_PATHS = {
     ".clauderules",
     "annotations/annotations.js",
     "config/project.json",
+    "config/requirement-analysis.json",
     "config/workflow.json",
     "docs/decisions.md",
     "docs/interaction.html",
@@ -136,9 +147,12 @@ BASE_STATE_RESET_PATHS = {
     "memory/circuit-state.json",
     "memory/execution-steps.md",
     "memory/field-map.md",
+    "memory/feature-list.md",
     "memory/loop-status.md",
     "memory/open-items.md",
     "memory/project.md",
+    "memory/requirement-analysis-baseline.json",
+    "memory/requirement-analysis-import.md",
     "memory/project-startup-plan.md",
     "memory/project-structure.md",
     "memory/source-materials.md",
@@ -171,6 +185,11 @@ DELIVERY_CONTENT_TEMPLATE_PATHS = {
 DELIVERY_SHELL_TEMPLATE_PATHS = {
     "assets/css/delivery-diagrams.css",
     "js/delivery-nav.js",
+}
+
+RUNTIME_SUPPORT_TEMPLATE_PATHS = {
+    "config/requirement-analysis.json",
+    "memory/feature-list.md",
 }
 
 LEGACY_DELIVERY_PATHS = {
@@ -249,6 +268,8 @@ def load_templates(name: str, target: Path) -> dict[str, str]:
         if template_file.is_dir():
             continue
         relative = template_file.relative_to(TEMPLATES_DIR).as_posix()
+        if relative in OPTIONAL_OUTPUT_TEMPLATE_PATHS:
+            continue
         content = template_file.read_text(encoding="utf-8")
         if relative.endswith("/.gitkeep"):
             result[relative] = content
@@ -379,6 +400,10 @@ def reset_base_state(target: Path, name: str) -> list[str]:
         path = target / relative_path
         if path.exists():
             path.unlink()
+    for relative_path in sorted(OPTIONAL_OUTPUT_TEMPLATE_PATHS):
+        path = target / relative_path
+        if path.is_file() or path.is_symlink():
+            path.unlink()
     old_project_config = target / "config" / "project.json"
     if old_project_config.exists():
         old_project_config.unlink()
@@ -469,6 +494,14 @@ def sync_loop_tools(target: Path) -> list[str]:
         shutil.copy2(source, destination)
         synced.append(relative_path)
     synced.extend(sync_runtime_package(target))
+    generated = load_templates(target.name, target)
+    for relative_path in sorted(RUNTIME_SUPPORT_TEMPLATE_PATHS):
+        destination = target / relative_path
+        if destination.exists():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(generated[relative_path], encoding="utf-8")
+        synced.append(relative_path)
     return synced
 
 
@@ -513,7 +546,7 @@ def remove_legacy_delivery_assets(target: Path) -> list[str]:
 
 
 def ensure_delivery_navigation(target: Path) -> tuple[list[str], list[str]]:
-    """Attach the internal five-view switcher without replacing page content."""
+    """Attach four core views plus the explicitly requested optional document view."""
     changed: list[str] = []
     warnings: list[str] = []
     pages = {
@@ -526,6 +559,8 @@ def ensure_delivery_navigation(target: Path) -> tuple[list[str], list[str]]:
     for relative, script_ref in pages.items():
         page_path = target / relative
         if not page_path.exists():
+            if relative == "docs/interaction.html":
+                continue
             warnings.append(f"缺少 {relative}，未自动加入交付视图内部切换脚本")
             continue
 
@@ -550,7 +585,7 @@ def ensure_delivery_navigation(target: Path) -> tuple[list[str], list[str]]:
 
 
 def sync_delivery_assets(target: Path, name: str) -> tuple[list[str], list[str], list[str]]:
-    """Refresh five-view delivery infrastructure without replacing page content."""
+    """Refresh core delivery infrastructure without creating optional documents."""
     if not target.is_dir():
         raise FileNotFoundError(f"Target project does not exist: {target}")
     templates = load_templates(name, target)

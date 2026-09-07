@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>智能外呼统一中台</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/css/app.css?v=11">
+  <link rel="stylesheet" href="assets/css/app.css?v=13">
   <link rel="stylesheet" href="annotations/annotation.css?v=2">
 </head>
 <body>
@@ -18,6 +18,8 @@
     <label class="demo-auth-switch" title="切换演示登录上下文">
       <span>演示账号</span>
       <select id="demoAuthSelect" onchange="window.setDemoAuth(this.value)">
+        <option value="superAuditor">评审超管（super-review）</option>
+        <option value="pendingTenantUser">待生效租户（杭锐）</option>
         <option value="tenantUser">渝兴租户用户</option>
         <option value="multiTenantUser">多租户账号（当前渝发）</option>
         <option value="unopenedTrialUser">未开通试用租户</option>
@@ -29,7 +31,7 @@
       </select>
     </label>
     <a href="docs/功能说明文档.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;background:#fff;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;color:#333;text-decoration:none;cursor:pointer;" onmouseover="this.style.borderColor='#1677ff';this.style.color='#1677ff'" onmouseout="this.style.borderColor='#d9d9d9';this.style.color='#333'">📖 功能说明文档</a>
-    <a href="docs/计算逻辑.html?v=2.1" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;background:#fff;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;color:#333;text-decoration:none;cursor:pointer;" onmouseover="this.style.borderColor='#1677ff';this.style.color='#1677ff'" onmouseout="this.style.borderColor='#d9d9d9';this.style.color='#333'">📐 计算逻辑</a>
+    <a href="docs/计算逻辑.html?v=2.3" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;background:#fff;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;color:#333;text-decoration:none;cursor:pointer;" onmouseover="this.style.borderColor='#1677ff';this.style.color='#1677ff'" onmouseout="this.style.borderColor='#d9d9d9';this.style.color='#333'">📐 计算逻辑</a>
     <div class="user-dropdown-wrap" id="userDropdownWrap">
       <div class="user-role-trigger" id="userRoleTrigger" onclick="window.toggleUserMenu(event)">
         <span class="user-icon">👤</span>
@@ -40,7 +42,7 @@
           <span class="user-item-icon">🔧</span>
           <span class="user-item-text">账号信息</span>
         </div>
-        <button class="user-dropdown-item" id="usageEntry" data-anno="usage-header-entry" data-anno-page="index" data-anno-label="当前租户使用情况入口" data-anno-kind="action" data-anno-fields="FLD-004,FLD-005" onclick="window.navigateToUsage()" style="display:none;">
+        <button class="user-dropdown-item" id="usageEntry" data-anno="usage-header-entry" data-anno-page="index" data-anno-label="当前租户使用情况入口" data-anno-kind="action" data-anno-fields="FLD-033,FLD-073" onclick="window.navigateToUsage()" style="display:none;">
           <span class="user-item-icon">◴</span>
           <span class="user-item-text">使用情况</span>
         </button>
@@ -201,9 +203,10 @@
   </div>
 </div>
 
-<script src="mock/data.js?v=20"></script>
+<script src="mock/data.js?v=21"></script>
+<script src="js/components/recharge-service.js?v=1"></script>
 <script src="js/common.js?v=2"></script>
-<script src="js/pages/home.js?v=5"></script>
+<script src="js/pages/home.js?v=6"></script>
 <script src="js/pages/scene-list.js?v=8"></script>
 <script src="js/pages/scene-block.js?v=1"></script>
 <script src="js/pages/result-records.js?v=4"></script>
@@ -213,10 +216,10 @@
 <script src="js/pages/report-clue.js?v=1"></script>
 <script src="js/pages/sys-account.js?v=1"></script>
 <script src="js/pages/sys-scene.js?v=8"></script>
-<script src="js/pages/sys-tenant.js?v=12"></script>
+<script src="js/pages/sys-tenant.js?v=14"></script>
 <script src="js/pages/sys-tags.js?v=1"></script>
-<script src="js/pages/usage.js?v=4"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/pages/usage.js?v=5"></script>
+<script src="js/app.js?v=9"></script>
 <script src="js/nav.js?v=3"></script>
 <script>
   window.AnnotationConfig = {

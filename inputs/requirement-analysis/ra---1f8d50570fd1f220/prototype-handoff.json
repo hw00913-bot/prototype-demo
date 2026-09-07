@@ -1,0 +1,442 @@
+{
+  "schema_version": "1.0",
+  "contract": {
+    "name": "requirement-analysis-to-prototype",
+    "version": "1.0"
+  },
+  "baseline": {
+    "id": "ra-智能外呼充值业务评审调整-1f8d50570fd1f220",
+    "fingerprint": "1f8d50570fd1f2206bae207b8ec904f417ef522fff5e48cb24fa1413d9011b01",
+    "frozen_at": "2026-09-07T11:28:23+08:00",
+    "immutability": "manifest_sha256"
+  },
+  "analysis_engine": {
+    "name": "requirement-analysis-loop",
+    "version": "0.10.0"
+  },
+  "analysis_workflow_version": "stories-flows-interfaces-sequences-pages-features@1",
+  "project": {
+    "name": "智能外呼充值业务评审调整",
+    "version": "0.2.0"
+  },
+  "gates": {
+    "G1": {
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T10:28:17+08:00",
+      "note": "用户回复“确认”，批准outputs/g1-scope-review.md列出的7个场景与排除范围。保留手工时长输入、归零、统一分钟池；ISSUE-019非整天归零边界留待G2确认。"
+    },
+    "G2": {
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T10:59:09+08:00",
+      "note": "本次用户回复确认，采用已展示的三项G2建议：普通按天调整并增加全部调减至0；北京时间开始包含结束不包含、归零已过期；分钟立即入统一池，话费包开始仅记录、结束跟随租户。无新增外部接口，生产对接风险保留。源SRC-031。回写确认结论后复核S3/S4，未扩大事实范围。浏览器视觉ISSUE-023未豁免，G3未批准。"
+    },
+    "G3": {
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T11:28:23+08:00",
+      "note": "用户在G3最终冻结确认之后回复“进入”，批准冻结0.2.0需求基线并生成原型输入包；三份图集已由用户手工确认无异常，ISSUE-023已关闭。37条本期验收全部覆盖，无阻断项，保留ISSUE-022生产接口核验风险。授权证据outputs/verification-evidence.json；未授权生产部署、GitHub推送或直接修改原型。"
+    }
+  },
+  "verification": {
+    "status": "pass",
+    "generated_at": "2026-09-07T11:28:08+08:00",
+    "summary": {
+      "input_sources": {
+        "total": 11,
+        "llm_wiki": 0
+      },
+      "user_stories": {
+        "in_scope": 5,
+        "covered": 5
+      },
+      "business_scenarios": {
+        "in_scope": 7,
+        "with_sequence": 7
+      },
+      "sequence_diagrams": {
+        "required": 7,
+        "valid": 7
+      },
+      "business_process_diagrams": {
+        "required": 4,
+        "valid": 4
+      },
+      "swimlane_diagrams": {
+        "required": 7,
+        "valid": 7
+      },
+      "plantuml_diagrams": {
+        "present": 7,
+        "complete": true
+      },
+      "plantuml_business_process_diagrams": {
+        "present": 4,
+        "complete": true
+      },
+      "plantuml_sequence_diagrams": {
+        "present": 7,
+        "complete": true
+      },
+      "interfaces": {
+        "referenced": 0,
+        "resolved": 3
+      },
+      "features": {
+        "total": 5,
+        "new": 0,
+        "iteration": 5,
+        "with_page": 5
+      },
+      "ui_scenarios": {
+        "required": 7,
+        "with_page": 7
+      },
+      "pages": 7,
+      "actions": 21,
+      "trace_links": 383,
+      "blocking_open_items": []
+    },
+    "warning_count": 0
+  },
+  "accepted_risks": [
+    {
+      "id": "ISSUE-022",
+      "severity": "low",
+      "summary": "原型内部分层不等于生产接口已核验",
+      "related_ids": [
+        "BR-037",
+        "API-001",
+        "API-002",
+        "API-003"
+      ],
+      "resolution": "本轮只做静态原型及业务演示；生产端点、认证、超时、回调、幂等存储和配额须在正式开发时独立核验，不从原型猜测。"
+    }
+  ],
+  "id_catalog": {
+    "user_story_ids": [
+      "US-001",
+      "US-002",
+      "US-003",
+      "US-004",
+      "US-005",
+      "US-006",
+      "US-007",
+      "US-008",
+      "US-009",
+      "US-010"
+    ],
+    "in_scope_user_story_ids": [
+      "US-006",
+      "US-007",
+      "US-008",
+      "US-009",
+      "US-010"
+    ],
+    "acceptance_ids": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011",
+      "AC-012",
+      "AC-013",
+      "AC-014",
+      "AC-015",
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031",
+      "AC-032",
+      "AC-033",
+      "AC-034",
+      "AC-035",
+      "AC-036",
+      "AC-037",
+      "AC-038",
+      "AC-039",
+      "AC-040",
+      "AC-041",
+      "AC-042",
+      "AC-043",
+      "AC-044",
+      "AC-045",
+      "AC-046",
+      "AC-047",
+      "AC-048",
+      "AC-049",
+      "AC-050",
+      "AC-051",
+      "AC-052",
+      "AC-053"
+    ],
+    "required_acceptance_ids": [
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031",
+      "AC-032",
+      "AC-033",
+      "AC-034",
+      "AC-035",
+      "AC-037",
+      "AC-038",
+      "AC-039",
+      "AC-040",
+      "AC-041",
+      "AC-042",
+      "AC-043",
+      "AC-044",
+      "AC-045",
+      "AC-046",
+      "AC-047",
+      "AC-048",
+      "AC-049",
+      "AC-050",
+      "AC-051",
+      "AC-052",
+      "AC-053"
+    ],
+    "scenario_ids": [
+      "SC-001",
+      "SC-002",
+      "SC-003",
+      "SC-004",
+      "SC-005",
+      "SC-006",
+      "SC-007",
+      "SC-008",
+      "SC-009",
+      "SC-010",
+      "SC-011"
+    ],
+    "in_scope_scenario_ids": [
+      "SC-002",
+      "SC-003",
+      "SC-005",
+      "SC-008",
+      "SC-009",
+      "SC-010",
+      "SC-011"
+    ],
+    "sequence_ids": [
+      "SEQ-002",
+      "SEQ-003",
+      "SEQ-005",
+      "SEQ-008",
+      "SEQ-009",
+      "SEQ-010",
+      "SEQ-011"
+    ],
+    "interface_ids": [
+      "API-001",
+      "API-002",
+      "API-003"
+    ],
+    "feature_ids": [
+      "FUNC-001",
+      "FUNC-002",
+      "FUNC-003",
+      "FUNC-004",
+      "FUNC-005"
+    ],
+    "page_ids": [
+      "PAGE-001",
+      "PAGE-002",
+      "PAGE-003",
+      "PAGE-004",
+      "PAGE-005",
+      "PAGE-006",
+      "PAGE-007"
+    ],
+    "action_ids": [
+      "ACTION-002",
+      "ACTION-003",
+      "ACTION-004",
+      "ACTION-005",
+      "ACTION-006",
+      "ACTION-007",
+      "ACTION-008",
+      "ACTION-009",
+      "ACTION-010",
+      "ACTION-011",
+      "ACTION-012",
+      "ACTION-013",
+      "ACTION-014",
+      "ACTION-015",
+      "ACTION-016",
+      "ACTION-017",
+      "ACTION-018",
+      "ACTION-019",
+      "ACTION-020",
+      "ACTION-021",
+      "ACTION-022"
+    ]
+  },
+  "entrypoints": {
+    "normalized_user_stories": {
+      "path": "memory/normalized-user-stories.json",
+      "media_type": "application/json",
+      "role": "business_fact"
+    },
+    "scenario_index": {
+      "path": "scenarios/scenario-index.json",
+      "media_type": "application/json",
+      "role": "business_fact"
+    },
+    "sequence_index": {
+      "path": "sequences/sequence-index.json",
+      "media_type": "application/json",
+      "role": "interaction_fact"
+    },
+    "interface_index": {
+      "path": "interfaces/interface-index.json",
+      "media_type": "application/json",
+      "role": "external_dependency_fact"
+    },
+    "project_facts": {
+      "path": "memory/project-facts.json",
+      "media_type": "application/json",
+      "role": "business_fact"
+    },
+    "business_rules": {
+      "path": "memory/business-rules.json",
+      "media_type": "application/json",
+      "role": "business_fact"
+    },
+    "feature_list": {
+      "path": "memory/feature-list.json",
+      "media_type": "application/json",
+      "role": "product_fact"
+    },
+    "page_index": {
+      "path": "planning/page-index.json",
+      "media_type": "application/json",
+      "role": "prototype_planning_fact"
+    },
+    "traceability": {
+      "path": "runtime/traceability.json",
+      "media_type": "application/json",
+      "role": "trace_fact"
+    },
+    "open_items": {
+      "path": "runtime/open-items.json",
+      "media_type": "application/json",
+      "role": "risk_fact"
+    },
+    "verification_report": {
+      "path": "runtime/verification-report.json",
+      "media_type": "application/json",
+      "role": "verification_evidence"
+    },
+    "business_scenario_atlas": {
+      "path": "outputs/business-scenario-atlas.html",
+      "media_type": "text/html",
+      "role": "review_view"
+    },
+    "interaction_sequence_atlas": {
+      "path": "outputs/interaction-sequence-atlas.html",
+      "media_type": "text/html",
+      "role": "review_view"
+    },
+    "interface_verification_matrix": {
+      "path": "outputs/system-sequence-interface-verification-matrix.md",
+      "media_type": "text/markdown",
+      "role": "review_view"
+    },
+    "product_baseline": {
+      "path": "outputs/product-structure-and-business-process-baseline.md",
+      "media_type": "text/markdown",
+      "role": "review_view"
+    },
+    "feature_list_view": {
+      "path": "outputs/feature-list.md",
+      "media_type": "text/markdown",
+      "role": "review_view"
+    },
+    "page_planning": {
+      "path": "outputs/menu-and-page-planning-reference.md",
+      "media_type": "text/markdown",
+      "role": "review_view"
+    },
+    "page_structure_atlas": {
+      "path": "outputs/page-structure-atlas.html",
+      "media_type": "text/html",
+      "role": "review_view"
+    },
+    "source_index": {
+      "path": "inputs/source-index.json",
+      "media_type": "application/json",
+      "role": "provenance_only"
+    }
+  },
+  "diagrams": {
+    "business_processes": {
+      "source": "memory/business-rules.json#business_flows",
+      "html": "outputs/business-scenario-atlas.html",
+      "count": 4,
+      "renderer_mode": "compare",
+      "self_contained": true
+    },
+    "business_scenarios": {
+      "source": "scenarios/scenario-index.json",
+      "html": "outputs/business-scenario-atlas.html",
+      "count": 7,
+      "renderer_mode": "compare",
+      "self_contained": true
+    },
+    "interaction_sequences": {
+      "source": "sequences/sequence-index.json",
+      "html": "outputs/interaction-sequence-atlas.html",
+      "count": 7,
+      "renderer_mode": "compare",
+      "self_contained": true
+    },
+    "page_structure": {
+      "source": "planning/page-index.json",
+      "html": "outputs/page-structure-atlas.html",
+      "count": 1,
+      "renderer_mode": "plantuml",
+      "self_contained": true
+    }
+  },
+  "consumer_rules": {
+    "llm_wiki_consumed_by": "requirement-analysis-loop",
+    "raw_inputs_are_audit_only": true,
+    "business_facts_are_read_only": true,
+    "prototype_may_add_presentation_decisions": true,
+    "diagram_html_must_be_reused_without_geometry_regeneration": true,
+    "scope_change_requires_new_analysis_baseline": true
+  }
+}

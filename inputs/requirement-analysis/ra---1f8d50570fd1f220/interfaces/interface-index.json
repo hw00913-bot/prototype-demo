@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "scope_note": "仅核验本轮静态原型所需外部能力；内部设计字段在internal-responsibility-review.json，不冒充生产接口合同。",
+  "interfaces": [
+    {
+      "id": "API-001",
+      "name": "D智链外部充值单读取与关联",
+      "provider": "本期不接入外部提供方",
+      "source_scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-005",
+        "SC-009",
+        "SC-010"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-025",
+        "inputs/source-index.json#SRC-030"
+      ],
+      "endpoint": null,
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "保留旧API-001身份及无需外部充值单的结论；不保留旧分析中已被后续用户否决的历史迁移设想。",
+        "本期套餐/话费包/手工调整均生成内部流水，不读取、不反显、不关联D智链外部充值单，也不新接支付渠道。",
+        "因此不需要该外部调用的端点、认证、请求响应、超时、限流、回调或错误码；null表示不适用，不表示已验证。"
+      ]
+    },
+    {
+      "id": "API-002",
+      "name": "新增外部账号认证或账号补全服务",
+      "provider": "本期不接入外部提供方",
+      "source_scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-005",
+        "SC-009",
+        "SC-010"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-023",
+        "inputs/source-index.json#SRC-024"
+      ],
+      "endpoint": null,
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "操作账号从中台当前登录会话取username及账号ID，并在写账时保存快照。此次展示修正不新增第三方登录或外部身份查询。",
+        "静态原型现有auth.displayName不是账号名，静态CurrentUser.username也不能不随账号切换而硬套。该内部身份来源必须在后续实现中统一。",
+        "无username记录只用可靠账号ID或缺失提示；不新增生产历史身份回填。外部认证、超时和错误码本期不适用。"
+      ]
+    },
+    {
+      "id": "API-003",
+      "name": "新增外部用量报表与租户检索服务",
+      "provider": "本期不接入外部提供方",
+      "source_scenario_ids": [
+        "SC-008",
+        "SC-011"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-023",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-026",
+        "inputs/source-index.json#SRC-028"
+      ],
+      "endpoint": null,
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "日/任务用量和租户筛选使用中台已有内部数据及原型模拟数据，不新增第三方用量接口。",
+        "去掉模型字段不改变计量、冻结或结算，不需改造呼叫供应商接口；冻结结算只作存量回归。",
+        "本轮无生产接口文档，不能由原型数据形状推断HTTP路径、认证、超时、分页或错误码已验证。生产对接不在本期演示范围。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-005",
+  "name": "按真实操作账号核对充值与调整流水",
+  "summary": "区间/分钟前后值及操作账号快照一致，缺失信息明确反馈，不用租户名或角色名冒充",
+  "actors": [
+    "超级管理员",
+    "外呼中台"
+  ],
+  "trigger": "充值或手工调整后核对记录及责任人",
+  "preconditions": [
+    "当前登录超级管理员，已选定需核对的租户。",
+    "核对原型内充值/调整记录，不接外部单或做生产历史迁移。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "超级管理员",
+      "action": "选择租户与充值或调整记录",
+      "system_response": "请求相应租户的内部流水。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "读取流水与写入时账号快照",
+      "system_response": "读取内部号、产品/调整方向对象、实际起止或调整量、前后值及username/账号ID。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼中台",
+      "action": "按每条记录解析操作账号",
+      "system_response": "优先写入时username；账号切换不得覆盖已有流水。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "显示写入时登录账号名",
+      "system_response": "不得使用tenantName、displayName或昵称补位。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "超级管理员",
+      "action": "核对区间、调整量及分钟前后值",
+      "system_response": "充值显示本次实际起止和分钟；时长调整同时显示前后区间；操作账号/时间/原因/状态一致。",
+      "rule_ids": [
+        "BR-030",
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-001",
+      "condition": "否",
+      "steps": [
+        "阻止读取，提示无权限或范围错误"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "condition": "成功但无记录",
+      "steps": [
+        "展示无流水空态，不伪造记录"
+      ]
+    },
+    {
+      "id": "ALT-003",
+      "condition": "读取失败",
+      "steps": [
+        "保留查询条件，显示失败及重试"
+      ]
+    },
+    {
+      "id": "ALT-004",
+      "condition": "记录缺少username",
+      "steps": [
+        "有可靠账号ID则显示ID；否则显示“账号信息缺失”。",
+        "不把现登录账号反填旧记录，不伪造历史身份。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "显示已记录的真实账号，不用租户名或角色名替代。",
+    "只读查询不改变分钟、服务区间或旧流水；前后值可核对。"
+  ],
+  "acceptance_points": [
+    "AC-018：充值成功由系统生成内部流水，记录租户、商品、数量、价格、实际开始时间、实际结束时间、入账分钟、前后值、操作账号名、操作时间、原因与状态，不再以手填实际时长为主展示。",
+    "AC-033：手工调整成功后生成内部调整流水，记录方向、对象、调整量、前后值、原因、操作账号名及生效时间；时长调整可核对调整前后服务起止区间。",
+    "AC-037：充值及手工调整流水操作人读取操作时登录账号的username；不能取tenantName、displayName角色名或昵称，账号ID与账号名快照关联保存。",
+    "AC-038：切换演示账号后新流水取新账号，既有流水仍显示原操作账号；不得根据当前查看者或当前租户覆盖历史记录。",
+    "AC-039：已有内部演示记录无可核对账号名时显示已知账号ID或明确缺失状态，不能推断租户名为账号名，不虚构生产历史回填。",
+    "AC-047：时长调整的预览和流水显示原方向/调整量/前后时长，并可核对前后区间；不能把日期变化误写为分钟调整，操作人不能为租户名。"
+  ],
+  "source_story_ids": [
+    "US-006",
+    "US-009"
+  ],
+  "issue_ids": [],
+  "notes": [
+    "图示一次业务尝试；校验或写入失败保留输入，用户修正/重试为新的尝试，并重新经过权限、版本及幂等检查。没有取消业务重试能力。",
+    "泳道是内部业务职责划分，不代表已验证的生产服务或外部接口。",
+    "账户、内部流水与查询均属外呼中台内部职责，不作为额外系统泳道；节点仍保留各自业务责任。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "user",
+        "name": "超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "console",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "user",
+        "type": "start",
+        "order": 1,
+        "label": "进入流水核对"
+      },
+      {
+        "id": "QUERY",
+        "lane_id": "user",
+        "type": "action",
+        "order": 2,
+        "label": "选择租户与充值或调整记录",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 3,
+        "label": "超管且目标范围合法？"
+      },
+      {
+        "id": "LOAD",
+        "lane_id": "console",
+        "type": "action",
+        "order": 4,
+        "label": "读取流水与写入时账号快照",
+        "step_ref": 2
+      },
+      {
+        "id": "DENIED",
+        "lane_id": "console",
+        "type": "end",
+        "order": 5,
+        "label": "阻止读取，提示无权限或范围错误"
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 6,
+        "label": "读取结果？"
+      },
+      {
+        "id": "IDENTITY",
+        "lane_id": "console",
+        "type": "action",
+        "order": 7,
+        "label": "按每条记录解析操作账号",
+        "step_ref": 3
+      },
+      {
+        "id": "EMPTY",
+        "lane_id": "console",
+        "type": "end",
+        "order": 8,
+        "label": "展示无流水空态，不伪造记录"
+      },
+      {
+        "id": "ERROR",
+        "lane_id": "console",
+        "type": "end",
+        "order": 9,
+        "label": "保留查询条件，显示失败及重试"
+      },
+      {
+        "id": "USERNAME",
+        "lane_id": "console",
+        "type": "decision",
+        "order": 10,
+        "label": "记录有账号名快照？"
+      },
+      {
+        "id": "NAME",
+        "lane_id": "console",
+        "type": "action",
+        "order": 11,
+        "label": "显示写入时登录账号名",
+        "step_ref": 4
+      },
+      {
+        "id": "FALLBACK",
+        "lane_id": "console",
+        "type": "action",
+        "order": 12,
+        "label": "缺账号名：用已知ID或明确缺失"
+      },
+      {
+        "id": "REVIEW",
+        "lane_id": "user",
+        "type": "action",
+        "order": 13,
+        "label": "核对区间、调整量及分钟前后值",
+        "step_ref": 5
+      },
+      {
+        "id": "END",
+        "lane_id": "user",
+        "type": "end",
+        "order": 14,
+        "label": "完成核对；账号快照保持不变"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "QUERY"
+      },
+      {
+        "from": "QUERY",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "LOAD",
+        "label": "是"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENIED",
+        "label": "否",
+        "path_id": "ALT-001",
+        "type": "failure"
+      },
+      {
+        "from": "LOAD",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "IDENTITY",
+        "label": "成功且有记录"
+      },
+      {
+        "from": "RESULT",
+        "to": "EMPTY",
+        "label": "成功但无记录",
+        "path_id": "ALT-002",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "ERROR",
+        "label": "读取失败",
+        "path_id": "ALT-003",
+        "type": "failure"
+      },
+      {
+        "from": "IDENTITY",
+        "to": "USERNAME"
+      },
+      {
+        "from": "USERNAME",
+        "to": "NAME",
+        "label": "有"
+      },
+      {
+        "from": "USERNAME",
+        "to": "FALLBACK",
+        "label": "无",
+        "path_id": "ALT-004"
+      },
+      {
+        "from": "NAME",
+        "to": "REVIEW"
+      },
+      {
+        "from": "FALLBACK",
+        "to": "REVIEW"
+      },
+      {
+        "from": "REVIEW",
+        "to": "END"
+      }
+    ]
+  }
+}

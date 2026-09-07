@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "scope_note": "5项既有业务能力的本期迭代；字段与按钮不单列虚增功能。未变更的创建/标记维护、计量和冻结结算只为存量回归约束。",
+  "features": [
+    {
+      "id": "FUNC-001",
+      "version": "0.2.0",
+      "module_l1": "智能外呼中台",
+      "module_l2": "充值管理",
+      "module_l3": null,
+      "name": "按起止时间开通与补充套餐",
+      "description": "标准版和试用充值改为编辑开始/结束至时分，保留可编辑实际价格及分钟；新增待生效并统一准入状态。话费包开始仅记录、结束跟随租户，不延长服务、不新增分包管理。",
+      "notes": "在既有套餐充值能力上迭代；试用0元/30天/500分钟、商用5000元/365天/10000分钟及话费包默认规则保留。",
+      "change_type": "iteration",
+      "source_story_ids": [
+        "US-008"
+      ],
+      "source_acceptance_ids": [
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030",
+        "AC-042",
+        "AC-043",
+        "AC-044",
+        "AC-045"
+      ],
+      "source_scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-010"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-031"
+      ]
+    },
+    {
+      "id": "FUNC-002",
+      "version": "0.2.0",
+      "module_l1": "智能外呼中台",
+      "module_l2": "账户调整",
+      "module_l3": null,
+      "name": "按原时长输入调整并支持精确归零",
+      "description": "保留时长/可用分钟双对象、调增/调减双方向。普通时长按整数天输入并移动结束；提供全部调减至0，按完整服务跨度精确分钟扣减，立即已过期，保留分钟和已有冻结结算。",
+      "notes": "不改为直接编辑起止时间；归零前后量与区间须可追溯，冲突后重新预览。",
+      "change_type": "iteration",
+      "source_story_ids": [
+        "US-009"
+      ],
+      "source_acceptance_ids": [
+        "AC-031",
+        "AC-032",
+        "AC-033",
+        "AC-034",
+        "AC-035",
+        "AC-046",
+        "AC-047"
+      ],
+      "source_scenario_ids": [
+        "SC-009",
+        "SC-005"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-031"
+      ]
+    },
+    {
+      "id": "FUNC-003",
+      "version": "0.2.0",
+      "module_l1": "智能外呼中台",
+      "module_l2": "充值管理",
+      "module_l3": null,
+      "name": "按登录账号审计充值与调整流水",
+      "description": "新流水显示写入时登录账号username快照并保留账号ID，记录实际区间、调整量和前后值；账号切换不改旧记录，缺失账号用可靠ID或明确缺失，不伪造历史身份。",
+      "notes": "保留内部流水与无外部单号依赖；不是生产历史迁移或第三方身份接入。",
+      "change_type": "iteration",
+      "source_story_ids": [
+        "US-006"
+      ],
+      "source_acceptance_ids": [
+        "AC-016",
+        "AC-017",
+        "AC-018",
+        "AC-037",
+        "AC-038",
+        "AC-039"
+      ],
+      "source_scenario_ids": [
+        "SC-002",
+        "SC-003",
+        "SC-009",
+        "SC-010",
+        "SC-005"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-031"
+      ]
+    },
+    {
+      "id": "FUNC-004",
+      "version": "0.2.0",
+      "module_l1": "智能外呼中台",
+      "module_l2": "租户使用情况",
+      "module_l3": null,
+      "name": "当前租户套餐概况与无模型分类消耗明细",
+      "description": "首页和账户下拉使用情况展示真实套餐、分钟及统一起止状态；租户用户查看按日→任务消耗，去掉大小模型列，合计与隔离保持；其他管理员仅首页只读，超管无使用明细。",
+      "notes": "只改该用量展示，不删除其他外呼模块模型选择；保留加载、空态、异常和返回上下文。",
+      "change_type": "iteration",
+      "source_story_ids": [
+        "US-007"
+      ],
+      "source_acceptance_ids": [
+        "AC-019",
+        "AC-020",
+        "AC-021",
+        "AC-022",
+        "AC-023",
+        "AC-024",
+        "AC-025",
+        "AC-026",
+        "AC-040",
+        "AC-041"
+      ],
+      "source_scenario_ids": [
+        "SC-008"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-031"
+      ]
+    },
+    {
+      "id": "FUNC-005",
+      "version": "0.2.0",
+      "module_l1": "智能外呼中台",
+      "module_l2": "租户管理",
+      "module_l3": null,
+      "name": "租户多条件组合筛选",
+      "description": "保留名称查询并增加商用/试用、服务状态、总部/门店组合过滤；全部不限制该维度，AND交集结果与总数一致，重置清空全部，重新查询重算服务状态。",
+      "notes": "扩展原租户查询能力，不增加新的菜单或改变已保留的菜单权限演示限制。",
+      "change_type": "iteration",
+      "source_story_ids": [
+        "US-010"
+      ],
+      "source_acceptance_ids": [
+        "AC-048",
+        "AC-049",
+        "AC-050",
+        "AC-051",
+        "AC-052",
+        "AC-053"
+      ],
+      "source_scenario_ids": [
+        "SC-011"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-021",
+        "inputs/source-index.json#SRC-024",
+        "inputs/source-index.json#SRC-031"
+      ]
+    }
+  ]
+}

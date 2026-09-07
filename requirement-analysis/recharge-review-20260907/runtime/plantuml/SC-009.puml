@@ -1,0 +1,108 @@
+@startuml
+title SC-009 · 按原时长输入方式调增调减服务期或可用分钟
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #55657D
+skinparam ArrowFontColor #344054
+skinparam ArrowFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #8291A8
+  FontColor #25324A
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #D19724
+  DiamondFontColor #754B00
+  BackgroundColor<<event>> #F4EDFF
+  BorderColor<<event>> #8A5AC2
+  FontColor<<event>> #5D348D
+  BackgroundColor<<start_label>> #EEF2FF
+  BorderColor<<start_label>> #315EFB
+  BackgroundColor<<end_label>> #F2F4F7
+  BorderColor<<end_label>> #667085
+  BackgroundColor<<failure>> #FFF0F3
+  BorderColor<<failure>> #C9364F
+  FontColor<<failure>> #8F1930
+}
+skinparam swimlaneBorderColor #BAC5D5
+skinparam swimlaneTitleBackgroundColor #E9EDF3
+skinparam swimlaneTitleFontColor #344054
+skinparam swimlaneTitleFontSize 13
+!pragma useVerticalIf on
+|#EDF4FF|lane_1| 超级管理员
+|#EFFAF5|lane_2| 外呼中台
+|lane_1|
+start
+:发起手工调整; <<start_label>>
+|lane_1|
+:选择增减、对象并输入调整量和原因;
+|lane_2|
+if (超管且租户有效可操作？) then (是)
+|lane_2|
+:读取调整前区间、分钟和版本;
+|lane_2|
+if (调整对象？) then (使用时长)
+|lane_2|
+if (按天调整还是全部归零？) then (普通按天增减)
+|lane_2|
+:按整数天移动服务结束;
+else (全部调减至0 · ALT-008)
+|lane_2|
+:取完整跨度为调减量；结束设为开始;
+endif
+else (可用分钟)
+|lane_2|
+:按增减量预计算可用分钟;
+endif
+|lane_2|
+if (输入完整且不越调整边界？) then (是)
+|lane_2|
+:展示调整量、前后值和服务区间;
+|lane_1|
+if (确认调整预览？) then (确认)
+|lane_2|
+:复核版本并写入调整和账号快照;
+|lane_2|
+switch (本次调整结果？)
+case (首次成功)
+|lane_2|
+:刷新状态、流水及原准入条件;
+|lane_2|
+if (本次时长调减至0？) then (是 · ALT-007)
+|lane_2|
+:立即已过期；保留分钟、冻结与结算; <<end_label>>
+stop
+else (否)
+|lane_1|
+:按调整后值核对并完成; <<end_label>>
+stop
+endif
+case (同次已成功 · ALT-004)
+|lane_2|
+:返回原调整结果，不重复增减; <<failure>>
+stop
+case (版本变化 · ALT-005)
+|lane_2|
+:刷新账户并重新预览确认; <<failure>>
+stop
+case (写入失败或未知 · ALT-006)
+|lane_2|
+:明确失败可重试；未知先核对流水; <<failure>>
+stop
+endswitch
+else (取消 · ALT-003)
+|lane_1|
+:取消，无账户变更; <<failure>>
+stop
+endif
+else (否 · ALT-002)
+|lane_2|
+:拒绝负数或越界；保留输入并指出原因; <<failure>>
+stop
+endif
+else (否 · ALT-001)
+|lane_2|
+:拦截本次调整，账户不变; <<failure>>
+stop
+endif
+@enduml

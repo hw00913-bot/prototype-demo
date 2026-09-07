@@ -1,0 +1,381 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "stories-flows-interfaces-sequences-pages-features@1",
+  "engine": {
+    "name": "requirement-analysis-loop",
+    "version": "0.10.0"
+  },
+  "project": {
+    "name": "智能外呼充值业务评审调整",
+    "version": "0.2.0"
+  },
+  "run": {
+    "mode": "incremental",
+    "status": "complete",
+    "current_stage": "S9",
+    "started_at": "2026-09-07T10:11:33+08:00",
+    "updated_at": "2026-09-07T11:29:15+08:00"
+  },
+  "stages": {
+    "S0": {
+      "name": "输入接收",
+      "status": "passed",
+      "started_at": "2026-09-07T10:11:33+08:00",
+      "completed_at": "2026-09-07T10:16:58+08:00",
+      "evidence": [
+        "inputs/user-stories.md",
+        "inputs/source-index.json",
+        "inputs/current-prototype-evidence.md",
+        "runtime/open-items.json"
+      ],
+      "issues": []
+    },
+    "S1": {
+      "name": "用户故事规范化",
+      "status": "passed",
+      "started_at": "2026-09-07T10:22:34+08:00",
+      "completed_at": "2026-09-07T10:24:24+08:00",
+      "evidence": [
+        "memory/normalized-user-stories.json",
+        "outputs/user-story-review.md",
+        "inputs/review-input.md",
+        "runtime/open-items.json"
+      ],
+      "issues": []
+    },
+    "S2": {
+      "name": "业务场景清单",
+      "status": "passed",
+      "started_at": "2026-09-07T10:24:24+08:00",
+      "completed_at": "2026-09-07T10:25:50+08:00",
+      "evidence": [
+        "scenarios/scenario-index.json",
+        "outputs/business-scenario-list.md",
+        "outputs/g1-scope-review.md",
+        "runtime/s0-s2-check.json"
+      ],
+      "issues": []
+    },
+    "S3": {
+      "name": "业务流程与场景泳道图",
+      "status": "passed",
+      "started_at": "2026-09-07T10:56:19+08:00",
+      "completed_at": "2026-09-07T10:59:08+08:00",
+      "evidence": [
+        "runtime/s3-g2-recheck.json",
+        "outputs/business-scenario-atlas.html",
+        "memory/business-rules.json"
+      ],
+      "issues": []
+    },
+    "S4": {
+      "name": "外部接口核验",
+      "status": "passed",
+      "started_at": "2026-09-07T10:59:08+08:00",
+      "completed_at": "2026-09-07T10:59:09+08:00",
+      "evidence": [
+        "interfaces/interface-index.json",
+        "interfaces/internal-responsibility-review.json",
+        "outputs/system-sequence-interface-verification-matrix.md",
+        "inputs/g2-confirmation.md"
+      ],
+      "issues": []
+    },
+    "S5": {
+      "name": "交互时序分析",
+      "status": "passed",
+      "started_at": "2026-09-07T10:59:09+08:00",
+      "completed_at": "2026-09-07T11:04:14+08:00",
+      "evidence": [
+        "sequences/sequence-index.json",
+        "outputs/interaction-sequence-atlas.html",
+        "runtime/s5-sequence-check.json"
+      ],
+      "issues": []
+    },
+    "S6": {
+      "name": "页面结构图与页面规划",
+      "status": "passed",
+      "started_at": "2026-09-07T11:04:14+08:00",
+      "completed_at": "2026-09-07T11:09:12+08:00",
+      "evidence": [
+        "planning/page-index.json",
+        "outputs/menu-and-page-planning-reference.md",
+        "outputs/page-structure-atlas.html",
+        "runtime/s6-page-check.json"
+      ],
+      "issues": []
+    },
+    "S7": {
+      "name": "功能清单与确认基线",
+      "status": "passed",
+      "started_at": "2026-09-07T11:09:12+08:00",
+      "completed_at": "2026-09-07T11:17:13+08:00",
+      "evidence": [
+        "runtime/s7-baseline-check.json",
+        "memory/feature-list.json",
+        "memory/project-facts.json",
+        "outputs/field-and-page-details.md"
+      ],
+      "issues": []
+    },
+    "S8": {
+      "name": "全局一致性核验",
+      "status": "passed",
+      "started_at": "2026-09-07T11:24:08+08:00",
+      "completed_at": "2026-09-07T11:25:21+08:00",
+      "evidence": [
+        "runtime/verification-report.json",
+        "runtime/global-review-check.json",
+        "runtime/manual-browser-review.json",
+        "outputs/g3-final-baseline-review.md"
+      ],
+      "issues": [
+        {
+          "at": "2026-09-07T11:20:09+08:00",
+          "status": "blocked",
+          "reason": "ISSUE-023：自动一致性与静态图核验通过，但浏览器安全策略阻止本地页面，实际浏览器视觉/缩放/目录检查尚未完成。证据 runtime/global-review-check.json；保留G1/G2，不完成S8、不请求G3、不冻结交接。"
+        }
+      ]
+    },
+    "S9": {
+      "name": "冻结交付",
+      "status": "passed",
+      "started_at": "2026-09-07T11:28:23+08:00",
+      "completed_at": "2026-09-07T11:29:15+08:00",
+      "evidence": [
+        "deliverables/delivery-manifest.json",
+        "deliverables/prototype-handoff.json",
+        "runtime/s9-delivery-check.json"
+      ],
+      "issues": []
+    }
+  },
+  "gates": {
+    "G1": {
+      "name": "场景范围确认",
+      "after_stage": "S2",
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T10:28:17+08:00",
+      "note": "用户回复“确认”，批准outputs/g1-scope-review.md列出的7个场景与排除范围。保留手工时长输入、归零、统一分钟池；ISSUE-019非整天归零边界留待G2确认。"
+    },
+    "G2": {
+      "name": "业务与接口冲突确认",
+      "after_stage": "S4",
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T10:59:09+08:00",
+      "note": "本次用户回复确认，采用已展示的三项G2建议：普通按天调整并增加全部调减至0；北京时间开始包含结束不包含、归零已过期；分钟立即入统一池，话费包开始仅记录、结束跟随租户。无新增外部接口，生产对接风险保留。源SRC-031。回写确认结论后复核S3/S4，未扩大事实范围。浏览器视觉ISSUE-023未豁免，G3未批准。",
+      "interface_fingerprint": "536f3574441d145cb4db3390812c1360cb7e5fa799466c6924cf15363846cb25"
+    },
+    "G3": {
+      "name": "最终基线冻结",
+      "after_stage": "S8",
+      "status": "approved",
+      "approved_by": "用户",
+      "approved_at": "2026-09-07T11:28:23+08:00",
+      "note": "用户在G3最终冻结确认之后回复“进入”，批准冻结0.2.0需求基线并生成原型输入包；三份图集已由用户手工确认无异常，ISSUE-023已关闭。37条本期验收全部覆盖，无阻断项，保留ISSUE-022生产接口核验风险。授权证据outputs/verification-evidence.json；未授权生产部署、GitHub推送或直接修改原型。"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-09-07T10:11:33+08:00",
+      "event": "initialized"
+    },
+    {
+      "at": "2026-09-07T10:11:33+08:00",
+      "event": "stage_started",
+      "stage": "S0"
+    },
+    {
+      "at": "2026-09-07T10:16:58+08:00",
+      "event": "stage_completed",
+      "stage": "S0",
+      "next_stage": "S1"
+    },
+    {
+      "at": "2026-09-07T10:16:58+08:00",
+      "event": "stage_started",
+      "stage": "S1"
+    },
+    {
+      "at": "2026-09-07T10:20:06+08:00",
+      "event": "stage_completed",
+      "stage": "S1",
+      "next_stage": "S2"
+    },
+    {
+      "at": "2026-09-07T10:20:06+08:00",
+      "event": "stage_started",
+      "stage": "S2"
+    },
+    {
+      "at": "2026-09-07T10:22:34+08:00",
+      "event": "invalidated",
+      "changed_ids": [],
+      "restart_stage": "S1",
+      "reason": "用户最新确认手工调整恢复原按时长输入方式，覆盖SRC-027；话费包结束跟随租户到期，不新增分包管理。"
+    },
+    {
+      "at": "2026-09-07T10:22:34+08:00",
+      "event": "stage_started",
+      "stage": "S1"
+    },
+    {
+      "at": "2026-09-07T10:24:24+08:00",
+      "event": "stage_completed",
+      "stage": "S1",
+      "next_stage": "S2"
+    },
+    {
+      "at": "2026-09-07T10:24:24+08:00",
+      "event": "stage_started",
+      "stage": "S2"
+    },
+    {
+      "at": "2026-09-07T10:25:50+08:00",
+      "event": "stage_completed_waiting_gate",
+      "stage": "S2",
+      "gate": "G1"
+    },
+    {
+      "at": "2026-09-07T10:28:17+08:00",
+      "event": "gate_approved",
+      "gate": "G1",
+      "by": "用户",
+      "next_stage": "S3"
+    },
+    {
+      "at": "2026-09-07T10:28:17+08:00",
+      "event": "stage_started",
+      "stage": "S3"
+    },
+    {
+      "at": "2026-09-07T10:49:20+08:00",
+      "event": "stage_completed",
+      "stage": "S3",
+      "next_stage": "S4"
+    },
+    {
+      "at": "2026-09-07T10:49:20+08:00",
+      "event": "stage_started",
+      "stage": "S4"
+    },
+    {
+      "at": "2026-09-07T10:53:40+08:00",
+      "event": "stage_completed_waiting_gate",
+      "stage": "S4",
+      "gate": "G2"
+    },
+    {
+      "at": "2026-09-07T10:56:19+08:00",
+      "event": "invalidated",
+      "changed_ids": [],
+      "restart_stage": "S3",
+      "reason": "用户确认G2的三项提案；将BR-025/029/031及相关图文由待确认更新为确认结论，场景范围不变，G1保留。接口事实不扩展，重核后凭本次明确确认记录G2。"
+    },
+    {
+      "at": "2026-09-07T10:56:19+08:00",
+      "event": "stage_started",
+      "stage": "S3"
+    },
+    {
+      "at": "2026-09-07T10:59:08+08:00",
+      "event": "stage_completed",
+      "stage": "S3",
+      "next_stage": "S4"
+    },
+    {
+      "at": "2026-09-07T10:59:08+08:00",
+      "event": "stage_started",
+      "stage": "S4"
+    },
+    {
+      "at": "2026-09-07T10:59:09+08:00",
+      "event": "stage_completed_waiting_gate",
+      "stage": "S4",
+      "gate": "G2"
+    },
+    {
+      "at": "2026-09-07T10:59:09+08:00",
+      "event": "gate_approved",
+      "gate": "G2",
+      "by": "用户",
+      "next_stage": "S5"
+    },
+    {
+      "at": "2026-09-07T10:59:09+08:00",
+      "event": "stage_started",
+      "stage": "S5"
+    },
+    {
+      "at": "2026-09-07T11:04:14+08:00",
+      "event": "stage_completed",
+      "stage": "S5",
+      "next_stage": "S6"
+    },
+    {
+      "at": "2026-09-07T11:04:14+08:00",
+      "event": "stage_started",
+      "stage": "S6"
+    },
+    {
+      "at": "2026-09-07T11:09:12+08:00",
+      "event": "stage_completed",
+      "stage": "S6",
+      "next_stage": "S7"
+    },
+    {
+      "at": "2026-09-07T11:09:12+08:00",
+      "event": "stage_started",
+      "stage": "S7"
+    },
+    {
+      "at": "2026-09-07T11:17:13+08:00",
+      "event": "stage_completed",
+      "stage": "S7",
+      "next_stage": "S8"
+    },
+    {
+      "at": "2026-09-07T11:17:13+08:00",
+      "event": "stage_started",
+      "stage": "S8"
+    },
+    {
+      "at": "2026-09-07T11:20:09+08:00",
+      "event": "stage_held",
+      "stage": "S8",
+      "status": "blocked",
+      "reason": "ISSUE-023：自动一致性与静态图核验通过，但浏览器安全策略阻止本地页面，实际浏览器视觉/缩放/目录检查尚未完成。证据 runtime/global-review-check.json；保留G1/G2，不完成S8、不请求G3、不冻结交接。"
+    },
+    {
+      "at": "2026-09-07T11:24:08+08:00",
+      "event": "stage_started",
+      "stage": "S8"
+    },
+    {
+      "at": "2026-09-07T11:25:21+08:00",
+      "event": "stage_completed_waiting_gate",
+      "stage": "S8",
+      "gate": "G3"
+    },
+    {
+      "at": "2026-09-07T11:28:23+08:00",
+      "event": "gate_approved",
+      "gate": "G3",
+      "by": "用户",
+      "next_stage": "S9"
+    },
+    {
+      "at": "2026-09-07T11:28:23+08:00",
+      "event": "stage_started",
+      "stage": "S9"
+    },
+    {
+      "at": "2026-09-07T11:29:15+08:00",
+      "event": "loop_completed",
+      "stage": "S9"
+    }
+  ]
+}

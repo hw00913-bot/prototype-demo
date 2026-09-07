@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-007",
+  "name": "按商用/试用实施差异化计费",
+  "scope": "out_of_scope",
+  "status": "baseline_preserved",
+  "summary": "不新增商用试用分池计费",
+  "actors": [],
+  "trigger": null,
+  "preconditions": [],
+  "main_flow": [],
+  "alternate_flows": [],
+  "postconditions": [],
+  "acceptance_points": [],
+  "source_story_ids": [
+    "US-001"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-024",
+    "inputs/source-index.json#SRC-025"
+  ],
+  "notes": [
+    "保留已有试用/商用套餐白名单，不按标记分叉冻结或消耗。",
+    "仅保留已确认排除/回归范围的引用说明，不生成本期泳道、时序、功能或页面。"
+  ]
+}

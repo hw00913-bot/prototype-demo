@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-09-07T03:24:08.373Z",
+  "kind": "user_reported_manual_browser_review",
+  "status": "pass",
+  "reviewer": "用户",
+  "user_message": "以上检查项我已手工确认，没有异常",
+  "context_question": "是否已在浏览器检查业务流程/泳道图、时序图和页面结构图，显示、缩放及目录跳转均正常？",
+  "checks": [
+    "三份图集显示无异常",
+    "缩放无异常",
+    "目录跳转无异常"
+  ],
+  "artifacts": [
+    {
+      "path": "outputs/business-scenario-atlas.html",
+      "sha256": "dad2821ed124d4f4811c79c363f8590ec541ef9a235c8138b9b2cd5c7eeccc41"
+    },
+    {
+      "path": "outputs/interaction-sequence-atlas.html",
+      "sha256": "bdb9526b0347d21deb77b00798427c4a8f8a6775eb6075b6b5594e1fdd6a1e95"
+    },
+    {
+      "path": "outputs/page-structure-atlas.html",
+      "sha256": "1c30297af9206e6f2cc7f7103a4072ea1f6cb8111673d5876b7e2973b1fdcc5c"
+    }
+  ],
+  "browser_name": null,
+  "browser_version": null,
+  "screenshot_paths": [],
+  "limitations": [
+    "结果来自用户明确的手工检查反馈，非代理浏览器自动化证据。",
+    "未收到截图；未推断具体浏览器、视口或操作时间。",
+    "没有重绘已检查图集，没有绕过浏览器安全策略。",
+    "本次确认仅结清ISSUE-023，不视为G3最终冻结批准。"
+  ],
+  "resolved_issue_ids": [
+    "ISSUE-023"
+  ]
+}

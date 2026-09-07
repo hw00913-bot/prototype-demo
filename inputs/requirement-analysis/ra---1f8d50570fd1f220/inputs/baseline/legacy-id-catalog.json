@@ -1,0 +1,370 @@
+{
+  "schema_version": "1.0",
+  "legacy_directory": "requirement-analysis/recharge-iteration",
+  "legacy_workflow_version": null,
+  "current_prototype_commit": "06e8fdb1944f05d1eb2583ff456504d1a24920b7",
+  "policy": "保持稳定ID语义，旧审批不转移；SRC-001至020、US-001至009、AC-001至036、SC-001至009保留。未变化能力只作为回归约束，不伪装成新增功能。",
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "为租户设置商用或试用标记",
+      "acceptance_criteria": [
+        {
+          "id": "AC-001",
+          "type": "main",
+          "statement": "租户支持商用和试用两种标记，且创建或编辑后能保存。"
+        },
+        {
+          "id": "AC-002",
+          "type": "main",
+          "statement": "租户列表和充值管理中以可识别的标签展示商用或试用。"
+        },
+        {
+          "id": "AC-003",
+          "type": "exception",
+          "statement": "仅改变商用/试用标记不得自动改变套餐、充值、冻结或消耗规则。"
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "为租户开通标准版年包",
+      "acceptance_criteria": [
+        {
+          "id": "AC-004",
+          "type": "main",
+          "statement": "标准版年包价格为 5,000 元/店，充值表单默认带入 10,000 通讯分钟额度。"
+        },
+        {
+          "id": "AC-005",
+          "type": "main",
+          "statement": "标准版年包的默认服务使用时长为自 AI 功能开通之日起一年。"
+        },
+        {
+          "id": "AC-006",
+          "type": "main",
+          "statement": "标准版展示包含系统平台、外呼线路/号码、话术设计、流程搭建、效果调优、数据看板与运营/运维服务。"
+        },
+        {
+          "id": "AC-007",
+          "type": "main",
+          "statement": "标准版包含 2 套售前或售后场景话术；页面展示“高于 50% 按新话术场景处理、低于 50% 免费维护”，正好 50% 的归属在确认前不自动判定。"
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "在服务期内购买话费充值包",
+      "acceptance_criteria": [
+        {
+          "id": "AC-008",
+          "type": "main",
+          "statement": "每个话费充值包价格为 1,000 元，充值表单按每包 3,500 分钟带入默认入账分钟数。"
+        },
+        {
+          "id": "AC-009",
+          "type": "main",
+          "statement": "支持一次选择多个充值包或多次购买；未手工修改时，默认入账分钟数按包数与 3,500 相乘计算。"
+        },
+        {
+          "id": "AC-010",
+          "type": "exception",
+          "statement": "话费充值包新增的通讯时长仅在租户有效服务期内使用。"
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "按新规则计量通讯分钟",
+      "acceptance_criteria": [
+        {
+          "id": "AC-011",
+          "type": "main",
+          "statement": "只有电话接通后的通话时长进入通讯分钟计量。"
+        },
+        {
+          "id": "AC-012",
+          "type": "main",
+          "statement": "单次已接通通话不满 1 分钟时按 1 分钟消耗；超过 1 分钟的计量粒度继续沿用现有消耗规则。"
+        },
+        {
+          "id": "AC-013",
+          "type": "exception",
+          "statement": "未接通的呼叫不得按已接通通讯分钟扣减。"
+        },
+        {
+          "id": "AC-036",
+          "type": "main",
+          "statement": "标准版年包、话费充值包及手工分钟调整形成的分钟进入同一租户级统一分钟池，大模型与小模型外呼共同从该分钟池冻结、释放和消耗。"
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "保留现有额度冻结与消耗闭环",
+      "acceptance_criteria": [
+        {
+          "id": "AC-014",
+          "type": "main",
+          "statement": "新套餐和充值包记入的额度继续参与现有任务预冻结、完成/终止释放和实际通话消耗。"
+        },
+        {
+          "id": "AC-015",
+          "type": "exception",
+          "statement": "本轮不因新增商用/试用标记而分叉或取消原有冻结、释放和消耗规则。"
+        }
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "不依赖外部充值单号完成充值",
+      "acceptance_criteria": [
+        {
+          "id": "AC-016",
+          "type": "main",
+          "statement": "新充值流程不将外部充值单号作为必填项或发起条件。"
+        },
+        {
+          "id": "AC-017",
+          "type": "main",
+          "statement": "开通或充值时不再需要执行“读取外部充值单→反显外部单据→确认关联”。"
+        },
+        {
+          "id": "AC-018",
+          "type": "main",
+          "statement": "每次充值由系统自动生成内部流水号，并记录租户、充值类型、数量、价格、实际使用时长、实际入账分钟数、调整前后值、操作人、操作时间、原因和状态。"
+        }
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "从右上角查看当前租户使用情况",
+      "acceptance_criteria": [
+        {
+          "id": "AC-019",
+          "type": "main",
+          "statement": "非超级管理员的租户用户登录后，中台顶部右侧提供明确可见的“使用情况”入口。"
+        },
+        {
+          "id": "AC-020",
+          "type": "main",
+          "statement": "打开使用情况后，展示当前租户的有效期起止时间和当前有效状态。"
+        },
+        {
+          "id": "AC-021",
+          "type": "main",
+          "statement": "使用情况将当前租户统一分钟池余额展示为可用分钟数，数值单位为“分钟”，不以金额表示。"
+        },
+        {
+          "id": "AC-022",
+          "type": "main",
+          "statement": "使用明细一级页面按日列出当前租户的通话分钟数消耗，每条至少展示日期和当日消耗分钟数。"
+        },
+        {
+          "id": "AC-023",
+          "type": "exception",
+          "statement": "页面仅返回当前租户的使用数据，不得混入其他租户的有效期、余额或明细。"
+        },
+        {
+          "id": "AC-024",
+          "type": "exception",
+          "statement": "按日明细或任务明细没有数据时展示明确空状态；数据加载失败时给出失败提示和重试入口。"
+        },
+        {
+          "id": "AC-025",
+          "type": "main",
+          "statement": "用户可从一级页面的某日记录进入二级页面，查看该日每个具体任务及其消耗的通话分钟数；任务消耗合计应与当日汇总值一致。"
+        },
+        {
+          "id": "AC-026",
+          "type": "exception",
+          "statement": "超级管理员账号不展示或提供右上角“使用情况”及其明细入口。"
+        }
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "在充值时手工设置使用时长和入账分钟数",
+      "acceptance_criteria": [
+        {
+          "id": "AC-027",
+          "type": "main",
+          "statement": "充值表单的使用时长和入账分钟数均为可编辑字段，充值管理员可在提交前手工修改。"
+        },
+        {
+          "id": "AC-028",
+          "type": "main",
+          "statement": "未手工修改时使用套餐或充值包的默认值；手工修改并成功提交后，以提交的使用时长和入账分钟数作为本次充值生效值。"
+        },
+        {
+          "id": "AC-029",
+          "type": "main",
+          "statement": "充值成功后，系统自动生成内部流水号，并按 AC-018 保存完整充值记录；实际入账分钟数计入统一分钟池，且不依赖外部充值单号。"
+        },
+        {
+          "id": "AC-030",
+          "type": "exception",
+          "statement": "使用时长按天填写，使用时长和入账分钟数均须为大于 0 的整数；任一值偏离套餐默认值时必须填写原因，否则不得提交；满足规则后无需额外审批。"
+        }
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "手工调增或调减租户使用时长与可用分钟数",
+      "acceptance_criteria": [
+        {
+          "id": "AC-031",
+          "type": "main",
+          "statement": "手工调整功能同时支持“调增”和“调减”两个方向，且两个方向均可选择调整使用时长或可用分钟数。"
+        },
+        {
+          "id": "AC-032",
+          "type": "main",
+          "statement": "手工调整不要求输入或关联外部充值单号。"
+        },
+        {
+          "id": "AC-033",
+          "type": "main",
+          "statement": "手工调整成功后立即生成内部调整流水，至少记录租户、调整方向、调整对象、调整值、调整前后值、原因、操作人和生效时间。"
+        },
+        {
+          "id": "AC-034",
+          "type": "exception",
+          "statement": "手工调减不得直接篡改已有任务的冻结记录，且不得将可调整余额或额度减为负数。"
+        },
+        {
+          "id": "AC-035",
+          "type": "exception",
+          "statement": "未选择调整方向、未填写有效调整值或未填写原因时，系统不得提交手工调整。"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SC-001",
+      "name": "维护租户商用/试用标记",
+      "file": "scenarios/SC-001.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-001"
+      ],
+      "ui_surface": "required"
+    },
+    {
+      "id": "SC-002",
+      "name": "为租户开通标准版年包",
+      "file": "scenarios/SC-002.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-002",
+        "US-004",
+        "US-006",
+        "US-008"
+      ],
+      "ui_surface": "required"
+    },
+    {
+      "id": "SC-003",
+      "name": "在服务期内购买话费充值包",
+      "file": "scenarios/SC-003.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-003",
+        "US-004",
+        "US-006",
+        "US-008"
+      ],
+      "ui_surface": "required"
+    },
+    {
+      "id": "SC-004",
+      "name": "冻结、释放并结算通讯额度",
+      "file": "scenarios/SC-004.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-004",
+        "US-005"
+      ],
+      "ui_surface": "not_required"
+    },
+    {
+      "id": "SC-005",
+      "name": "充值管理员查看套餐、额度与内部充值记录",
+      "file": "scenarios/SC-005.json",
+      "priority": "P1",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-001",
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005",
+        "US-006",
+        "US-008",
+        "US-009"
+      ],
+      "ui_surface": "required"
+    },
+    {
+      "id": "SC-006",
+      "name": "读取并关联外部充值单",
+      "file": "scenarios/SC-006.json",
+      "priority": "P0",
+      "scope": "out_of_scope",
+      "status": "excluded_by_requirement",
+      "source_story_ids": [
+        "US-006"
+      ],
+      "ui_surface": "not_required"
+    },
+    {
+      "id": "SC-007",
+      "name": "按商用/试用实施差异化计费",
+      "file": "scenarios/SC-007.json",
+      "priority": "P1",
+      "scope": "out_of_scope",
+      "status": "excluded_by_requirement",
+      "source_story_ids": [
+        "US-001"
+      ],
+      "ui_surface": "not_required"
+    },
+    {
+      "id": "SC-008",
+      "name": "租户用户从右上角查看当前租户用量及按日/任务明细",
+      "file": "scenarios/SC-008.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-004",
+        "US-007"
+      ],
+      "ui_surface": "required"
+    },
+    {
+      "id": "SC-009",
+      "name": "充值管理员手工调增或调减租户使用时长/可用分钟数",
+      "file": "scenarios/SC-009.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-004",
+        "US-005",
+        "US-009"
+      ],
+      "ui_surface": "required"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "sequences": [
+    {
+      "id": "SEQ-002",
+      "scenario_id": "SC-002",
+      "name": "超级管理员按起止时间开通标准版服务时序",
+      "file": "sequences/SEQ-002.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-003",
+      "scenario_id": "SC-003",
+      "name": "在有效服务期内补充话费分钟时序",
+      "file": "sequences/SEQ-003.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-005",
+      "scenario_id": "SC-005",
+      "name": "按真实操作账号核对充值与调整流水时序",
+      "file": "sequences/SEQ-005.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-008",
+      "scenario_id": "SC-008",
+      "name": "查看当前租户服务期与无模型字段的按日及任务消耗时序",
+      "file": "sequences/SEQ-008.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-009",
+      "scenario_id": "SC-009",
+      "name": "按原时长输入方式调增调减服务期或可用分钟时序",
+      "file": "sequences/SEQ-009.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-010",
+      "scenario_id": "SC-010",
+      "name": "超级管理员按起止时间开通试用服务时序",
+      "file": "sequences/SEQ-010.json",
+      "status": "confirmed_business_design"
+    },
+    {
+      "id": "SEQ-011",
+      "scenario_id": "SC-011",
+      "name": "按业务标记、服务状态和组织类型定位租户时序",
+      "file": "sequences/SEQ-011.json",
+      "status": "confirmed_business_design"
+    }
+  ]
+}

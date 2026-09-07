@@ -26,6 +26,8 @@
   var root = script && script.src
     ? new URL('../', script.src)
     : new URL('./', window.location.href);
+
+  function initialize(includeInteractionDoc) {
   var pathname = window.location.pathname.toLowerCase();
   var hostKey = pathname.indexOf('/docs/') >= 0
     ? 'docs'
@@ -38,11 +40,17 @@
           : 'prototype';
   var items = [
     { key: 'prototype', label: '原型页面', href: new URL('index.html', root).href },
-    { key: 'docs', label: '说明文档', href: new URL('docs/interaction.html', root).href },
     { key: 'business-flow', label: '业务流程图', href: new URL('flowcharts/business-process.html', root).href },
     { key: 'sequence-flow', label: '时序交互图', href: new URL('flowcharts/sequence-interaction.html', root).href },
     { key: 'related-systems', label: '关联系统展示', href: new URL('related-systems/index.html', root).href }
   ];
+  if (includeInteractionDoc) {
+    items.splice(1, 0, {
+      key: 'docs',
+      label: '说明文档',
+      href: new URL('docs/interaction.html', root).href
+    });
+  }
   var itemMap = {};
   items.forEach(function (item) { itemMap[item.key] = item; });
 
@@ -114,7 +122,7 @@
   }
 
   function setView(key, updateHistory) {
-    if (!itemMap[key]) key = hostKey;
+    if (!itemMap[key]) key = itemMap[hostKey] ? hostKey : 'prototype';
     updateActive(key);
 
     if (key === hostKey) {
@@ -161,4 +169,15 @@
 
   var initialMatch = window.location.hash.match(/^#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)$/);
   setView(initialMatch ? initialMatch[1] : hostKey, false);
+  }
+
+  fetch(new URL('config/workflow.json', root), { cache: 'no-store' })
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (workflow) {
+      var iteration = workflow && workflow.currentIteration;
+      var requested = iteration && iteration.requestedDeliverables;
+      return Boolean(requested && requested.interactionDoc === true);
+    })
+    .catch(function () { return false; })
+    .then(initialize);
 })();

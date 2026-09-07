@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime
 from html.parser import HTMLParser
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def trusted_control_config_root() -> Path | None:
@@ -64,13 +64,13 @@ DEFAULT_REQUIRED_PATHS = [
     "js/nav.js",
     "mock/data.js",
     "docs/decisions.md",
-    "docs/interaction.html",
     "flowcharts/business-process.html",
     "flowcharts/sequence-interaction.html",
     "related-systems/index.html",
     "memory/project.md",
     "memory/project-startup-plan.md",
     "memory/business-rules.md",
+    "memory/feature-list.md",
     "memory/source-materials.md",
     "memory/field-map.md",
     "memory/project-structure.md",
@@ -82,17 +82,14 @@ DEFAULT_REQUIRED_PATHS = [
     "memory/stage-log.md",
     "memory/circuit-state.json",
     "memory/change-log.md",
-    "memory/annotation-prompt.md",
-    "memory/annotation-coverage.md",
     "memory/open-items.md",
     "config/nav.json",
     "config/workflow.json",
     "config/project.json",
-    "annotations/annotation-runtime.js",
-    "annotations/annotation.css",
-    "annotations/annotations.js",
+    "config/requirement-analysis.json",
     "tools/loop_run.py",
     "tools/loop_preflight.py",
+    "tools/import_analysis.py",
 ]
 
 DEFAULT_CONTENT_REQUIRED_BY_STAGE = {
@@ -117,6 +114,7 @@ DEFAULT_CONTENT_REQUIRED_BY_STAGE = {
         "memory/project.md",
         "memory/project-startup-plan.md",
         "memory/business-rules.md",
+        "memory/feature-list.md",
         "memory/source-materials.md",
         "memory/field-map.md",
         "memory/project-structure.md",
@@ -136,7 +134,6 @@ DEFAULT_CONTENT_REQUIRED_BY_STAGE = {
         "memory/verification-log.md",
     ],
     "final": [
-        "docs/interaction.html",
         "flowcharts/business-process.html",
         "flowcharts/sequence-interaction.html",
         "related-systems/index.html",
@@ -144,6 +141,7 @@ DEFAULT_CONTENT_REQUIRED_BY_STAGE = {
         "memory/project-startup-plan.md",
         "memory/source-materials.md",
         "memory/business-rules.md",
+        "memory/feature-list.md",
         "memory/field-map.md",
         "memory/task-plan.md",
         "memory/execution-steps.md",
@@ -151,9 +149,6 @@ DEFAULT_CONTENT_REQUIRED_BY_STAGE = {
         "memory/change-log.md",
         "memory/verification-log.md",
         "memory/stage-log.md",
-        "memory/annotation-prompt.md",
-        "memory/annotation-coverage.md",
-        "annotations/annotations.js",
     ],
 }
 
@@ -209,7 +204,6 @@ STARTUP_PLAN_REQUIRED_SECTIONS = [
     "## 非本期范围",
     "## UI 风格",
     "## 参考资料",
-    "## LLM WIKI 调用计划",
     "## 数据和字段来源",
     "## 整体页面结构",
     "## 核心流程",
@@ -221,6 +215,7 @@ CLAUDE_REQUIRED_MARKERS = [
     "@memory/project.md",
     "@memory/project-startup-plan.md",
     "@memory/business-rules.md",
+    "@memory/feature-list.md",
     "@memory/source-materials.md",
     "@memory/open-items.md",
     "## Loop 阶段预检",
@@ -240,6 +235,7 @@ DEFAULT_MIN_CONTENT_CHARS = {
     "memory/project.md": 240,
     "memory/project-startup-plan.md": 600,
     "memory/business-rules.md": 160,
+    "memory/feature-list.md": 180,
     "memory/source-materials.md": 160,
     "memory/field-map.md": 160,
     "memory/project-structure.md": 120,
@@ -256,6 +252,23 @@ DEFAULT_MIN_CONTENT_CHARS = {
     "flowcharts/business-process.html": 240,
     "flowcharts/sequence-interaction.html": 240,
     "related-systems/index.html": 160,
+}
+
+DEFAULT_OPTIONAL_DELIVERABLES = {
+    "interactionDoc": {
+        "required_at": "final",
+        "paths": ["docs/interaction.html"],
+    },
+    "annotations": {
+        "required_at": "final",
+        "paths": [
+            "memory/annotation-prompt.md",
+            "memory/annotation-coverage.md",
+            "annotations/annotation-runtime.js",
+            "annotations/annotation.css",
+            "annotations/annotations.js",
+        ],
+    },
 }
 
 DEFAULT_REQUIRED_STAGE_LOGS_BY_STAGE = {
@@ -277,6 +290,9 @@ CONTENT_REQUIRED_BY_STAGE = ARTIFACT_CONFIG.get(
     "content_required_by_stage", DEFAULT_CONTENT_REQUIRED_BY_STAGE
 )
 MIN_CONTENT_CHARS = ARTIFACT_CONFIG.get("min_content_chars", DEFAULT_MIN_CONTENT_CHARS)
+OPTIONAL_DELIVERABLES = ARTIFACT_CONFIG.get(
+    "optional_deliverables", DEFAULT_OPTIONAL_DELIVERABLES
+)
 REQUIRED_STAGE_LOGS_BY_STAGE = ARTIFACT_CONFIG.get(
     "required_stage_logs_by_stage", DEFAULT_REQUIRED_STAGE_LOGS_BY_STAGE
 )
@@ -295,6 +311,27 @@ DELIVERY_POLLUTION_PATHS = [
     "playwright-report",
     "test-results",
 ]
+
+ANALYSIS_CONTRACT = {"name": "requirement-analysis-to-prototype", "version": "1.0"}
+ANALYSIS_REQUIRED_ENTRYPOINTS = {
+    "normalized_user_stories",
+    "scenario_index",
+    "sequence_index",
+    "interface_index",
+    "project_facts",
+    "business_rules",
+    "feature_list",
+    "page_index",
+    "traceability",
+    "open_items",
+    "verification_report",
+    "business_scenario_atlas",
+    "interaction_sequence_atlas",
+    "interface_verification_matrix",
+    "product_baseline",
+    "feature_list_view",
+    "page_planning",
+}
 
 
 def read_text(path: Path) -> str:
@@ -320,6 +357,298 @@ def load_json_silent(path: Path) -> dict:
         return {}
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def canonical_hash(value: object) -> str:
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def safe_analysis_path(root: Path, raw: object) -> Path | None:
+    if not isinstance(raw, str) or not raw or "\\" in raw or "\x00" in raw:
+        return None
+    relative = PurePosixPath(raw)
+    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+        return None
+    candidate = (root / relative.as_posix()).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None
+    return candidate
+
+
+def imported_analysis_metadata(target: Path) -> dict:
+    return load_json_silent(target / "memory" / "requirement-analysis-baseline.json")
+
+
+def derive_analysis_id_catalog(root: Path, handoff: dict, errors: list[str]) -> dict[str, list[str]]:
+    entrypoints = handoff.get("entrypoints") if isinstance(handoff.get("entrypoints"), dict) else {}
+
+    def records(name: str, key: str) -> list[dict]:
+        entry = entrypoints.get(name)
+        path = safe_analysis_path(root, entry.get("path") if isinstance(entry, dict) else None)
+        if path is None or not path.is_file():
+            return []
+        data = load_json(path, errors)
+        values = data.get(key)
+        return [item for item in values if isinstance(item, dict)] if isinstance(values, list) else []
+
+    stories = records("normalized_user_stories", "user_stories")
+    scenarios = records("scenario_index", "scenarios")
+    sequences = records("sequence_index", "sequences")
+    interfaces = records("interface_index", "interfaces")
+    features = records("feature_list", "features")
+    pages = records("page_index", "pages")
+
+    def ids(items: list[dict]) -> list[str]:
+        return sorted({str(item["id"]) for item in items if item.get("id")})
+
+    acceptance_ids = sorted({
+            str(criteria["id"])
+            for story in stories
+            for criteria in story.get("acceptance_criteria", [])
+            if isinstance(criteria, dict) and criteria.get("id")
+        })
+    in_scope_stories = [story for story in stories if story.get("status", "in_scope") == "in_scope"]
+    required_acceptance_ids = sorted({
+        str(criteria["id"])
+        for story in in_scope_stories
+        for criteria in story.get("acceptance_criteria", [])
+        if isinstance(criteria, dict) and criteria.get("id")
+    })
+    return {
+        "user_story_ids": ids(stories),
+        "in_scope_user_story_ids": ids(in_scope_stories),
+        "acceptance_ids": acceptance_ids,
+        "required_acceptance_ids": required_acceptance_ids,
+        "scenario_ids": ids(scenarios),
+        "in_scope_scenario_ids": ids([item for item in scenarios if item.get("scope", "in_scope") == "in_scope"]),
+        "sequence_ids": ids(sequences),
+        "interface_ids": ids(interfaces),
+        "feature_ids": ids(features),
+        "page_ids": ids(pages),
+        "action_ids": sorted({
+            str(action["id"])
+            for page in pages
+            for action in page.get("actions", [])
+            if isinstance(action, dict) and action.get("id")
+        }),
+    }
+
+
+def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[str]) -> None:
+    """Re-verify a frozen analysis package and its prototype-side binding."""
+    config_path = target / "config" / "requirement-analysis.json"
+    config = load_json(config_path, errors)
+    if not config:
+        return
+    mode = config.get("mode")
+    if mode == "none":
+        return
+    if mode != "imported":
+        errors.append("需求分析配置 mode 只允许 none 或 imported")
+        return
+    if config.get("schemaVersion") != 1:
+        errors.append("需求分析导入配置 schemaVersion 必须为 1")
+    if config.get("status") != "verified":
+        errors.append("需求分析导入配置必须标记为 verified")
+    baseline_root = safe_analysis_path(target, config.get("baselineRoot"))
+    if baseline_root is None:
+        errors.append("需求分析 baselineRoot 不是安全的项目内相对路径")
+        return
+    if not baseline_root.is_dir():
+        errors.append(f"需求分析基线目录不存在：{config.get('baselineRoot')}")
+        return
+    manifest_path = baseline_root / "delivery-manifest.json"
+    handoff_path = baseline_root / "prototype-handoff.json"
+    if manifest_path.is_symlink() or handoff_path.is_symlink():
+        errors.append("需求分析基线不允许用符号链接替代 manifest 或 handoff")
+        return
+    manifest = load_json(manifest_path, errors)
+    handoff = load_json(handoff_path, errors)
+    if not manifest or not handoff:
+        return
+    manifest_hash = sha256_file(manifest_path)
+    if config.get("manifestSha256") != manifest_hash:
+        errors.append("需求分析基线 manifest SHA-256 与导入配置不一致，冻结事实已漂移")
+    if manifest.get("schema_version") != "1.1":
+        errors.append("需求分析 delivery-manifest.json schema_version 必须为 1.1")
+    if manifest.get("handoff_contract") != ANALYSIS_CONTRACT:
+        errors.append("需求分析交付清单的 handoff_contract 不受支持")
+    if handoff.get("schema_version") != "1.0" or handoff.get("contract") != ANALYSIS_CONTRACT:
+        errors.append("需求分析 prototype-handoff.json 契约不受支持")
+    if config.get("handoffContract") != ANALYSIS_CONTRACT:
+        errors.append("原型侧记录的需求分析交接契约不一致")
+
+    baseline = handoff.get("baseline") if isinstance(handoff.get("baseline"), dict) else {}
+    if config.get("baselineId") != baseline.get("id") or manifest.get("baseline_id") != baseline.get("id"):
+        errors.append("需求分析 baseline ID 在配置、manifest 与 handoff 之间不一致")
+    if config.get("baselineFingerprint") != baseline.get("fingerprint") or manifest.get("baseline_fingerprint") != baseline.get("fingerprint"):
+        errors.append("需求分析 baseline fingerprint 在配置、manifest 与 handoff 之间不一致")
+    gates = handoff.get("gates") if isinstance(handoff.get("gates"), dict) else {}
+    for gate_id in ("G1", "G2", "G3"):
+        if not isinstance(gates.get(gate_id), dict) or gates[gate_id].get("status") != "approved":
+            errors.append(f"需求分析冻结基线的 {gate_id} 未批准")
+    verification = handoff.get("verification") if isinstance(handoff.get("verification"), dict) else {}
+    if verification.get("status") != "pass" or manifest.get("verification_status") != "pass":
+        errors.append("需求分析冻结基线的全局核验未通过")
+
+    entries = manifest.get("files")
+    if not isinstance(entries, list) or not entries:
+        errors.append("需求分析 manifest.files 必须是非空数组")
+        return
+    seen: set[str] = set()
+    normalized: list[dict[str, object]] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            errors.append("需求分析 manifest.files[] 存在非对象条目")
+            continue
+        raw = entry.get("path")
+        path = safe_analysis_path(baseline_root, raw)
+        relative = str(raw or "")
+        if path is None:
+            errors.append(f"需求分析 manifest 包含不安全路径：{relative!r}")
+            continue
+        if relative in seen:
+            errors.append(f"需求分析 manifest 包含重复路径：{relative}")
+            continue
+        seen.add(relative)
+        if path.is_symlink():
+            errors.append(f"需求分析冻结文件不允许是符号链接：{relative}")
+            continue
+        if not path.is_file():
+            errors.append(f"需求分析冻结文件缺失：{relative}")
+            continue
+        expected_bytes = entry.get("bytes")
+        expected_hash = str(entry.get("sha256") or "")
+        if not isinstance(expected_bytes, int) or path.stat().st_size != expected_bytes:
+            errors.append(f"需求分析冻结文件大小已变化：{relative}")
+        actual_hash = sha256_file(path)
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or actual_hash != expected_hash:
+            errors.append(f"需求分析冻结文件 SHA-256 已变化：{relative}")
+        normalized.append({"path": relative, "bytes": expected_bytes, "sha256": expected_hash})
+
+    if "prototype-handoff.json" not in seen:
+        errors.append("需求分析 manifest 未包含 prototype-handoff.json")
+    entrypoints = handoff.get("entrypoints") if isinstance(handoff.get("entrypoints"), dict) else {}
+    workflow_version = handoff.get("analysis_workflow_version")
+    workflow_invalid = workflow_version is not None and workflow_version != "stories-flows-interfaces-sequences-pages-features@1"
+    if workflow_invalid:
+        errors.append("不支持的需求分析生成顺序版本")
+    required = ANALYSIS_REQUIRED_ENTRYPOINTS | ({"page_structure_atlas"} if workflow_version else set())
+    missing = required - set(entrypoints)
+    if missing:
+        errors.append("需求分析 handoff 缺少必要入口：" + ", ".join(sorted(missing)))
+    input_boundary_invalid = bool(missing) or workflow_invalid
+    for name, entry in entrypoints.items():
+        if not isinstance(entry, dict) or str(entry.get("path") or "") not in seen:
+            errors.append(f"需求分析 handoff 入口未受 manifest 保护：{name}")
+            input_boundary_invalid = True
+        elif name in (required | {"page_structure_atlas"}) and str(entry.get("path") or "").startswith("inputs/"):
+            errors.append(f"原始输入不能作为原型事实/视图入口：{name}；请回到需求分析 Loop 冻结结论")
+            input_boundary_invalid = True
+        elif name == "source_index" and entry.get("role") != "provenance_only":
+            errors.append("source_index 只能作为 provenance_only 来源元数据入口")
+            input_boundary_invalid = True
+    consumer_rules = handoff.get("consumer_rules", {})
+    if not isinstance(consumer_rules, dict):
+        errors.append("consumer_rules 必须为对象")
+        input_boundary_invalid = True
+    else:
+        if consumer_rules.get("llm_wiki_consumed_by", "requirement-analysis-loop") != "requirement-analysis-loop":
+            errors.append("LLM Wiki 只能由需求分析 Loop 消费")
+            input_boundary_invalid = True
+        if consumer_rules.get("raw_inputs_are_audit_only", True) is not True:
+            errors.append("原始输入只能作为审计证据，不能供原型重新提取事实")
+            input_boundary_invalid = True
+    if input_boundary_invalid:
+        return
+
+    derived_catalog = derive_analysis_id_catalog(baseline_root, handoff, errors)
+    if handoff.get("id_catalog") != derived_catalog:
+        errors.append("需求分析 handoff 的 id_catalog 与冻结事实文件不一致")
+    for key, prefix in (("required_acceptance_ids", "AC"), ("feature_ids", "FUNC"), ("page_ids", "PAGE"), ("action_ids", "ACTION")):
+        values = derived_catalog[key]
+        if key in {"required_acceptance_ids", "feature_ids"} and not values:
+            errors.append(f"需求分析基线缺少必要 ID：{key}")
+        elif any(not re.fullmatch(rf"{prefix}-\d{{3,}}", value) for value in values):
+            errors.append(f"需求分析基线包含非法 {prefix} ID")
+
+    semantic = sorted(
+        (entry for entry in normalized if entry["path"] != "prototype-handoff.json"),
+        key=lambda entry: str(entry["path"]),
+    )
+    expected_fingerprint = canonical_hash({"project": handoff.get("project", {}), "files": semantic})
+    if baseline.get("fingerprint") != expected_fingerprint:
+        errors.append("需求分析 baseline fingerprint 无法由当前冻结文件重算")
+
+    workflow = load_json_silent(target / "config" / "workflow.json")
+    iteration = workflow.get("currentIteration") if isinstance(workflow.get("currentIteration"), dict) else {}
+    if iteration.get("approvedRequirementAnalysisManifestSha256") != manifest_hash:
+        errors.append("S2 PM 计划批准记录未绑定当前需求分析 manifest SHA-256")
+    if iteration.get("planApprovalVersion") != "plan-approval-v2-analysis":
+        errors.append("导入需求分析基线时计划审批版本必须为 plan-approval-v2-analysis")
+    frozen = workflow.get("frozenArtifacts") if isinstance(workflow.get("frozenArtifacts"), dict) else {}
+    freeze = frozen.get("requirement-analysis:manifest") if isinstance(frozen.get("requirement-analysis:manifest"), dict) else {}
+    if freeze.get("sha256") != manifest_hash:
+        errors.append("需求分析 manifest 未在 S2 frozenArtifacts 中冻结")
+
+    if stage in {"s4", "s6", "s7", "s8", "s9", "final"}:
+        metadata_path = target / "memory" / "requirement-analysis-baseline.json"
+        metadata = load_json(metadata_path, errors)
+        if config.get("materializedManifestSha256") != manifest_hash or not config.get("materializedAt"):
+            errors.append("需求分析冻结事实尚未在 S3 完成物化")
+        if metadata:
+            if metadata.get("manifestSha256") != manifest_hash:
+                errors.append("原型记忆中的需求分析 manifest SHA-256 不一致")
+            if metadata.get("baselineFingerprint") != baseline.get("fingerprint"):
+                errors.append("原型记忆中的需求分析 baseline fingerprint 不一致")
+            feature_path = target / "memory" / "feature-list.md"
+            if feature_path.is_file() and metadata.get("featureListSha256") != sha256_file(feature_path):
+                errors.append("原型功能清单已偏离 S3 从冻结基线物化的事实")
+            expected_metadata = {
+                "acceptanceIds": derived_catalog["acceptance_ids"],
+                "requiredAcceptanceIds": derived_catalog["required_acceptance_ids"],
+                "featureIds": derived_catalog["feature_ids"],
+                "pageIds": derived_catalog["page_ids"],
+                "actionIds": derived_catalog["action_ids"],
+                "scenarioIds": derived_catalog["scenario_ids"],
+                "sequenceIds": derived_catalog["sequence_ids"],
+                "interfaceIds": derived_catalog["interface_ids"],
+            }
+            for key, expected in expected_metadata.items():
+                if metadata.get(key) != expected:
+                    errors.append(f"原型记忆中的需求分析 ID 目录不一致：{key}")
+            required_ids = sorted(
+                set(derived_catalog["required_acceptance_ids"])
+                | set(derived_catalog["feature_ids"])
+                | set(derived_catalog["page_ids"])
+                | set(derived_catalog["action_ids"])
+            )
+            if metadata.get("requiredSourceIds") != required_ids:
+                errors.append("原型记忆中的 requiredSourceIds 与冻结 AC/FUNC/PAGE/ACTION 不一致")
+
+    if stage in {"s8", "s9", "final"}:
+        publication = config.get("diagramPublication") if isinstance(config.get("diagramPublication"), dict) else {}
+        if publication.get("manifestSha256") != manifest_hash or publication.get("mode") != "reuse-with-provenance-adapter":
+            errors.append("业务流程图和时序图尚未按冻结 HTML 图集完成来源适配发布")
+        for relative in ("flowcharts/business-process.html", "flowcharts/sequence-interaction.html"):
+            path = target / relative
+            if path.exists():
+                text = read_text(path)
+                if f'name="requirement-analysis-baseline" content="{baseline.get("id")}"' not in text:
+                    errors.append(f"交付图缺少需求分析 baseline 来源标识：{relative}")
+                if f'name="requirement-analysis-fingerprint" content="{baseline.get("fingerprint")}"' not in text:
+                    errors.append(f"交付图缺少需求分析 fingerprint 来源标识：{relative}")
+
+
 def project_record_salt(target: Path) -> str:
     for relative_path in [Path("config/project.json"), Path("config/workflow.json")]:
         data = load_json_silent(target / relative_path)
@@ -343,17 +672,19 @@ def expected_plan_approval_id(target: Path, iteration: dict) -> str:
     claude = target / "CLAUDE.md"
     startup_hash = hashlib.sha256(startup.read_bytes()).hexdigest() if startup.exists() else ""
     claude_hash = hashlib.sha256(claude.read_bytes()).hexdigest() if claude.exists() else ""
-    payload = ":".join(
-        [
-            project_record_salt(target),
-            str(iteration.get("name") or ""),
-            str(iteration.get("pmApprovedAt") or ""),
-            str(iteration.get("pmApprovedBy") or ""),
-            str(iteration.get("pmApprovalEvidence") or ""),
-            startup_hash,
-            claude_hash,
-        ]
-    )
+    parts = [
+        project_record_salt(target),
+        str(iteration.get("name") or ""),
+        str(iteration.get("pmApprovedAt") or ""),
+        str(iteration.get("pmApprovedBy") or ""),
+        str(iteration.get("pmApprovalEvidence") or ""),
+        startup_hash,
+        claude_hash,
+    ]
+    analysis = load_json_silent(target / "config" / "requirement-analysis.json")
+    if analysis.get("mode") == "imported" and analysis.get("manifestSha256"):
+        parts.extend(["requirement-analysis", str(analysis["manifestSha256"])])
+    payload = ":".join(parts)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -368,11 +699,26 @@ def is_empty_or_placeholder(path: Path) -> bool:
         # must have at least one well-formed SRC-\d+ row in a markdown table.
         if any(re.match(r"^SRC-\d+$", cells[0]) for cells in markdown_table_rows(path, 6)):
             return False
-    meaningful_lines = [
-        line.strip()
-        for line in text.splitlines()
-        if line.strip() and not line.strip().startswith(("#", ">", "---", "|"))
-    ]
+    meaningful_lines: list[str] = []
+    table_has_separator = False
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            table_has_separator = False
+            continue
+        if line.startswith(("#", ">", "---")):
+            table_has_separator = False
+            continue
+        if line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if is_markdown_table_separator(cells):
+                table_has_separator = True
+                continue
+            if table_has_separator:
+                meaningful_lines.append(line)
+            continue
+        table_has_separator = False
+        meaningful_lines.append(line)
     if not meaningful_lines:
         return True
     # Use regex patterns instead of substring matching to avoid false positives
@@ -424,6 +770,31 @@ def strict_bool(value: object) -> bool:
     return value is True
 
 
+def requested_deliverables(target: Path, errors: list[str] | None = None) -> dict[str, bool]:
+    """Read explicit optional-deliverable flags; absent legacy flags default to false."""
+    workflow = load_json_silent(target / "config" / "workflow.json")
+    iteration = workflow.get("currentIteration")
+    raw = iteration.get("requestedDeliverables") if isinstance(iteration, dict) else None
+    if raw is None:
+        return {"interactionDoc": False, "annotations": False}
+    if not isinstance(raw, dict):
+        if errors is not None:
+            errors.append("currentIteration.requestedDeliverables 必须是对象")
+        return {"interactionDoc": False, "annotations": False}
+    result: dict[str, bool] = {}
+    for key in ("interactionDoc", "annotations"):
+        value = raw.get(key)
+        if not isinstance(value, bool):
+            if errors is not None:
+                errors.append(
+                    f"可选交付开关必须是布尔值：currentIteration.requestedDeliverables.{key}"
+                )
+            result[key] = False
+        else:
+            result[key] = value
+    return result
+
+
 def value_is_iso_timestamp(value: object) -> bool:
     if not isinstance(value, str) or not value.strip():
         return False
@@ -438,6 +809,33 @@ def check_required_paths(target: Path, errors: list[str]) -> None:
     for relative in REQUIRED_PATHS:
         if not (target / relative).exists():
             errors.append(f"缺失标准文件：{relative}")
+
+
+def check_optional_deliverable_paths(target: Path, stage: str, errors: list[str]) -> None:
+    if stage != "final":
+        return
+    requested = requested_deliverables(target, errors)
+    for key, enabled in requested.items():
+        if not enabled:
+            continue
+        spec = OPTIONAL_DELIVERABLES.get(key, {})
+        paths = spec.get("paths", []) if isinstance(spec, dict) else []
+        for relative in paths:
+            path = target / str(relative)
+            if not path.exists():
+                errors.append(f"已明确请求可选交付 {key}，但缺失文件：{relative}")
+                continue
+            if str(relative) in {
+                "docs/interaction.html",
+                "memory/annotation-prompt.md",
+                "memory/annotation-coverage.md",
+            }:
+                text = read_text(path)
+                if is_empty_or_placeholder(path) or contains_unresolved_placeholder(text):
+                    errors.append(f"已明确请求可选交付 {key}，但文件仍为空或含占位：{relative}")
+                min_chars = MIN_CONTENT_CHARS.get(str(relative))
+                if min_chars and len(text.strip()) < min_chars:
+                    errors.append(f"已明确请求可选交付 {key}，但文件内容过短：{relative}")
 
 
 def check_content(target: Path, stage: str, errors: list[str]) -> None:
@@ -459,6 +857,7 @@ def check_workflow_state(target: Path, stage: str, errors: list[str], completing
     workflow = load_json(target / "config" / "workflow.json", errors)
     if not workflow:
         return
+    requested_deliverables(target, errors)
     iteration = workflow.get("currentIteration", {})
     gates = workflow.get("gates", {})
     if stage in {"s4", "s6", "s7", "s8", "s9", "final"}:
@@ -485,6 +884,13 @@ def check_workflow_state(target: Path, stage: str, errors: list[str], completing
         ]:
             if not str(iteration.get(key) or "").strip():
                 errors.append(f"计划门禁缺少显式审批字段：currentIteration.{key}")
+        analysis = load_json_silent(target / "config" / "requirement-analysis.json")
+        if analysis.get("mode") == "imported":
+            manifest_hash = str(analysis.get("manifestSha256") or "")
+            if iteration.get("approvedRequirementAnalysisManifestSha256") != manifest_hash:
+                errors.append("计划门禁未绑定需求分析 manifest：currentIteration.approvedRequirementAnalysisManifestSha256")
+            if iteration.get("planApprovalVersion") != "plan-approval-v2-analysis":
+                errors.append("导入需求分析基线时 planApprovalVersion 必须为 plan-approval-v2-analysis")
         startup = target / "memory" / "project-startup-plan.md"
         claude = target / "CLAUDE.md"
         if startup.exists() and iteration.get("approvedStartupPlanSha256") != hashlib.sha256(startup.read_bytes()).hexdigest():
@@ -629,12 +1035,82 @@ def markdown_table_rows(path: Path, min_cells: int) -> list[list[str]]:
             continue
         if fence_depth > 0:
             continue
-        if not line.startswith("|") or "---" in line:
+        if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if is_markdown_table_separator(cells):
+            continue
         if len(cells) >= min_cells:
             rows.append(cells)
     return rows
+
+
+def is_markdown_table_separator(cells: list[str]) -> bool:
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells)
+
+
+def feature_rows(target: Path) -> list[dict[str, str]]:
+    path = target / "memory" / "feature-list.md"
+    headers: list[str] = []
+    rows: list[dict[str, str]] = []
+    for cells in markdown_table_rows(path, 9):
+        first = cells[0].strip().lower()
+        if first in {"feature id", "function id", "功能 id", "功能编号"}:
+            headers = [cell.strip().lower() for cell in cells]
+            continue
+        if not re.fullmatch(r"FUNC-\d{3,}", cells[0]):
+            continue
+        by_header = {header: cells[index] if index < len(cells) else "" for index, header in enumerate(headers)}
+
+        def pick(*names: str, fallback: int) -> str:
+            for name in names:
+                value = by_header.get(name.lower())
+                if value is not None:
+                    return value
+            return cells[fallback] if fallback < len(cells) else ""
+
+        rows.append({
+            "id": cells[0],
+            "version": pick("version", "版本", fallback=1),
+            "module_l1": pick("一级模块", "module l1", "module_l1", fallback=2),
+            "module_l2": pick("二级模块", "module l2", "module_l2", fallback=3),
+            "module_l3": pick("三级模块", "module l3", "module_l3", fallback=4),
+            "name": pick("功能名称", "name", "feature name", fallback=5),
+            "description": pick("功能说明", "description", "feature description", fallback=6),
+            "notes": pick("备注", "notes", fallback=7),
+            "change_type": pick("修改类型", "change type", "change_type", fallback=8),
+        })
+    return rows
+
+
+def check_feature_list(target: Path, stage: str, errors: list[str]) -> None:
+    if stage not in {"s6", "s7", "s8", "s9", "final"}:
+        return
+    rows = feature_rows(target)
+    if not rows:
+        errors.append("功能清单缺少有效 FUNC-* 行：memory/feature-list.md")
+        return
+    seen: set[str] = set()
+    allowed_changes = {"new", "iteration", "新增", "迭代"}
+    for row in rows:
+        feature_id = row["id"]
+        if feature_id in seen:
+            errors.append(f"功能清单存在重复 ID：{feature_id}")
+        seen.add(feature_id)
+        for key in ("version", "module_l1", "module_l2", "name", "description"):
+            if value_is_empty(row[key]) or contains_unresolved_placeholder(row[key]):
+                errors.append(f"功能清单 {feature_id} 缺少有效字段：{key}")
+        if row["change_type"].strip().lower() not in {value.lower() for value in allowed_changes}:
+            errors.append(f"功能清单 {feature_id} 修改类型只允许新增/迭代：{row['change_type']}")
+    analysis = load_json_silent(target / "config" / "requirement-analysis.json")
+    if analysis.get("mode") == "imported":
+        expected = set(imported_analysis_metadata(target).get("featureIds", []))
+        if seen != expected:
+            errors.append(
+                "原型功能清单 FUNC-* 与冻结需求分析基线不一致："
+                f"missing={', '.join(sorted(expected - seen)) or 'none'}; "
+                f"extra={', '.join(sorted(seen - expected)) or 'none'}"
+            )
 
 
 def source_material_ids(target: Path) -> set[str]:
@@ -720,16 +1196,18 @@ def check_field_map(target: Path, stage: str, errors: list[str]) -> None:
             errors.append(f"字段映射 Source ID 必须引用 SRC-*：{row['field_id']}")
         elif row["source_id"] not in source_ids:
             errors.append(f"字段映射引用了不存在的 Source ID：{row['field_id']} -> {row['source_id']}")
-        for key in [
+        required_keys = [
             "page_area",
             "data_field",
             "display_name",
             "business_definition",
             "value_logic",
             "display_format",
-            "annotation_point",
             "used_in",
-        ]:
+        ]
+        if requested_deliverables(target)["annotations"]:
+            required_keys.append("annotation_point")
+        for key in required_keys:
             if value_is_empty(row[key]) or contains_unresolved_placeholder(row[key]):
                 errors.append(f"字段映射 {row['field_id']} 缺少有效字段：{key}")
         if row["business_definition"].strip() == row["display_name"].strip():
@@ -1017,12 +1495,19 @@ def check_execution_step_format(target: Path, stage: str, errors: list[str]) -> 
         "Acceptance/验收": ["### Acceptance", "### 验收"],
         "Verification/验证": ["### Verification", "### 验证"],
         "Verification Skill/验证技能": ["### Verification Skill", "### 验证技能"],
-        "Annotation Impact/标注影响": ["### Annotation Impact", "### 标注影响"],
     }
+    annotations_requested = requested_deliverables(target)["annotations"]
+    if annotations_requested:
+        required_sections["Annotation Impact/标注影响"] = [
+            "### Annotation Impact",
+            "### 标注影响",
+        ]
     for step_id, block in blocks:
         for label, markers in required_sections.items():
             if not any(marker.lower() in block.lower() for marker in markers):
                 errors.append(f"执行步骤 {step_id} 缺少必需字段：{label}")
+        if not annotations_requested:
+            continue
         required_match = re.search(
             r"annotation-required\s*:\s*(yes|no)",
             block,
@@ -1055,9 +1540,11 @@ def acceptance_rows(target: Path) -> list[dict[str, str]]:
             continue
         if fence_depth > 0:
             continue
-        if not line.startswith("|") or "---" in line:
+        if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if is_markdown_table_separator(cells):
+            continue
         if len(cells) < 5 or cells[0].lower() in {"requirement id", "需求 id"}:
             continue
         rows.append(
@@ -1068,6 +1555,7 @@ def acceptance_rows(target: Path) -> list[dict[str, str]]:
                 "verification": cells[3],
                 "status": cells[4],
                 "reason": cells[5] if len(cells) > 5 else "",
+                "source_ids": cells[6] if len(cells) > 6 else "",
             }
         )
     return rows
@@ -1087,6 +1575,36 @@ def check_acceptance_map(target: Path, stage: str, errors: list[str]) -> None:
             errors.append(f"验收映射 Requirement ID 格式错误：{row['id']}，应使用 R-001")
         if contains_unresolved_placeholder(" | ".join(row.values())):
             errors.append(f"验收映射仍包含占位内容：{row['id']}")
+    analysis = load_json_silent(target / "config" / "requirement-analysis.json")
+    if analysis.get("mode") == "imported":
+        metadata = imported_analysis_metadata(target)
+        required = {
+            str(value)
+            for value in metadata.get("requiredSourceIds", [])
+            if isinstance(value, str) and value
+        }
+        allowed: set[str] = set(required)
+        for key in ("acceptanceIds", "scenarioIds", "sequenceIds", "interfaceIds"):
+            allowed.update(str(value) for value in metadata.get(key, []) if isinstance(value, str) and value)
+        covered: set[str] = set()
+        for row in rows:
+            raw_sources = row.get("source_ids", "").strip()
+            if value_is_empty(raw_sources):
+                errors.append(f"导入基线模式下验收映射缺少 Source IDs：{row['id']}")
+                continue
+            tokens = set(re.findall(r"\b(?:AC|SC|SEQ|API|FUNC|PAGE|ACTION)-\d{3,}\b", raw_sources))
+            if not tokens and "LOCAL" not in raw_sources.upper():
+                errors.append(f"验收映射 Source IDs 不包含有效上游 ID 或 LOCAL：{row['id']}")
+            unknown = tokens - allowed
+            if unknown:
+                errors.append(f"验收映射引用未知上游 ID：{row['id']} -> {', '.join(sorted(unknown))}")
+            covered.update(tokens & required)
+        missing_sources = sorted(required - covered)
+        if missing_sources:
+            preview = ", ".join(missing_sources[:20])
+            if len(missing_sources) > 20:
+                preview += f", ... +{len(missing_sources) - 20}"
+            errors.append(f"验收映射未覆盖全部冻结需求 ID：{preview}")
     if stage in {"s8", "s9", "final"}:
         for row in rows:
             status_norm = row["status"].strip().lower()
@@ -1419,7 +1937,7 @@ def source_annotation_anchors(target: Path) -> dict[str, set[str]]:
 def check_source_annotation_anchor_uniqueness(
     target: Path, stage: str, errors: list[str]
 ) -> None:
-    if stage not in {"s8", "s9", "final"}:
+    if stage not in {"s8", "s9", "final"} or not requested_deliverables(target)["annotations"]:
         return
     _, duplicates = source_annotation_anchor_inventory(target)
     for anchor, locations in sorted(duplicates.items()):
@@ -1435,7 +1953,7 @@ def check_source_annotation_anchor_uniqueness(
 def check_source_annotation_anchor_contracts(
     target: Path, stage: str, errors: list[str]
 ) -> None:
-    if stage != "final":
+    if stage != "final" or not requested_deliverables(target)["annotations"]:
         return
     known_fields = field_map_ids(target)
     broad_tags = {"html", "body", "main", "form"}
@@ -1530,7 +2048,7 @@ def check_annotation_semantics(
 
 
 def check_annotations(target: Path, stage: str, errors: list[str]) -> None:
-    if stage != "final":
+    if stage != "final" or not requested_deliverables(target)["annotations"]:
         return
     if annotation_is_empty(target / "annotations" / "annotations.js"):
         # S9 is manual-prompt-first. An empty annotations.js is acceptable when
@@ -1620,8 +2138,8 @@ def check_annotations(target: Path, stage: str, errors: list[str]) -> None:
 
 
 def check_interaction_document(target: Path, stage: str, errors: list[str]) -> None:
-    """Enforce the PM-facing interaction document contract independently of annotations."""
-    if stage != "final":
+    """Enforce the PM-facing document contract only after an explicit request."""
+    if stage != "final" or not requested_deliverables(target)["interactionDoc"]:
         return
     interaction = target / "docs" / "interaction.html"
     if not interaction.exists():
@@ -1694,7 +2212,7 @@ def check_interaction_document(target: Path, stage: str, errors: list[str]) -> N
 
 
 def check_annotation_prompt(target: Path, stage: str, errors: list[str]) -> None:
-    if stage != "final":
+    if stage != "final" or not requested_deliverables(target)["annotations"]:
         return
     path = target / "memory" / "annotation-prompt.md"
     if not path.exists():
@@ -1775,10 +2293,11 @@ def id_token_present(text: str, ident: str) -> bool:
 
 
 def check_annotation_coverage(target: Path, stage: str, errors: list[str]) -> None:
-    if stage != "final":
+    if stage != "final" or not requested_deliverables(target)["annotations"]:
         return
     path = target / "memory" / "annotation-coverage.md"
     if not path.exists():
+        errors.append("缺失标注覆盖清单：memory/annotation-coverage.md")
         return
     coverage_text = read_text(path)
     # Node/JS load failures are surfaced by check_annotations (runs just before
@@ -1988,15 +2507,16 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
     nav_text = read_text(nav_script)
     required_markers = [
         "原型页面",
-        "说明文档",
         "业务流程图",
         "时序交互图",
         "关联系统展示",
         "index.html",
-        "docs/interaction.html",
         "flowcharts/business-process.html",
         "flowcharts/sequence-interaction.html",
         "related-systems/index.html",
+        "config/workflow.json",
+        "requestedDeliverables",
+        "interactionDoc",
         "delivery_embed",
         "data-delivery-frame",
         "delivery-switch",
@@ -2008,8 +2528,11 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
     for marker in required_markers:
         if marker not in nav_text:
             errors.append(f"统一交付内部切换脚本缺少机制：js/delivery-nav.js -> {marker}")
-    if "docs/interaction.html" not in nav_text:
-        errors.append("统一交付导航应内部加载 docs/interaction.html")
+
+    if requested_deliverables(target)["interactionDoc"]:
+        for marker in ["说明文档", "docs/interaction.html"]:
+            if marker not in nav_text:
+                errors.append(f"已请求说明文档，但统一交付导航缺少机制：{marker}")
 
     if re.search(
         r"\{\s*key\s*:\s*['\"]docs['\"][^}]*docs/index\.html",
@@ -2020,7 +2543,9 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
 
 
 def check_stage_specific(target: Path, stage: str, errors: list[str]) -> None:
+    check_requirement_analysis_baseline(target, stage, errors)
     check_project_context_bootstrap(target, stage, errors)
+    check_feature_list(target, stage, errors)
     check_field_map(target, stage, errors)
     check_stage_log(target, stage, errors)
     check_execution_step_format(target, stage, errors)
@@ -2065,6 +2590,7 @@ def main() -> int:
     else:
         errors.extend(CONTROL_CONFIG_ERRORS)
         check_required_paths(target, errors)
+        check_optional_deliverable_paths(target, args.stage, errors)
         check_content(target, args.stage, errors)
         check_workflow_state(target, args.stage, errors, completing_stage=args.completing_stage)
         check_current_iteration_baseline(target, args.stage, errors)

@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "scope_note": "7个本期场景、4个存量/排除场景；旧SC编号保持，新增试用开通SC-010与组合筛选SC-011。",
+  "scenarios": [
+    {
+      "id": "SC-001",
+      "name": "维护租户商用/试用标记",
+      "file": "scenarios/SC-001.json",
+      "priority": "P0",
+      "scope": "out_of_scope",
+      "status": "baseline_preserved",
+      "source_story_ids": [
+        "US-001"
+      ],
+      "ui_surface": "required",
+      "exclusion_reason": "存量租户资料维护不新增规则",
+      "change_note": "保留创建/编辑、商用/试用属性及权限；本期新增筛选见SC-011。"
+    },
+    {
+      "id": "SC-002",
+      "name": "超级管理员按起止时间开通标准版服务",
+      "file": "scenarios/SC-002.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-002",
+        "US-006",
+        "US-008"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "商用租户未开通或原服务已过期，需要配置新服务区间",
+      "expected_outcome": "保存至时分的起止时间及实际价格/分钟，立即或待生效状态正确，内部流水按操作账号追溯",
+      "acceptance_ids": [
+        "AC-018",
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030",
+        "AC-042",
+        "AC-043",
+        "AC-045"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-003",
+      "name": "在有效服务期内补充话费分钟",
+      "file": "scenarios/SC-003.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-003",
+        "US-006",
+        "US-008"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "有效的商用租户需要补充分钟",
+      "expected_outcome": "在有效租户服务期内补分钟，话费包结束跟随租户到期，不改租户服务期、不新增分包管理",
+      "acceptance_ids": [
+        "AC-016",
+        "AC-017",
+        "AC-018",
+        "AC-027",
+        "AC-029",
+        "AC-030",
+        "AC-044"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-004",
+      "name": "冻结、释放并结算通讯额度",
+      "file": "scenarios/SC-004.json",
+      "priority": "P0",
+      "scope": "out_of_scope",
+      "status": "baseline_preserved",
+      "source_story_ids": [
+        "US-004",
+        "US-005"
+      ],
+      "ui_surface": "not_required",
+      "exclusion_reason": "冻结释放结算只做回归",
+      "change_note": "保留统一分钟池及计量公式，不增加冻结结算展示区；新服务状态的准入联动包含在区间场景。"
+    },
+    {
+      "id": "SC-005",
+      "name": "按真实操作账号核对充值与调整流水",
+      "file": "scenarios/SC-005.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-006",
+        "US-009"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "充值或手工调整后核对记录及责任人",
+      "expected_outcome": "区间/分钟前后值及操作账号快照一致，缺失信息明确反馈，不用租户名或角色名冒充",
+      "acceptance_ids": [
+        "AC-018",
+        "AC-033",
+        "AC-037",
+        "AC-038",
+        "AC-039",
+        "AC-047"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-006",
+      "name": "读取并关联外部充值单",
+      "file": "scenarios/SC-006.json",
+      "priority": "P0",
+      "scope": "out_of_scope",
+      "status": "baseline_preserved",
+      "source_story_ids": [
+        "US-006"
+      ],
+      "ui_surface": "not_required",
+      "exclusion_reason": "继续不依赖外部充值单",
+      "change_note": "没有外部充值单读取/关联或生产支付接口接入。"
+    },
+    {
+      "id": "SC-007",
+      "name": "按商用/试用实施差异化计费",
+      "file": "scenarios/SC-007.json",
+      "priority": "P1",
+      "scope": "out_of_scope",
+      "status": "baseline_preserved",
+      "source_story_ids": [
+        "US-001"
+      ],
+      "ui_surface": "not_required",
+      "exclusion_reason": "不新增商用试用分池计费",
+      "change_note": "保留已有试用/商用套餐白名单，不按标记分叉冻结或消耗。"
+    },
+    {
+      "id": "SC-008",
+      "name": "查看当前租户服务期与无模型字段的按日及任务消耗",
+      "file": "scenarios/SC-008.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-007"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "租户用户",
+      "trigger": "从账户下拉了解服务状态并下钻某日任务消耗",
+      "expected_outcome": "起止到时分，待生效/有效/到期正确；日任务合计一致，无大小模型字段，跨租户/无权限拦截",
+      "acceptance_ids": [
+        "AC-019",
+        "AC-020",
+        "AC-021",
+        "AC-022",
+        "AC-023",
+        "AC-024",
+        "AC-025",
+        "AC-026",
+        "AC-040",
+        "AC-041"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-009",
+      "name": "按原时长输入方式调增调减服务期或可用分钟",
+      "file": "scenarios/SC-009.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-009",
+        "US-006"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "需要更正服务区间或可用分钟",
+      "expected_outcome": "保留方向和调整量，按时长移动结束时间并核对新状态，分钟双向调整和归零保留；不足一天可全部调减至0",
+      "acceptance_ids": [
+        "AC-031",
+        "AC-032",
+        "AC-033",
+        "AC-034",
+        "AC-035",
+        "AC-046",
+        "AC-047"
+      ],
+      "issue_ids": [
+        "ISSUE-019"
+      ],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-010",
+      "name": "超级管理员按起止时间开通试用服务",
+      "file": "scenarios/SC-010.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-008",
+        "US-006"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "试用租户未开通或原服务已过期，需要配置试用区间",
+      "expected_outcome": "仅试用套餐，默认0元/30天跨度/500分钟，保存实际起止区间和分钟，未来开始前待生效",
+      "acceptance_ids": [
+        "AC-018",
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030",
+        "AC-042",
+        "AC-043",
+        "AC-045"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    },
+    {
+      "id": "SC-011",
+      "name": "按业务标记、服务状态和组织类型定位租户",
+      "file": "scenarios/SC-011.json",
+      "priority": "P1",
+      "scope": "in_scope",
+      "status": "confirmed",
+      "source_story_ids": [
+        "US-010"
+      ],
+      "ui_surface": "required",
+      "primary_actor": "超级管理员",
+      "trigger": "需要找到符合多项条件的租户",
+      "expected_outcome": "名称加商用/试用、四类服务状态、总部/门店组合交集查询，结果总数一致，无结果空态，重置恢复",
+      "acceptance_ids": [
+        "AC-048",
+        "AC-049",
+        "AC-050",
+        "AC-051",
+        "AC-052",
+        "AC-053"
+      ],
+      "issue_ids": [],
+      "change_note": "本轮G1范围不变；本次用户确认G2规则，原型未实施。"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "SRC-021",
+      "type": "user_review",
+      "title": "四项业务评审调整原文",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "partial",
+      "coverage": [
+        "四项评审明确；时分级区间与按天手工调减归零的组合边界待确认"
+      ],
+      "issue_ids": [
+        "ISSUE-019"
+      ]
+    },
+    {
+      "id": "SRC-022",
+      "type": "user_authorization",
+      "title": "用户同意新目录分析并保留旧包",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "只授权隔离重跑，不转移或代批G1/G2/G3"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-023",
+      "type": "local_code_evidence",
+      "title": "当前原型相关代码片段",
+      "snapshot_path": "inputs/current-prototype-evidence.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "06e8fdb1944f05d1eb2583ff456504d1a24920b7",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "天数输入、模型列、角色显示名和三项筛选缺口；只证明原型现状"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-024",
+      "type": "confirmed_baseline",
+      "title": "截至06e8fdb的业务规则与来源",
+      "snapshot_path": "inputs/baseline/business-rules-06e8fdb.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "06e8fdb1944f05d1eb2583ff456504d1a24920b7",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "存量套餐、统一分钟池、权限和归零规则保留；与本次评审冲突的旧表述被本次覆盖"
+      ],
+      "issue_ids": [],
+      "related_snapshot_paths": [
+        "inputs/baseline/source-materials-06e8fdb.md"
+      ]
+    },
+    {
+      "id": "SRC-025",
+      "type": "legacy_id_catalog",
+      "title": "旧需求稳定ID目录",
+      "snapshot_path": "inputs/baseline/legacy-id-catalog.json",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "06e8fdb1944f05d1eb2583ff456504d1a24920b7",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "仅作语义及ID追溯，不继承旧状态、门禁或通过证据"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-026",
+      "type": "user_confirmation",
+      "title": "起止时间精确到时分",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "按日期和时分，不采用整日边界假设"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-027",
+      "type": "user_confirmation",
+      "title": "手工也直接编辑起止时间",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "此处是曾确认的原文，仅供审计；手工直接编辑时间段已被SRC-029覆盖，不得作为当前规则"
+      ],
+      "issue_ids": [],
+      "superseded_by": "SRC-029"
+    },
+    {
+      "id": "SRC-028",
+      "type": "user_confirmation",
+      "title": "允许未来开始并增加待生效",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T10:11:33+08:00",
+      "status": "verified",
+      "coverage": [
+        "未来开始前显示待生效并禁止新外呼；服务状态筛选相应包含待生效"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-029",
+      "type": "user_correction",
+      "title": "手工调整恢复原时长输入方式",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T02:24:24.028Z",
+      "status": "verified",
+      "coverage": [
+        "覆盖SRC-027，手工保留按时长调增/调减及归零，不改成直接编辑区间"
+      ],
+      "issue_ids": [],
+      "supersedes": [
+        "SRC-027"
+      ]
+    },
+    {
+      "id": "SRC-030",
+      "type": "user_confirmation",
+      "title": "话费包结束跟随租户到期",
+      "snapshot_path": "inputs/review-input.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07",
+      "received_at": "2026-09-07T02:24:24.028Z",
+      "status": "verified",
+      "coverage": [
+        "话费包结束随租户到期，不新增分包有效期或余额管理"
+      ],
+      "issue_ids": []
+    },
+    {
+      "id": "SRC-031",
+      "type": "gate_confirmation",
+      "title": "用户确认本轮G2的三项规则及原型接口边界",
+      "snapshot_path": "inputs/g2-confirmation.md",
+      "wiki_ref": null,
+      "raw_ref": null,
+      "version": "2026-09-07-G2",
+      "received_at": "2026-09-07T02:57:51.897Z",
+      "status": "verified",
+      "coverage": [
+        "确认既有G2提案，不新增故事或场景：按天调整并支持全部归零；北京时间起止端点；分钟即时入统一池；无新增外部接口。"
+      ],
+      "issue_ids": []
+    }
+  ]
+}

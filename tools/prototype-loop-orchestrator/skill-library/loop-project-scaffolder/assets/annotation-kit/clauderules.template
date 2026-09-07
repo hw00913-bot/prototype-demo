@@ -6,8 +6,8 @@
 
 - 标注运行时固定为 `annotations/annotation-runtime.js` 和 `annotations/annotation.css`。
 - 正式标注数据固定为 `annotations/annotations.js`。
-- S7 只在业务源码中补语义锚点，不生成标注数据。
-- S9 只生成 `memory/annotation-prompt.md`、`memory/annotation-coverage.md` 和 `docs/interaction.html`，不自动写正式标注。
+- 只有 `requestedDeliverables.annotations=true` 时，S7 才在业务源码中补语义锚点；任何情况下都不在 S7 生成标注数据。
+- S9 只按显式开关生成可选产物：`annotations=true` 时生成提示词和覆盖清单，`interactionDoc=true` 时生成说明文档；两项都为 false 时不创建这些文件。
 - 只有 PM 明确要求回写时，才依据本轮提示词一次性写入正式标注。
 - 不修改业务逻辑、业务样式、业务文案、路由或 Mock 数据来迁就标注。
 
@@ -45,7 +45,7 @@
 - 涉及字段时，`data-anno-fields` 必须列出真实存在的 `FLD-*`；无字段时省略。
 - 按钮、输入框、标签、列标题、弹窗标题优先直接挂锚点。
 - 禁止把动作或字段锚点挂到 `html`、`body`、`main`、页面根容器、大卡片、整块筛选区或包含多个控件的父容器。
-- S9 只能使用提示词锚点清单里的 selector；缺锚点时回到 S7，不在 S9 临时创建。
+- 启用标注后，S9 只能使用提示词锚点清单里的 selector；缺锚点时回到 S7，不在 S9 临时创建。
 
 ## 正式数据格式
 

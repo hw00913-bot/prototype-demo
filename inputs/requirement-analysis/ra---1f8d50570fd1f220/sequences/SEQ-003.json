@@ -1,0 +1,328 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-003",
+  "scenario_id": "SC-003",
+  "name": "在有效服务期内补充话费分钟时序",
+  "source_refs": [
+    "inputs/source-index.json#SRC-031",
+    "scenarios/SC-003.json",
+    "interfaces/internal-responsibility-review.json"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台内部业务",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "内部账户与数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "选择目标租户并打开话费充值包",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "请求当前会话、租户资料与充值许可",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "data",
+      "message": "读取当前账号、租户服务和账户版本",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "data",
+      "to": "service",
+      "message": "返回username、账号ID、标记、起止、分钟和版本",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "service",
+      "message": "校验超管、商用且服务有效",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝操作并说明原因；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "权限/类型/状态不符"
+    },
+    {
+      "step": 7,
+      "from": "service",
+      "to": "ui",
+      "message": "返回1000元/包、3500分钟/包及租户结束",
+      "type": "response",
+      "api_id": null,
+      "condition": "入口校验通过"
+    },
+    {
+      "step": 8,
+      "from": "operator",
+      "to": "ui",
+      "message": "编辑数量、实际价格、开始记录、分钟及原因",
+      "type": "request",
+      "api_id": null,
+      "condition": "入口校验通过"
+    },
+    {
+      "step": 9,
+      "from": "ui",
+      "to": "ui",
+      "message": "校验时间、金额、整数分钟/数量和偏离原因",
+      "type": "event",
+      "api_id": null,
+      "condition": "编辑或提交"
+    },
+    {
+      "step": 10,
+      "from": "ui",
+      "to": "operator",
+      "message": "定位错误并保留输入；本次提交结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "表单不合法"
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "operator",
+      "message": "展示真实区间、状态及可用分钟前后值",
+      "type": "response",
+      "api_id": null,
+      "condition": "表单合法"
+    },
+    {
+      "step": 12,
+      "from": "operator",
+      "to": "ui",
+      "message": "取消并关闭；账户不变",
+      "type": "event",
+      "api_id": null,
+      "condition": "用户取消"
+    },
+    {
+      "step": 13,
+      "from": "operator",
+      "to": "ui",
+      "message": "确认本次实际值",
+      "type": "request",
+      "api_id": null,
+      "condition": "预览合法且未取消"
+    },
+    {
+      "step": 14,
+      "from": "ui",
+      "to": "service",
+      "message": "提交业务标识、租户版本、实际配置及原因",
+      "type": "request",
+      "api_id": null,
+      "condition": "已确认"
+    },
+    {
+      "step": 15,
+      "from": "service",
+      "to": "service",
+      "message": "复核会话及业务字段；账号取服务侧会话",
+      "type": "event",
+      "api_id": null,
+      "condition": "收到提交"
+    },
+    {
+      "step": 16,
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝字段/权限变化，保留输入；不写账",
+      "type": "error",
+      "api_id": null,
+      "condition": "复核失败"
+    },
+    {
+      "step": 17,
+      "from": "service",
+      "to": "data",
+      "message": "按同次业务标识查询结果",
+      "type": "request",
+      "api_id": null,
+      "condition": "复核通过"
+    },
+    {
+      "step": 18,
+      "from": "data",
+      "to": "service",
+      "message": "返回同次已有成功流水",
+      "type": "response",
+      "api_id": null,
+      "condition": "重复提交"
+    },
+    {
+      "step": 19,
+      "from": "service",
+      "to": "ui",
+      "message": "回显原结果，不重复加分钟；本次结束",
+      "type": "response",
+      "api_id": null,
+      "condition": "同次已成功"
+    },
+    {
+      "step": 20,
+      "from": "service",
+      "to": "data",
+      "message": "比较版本并同次保存账户和username快照流水",
+      "type": "request",
+      "api_id": null,
+      "condition": "尚未成功且复核通过"
+    },
+    {
+      "step": 21,
+      "from": "data",
+      "to": "service",
+      "message": "返回版本冲突，账户未变",
+      "type": "error",
+      "api_id": null,
+      "condition": "版本不匹配"
+    },
+    {
+      "step": 22,
+      "from": "service",
+      "to": "ui",
+      "message": "刷新数据并要求重新预览确认；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "版本冲突"
+    },
+    {
+      "step": 23,
+      "from": "data",
+      "to": "service",
+      "message": "明确写入失败，账户和成功流水均未变",
+      "type": "error",
+      "api_id": null,
+      "condition": "写入失败"
+    },
+    {
+      "step": 24,
+      "from": "service",
+      "to": "ui",
+      "message": "保留输入，可按同次标识重试；本次结束",
+      "type": "error",
+      "api_id": null,
+      "condition": "明确失败"
+    },
+    {
+      "step": 25,
+      "from": "ui",
+      "to": "service",
+      "message": "结果未知时查询同次内部流水，不盲目换标识",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交响应不可确定"
+    },
+    {
+      "from": "service",
+      "to": "data",
+      "message": "按同次标识核对是否已生成成功流水",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应结果核对路径",
+      "step": 26
+    },
+    {
+      "from": "data",
+      "to": "service",
+      "message": "返回已成功/明确未成功/仍不能确定",
+      "type": "response",
+      "api_id": null,
+      "condition": "响应结果核对路径",
+      "step": 27
+    },
+    {
+      "step": 28,
+      "from": "service",
+      "to": "ui",
+      "message": "已成功回显原结果；未成功再重试或继续核对",
+      "type": "response",
+      "api_id": null,
+      "condition": "结果核对路径"
+    },
+    {
+      "step": 29,
+      "from": "data",
+      "to": "service",
+      "message": "成功：分钟增加，租户服务起止不变",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次首次成功"
+    },
+    {
+      "step": 30,
+      "from": "service",
+      "to": "ui",
+      "message": "返回内部流水、账号快照、账户新版本与状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功"
+    },
+    {
+      "step": 31,
+      "from": "ui",
+      "to": "operator",
+      "message": "刷新套餐状况与内部流水",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功"
+    },
+    {
+      "step": 32,
+      "from": "service",
+      "to": "service",
+      "message": "包开始仅为记录、结束跟随租户；不新增分包生效",
+      "type": "event",
+      "api_id": null,
+      "condition": "成功记账"
+    }
+  ],
+  "notes": [
+    "仅执行满足条件的消息；异常标明本次结束，其后的成功路径不继续执行。",
+    "参与方为内部逻辑职责，非生产部署或HTTP合同；api_id均为空，不调用not_required接口。",
+    "时间精确至分钟，统一北京时间；正式浏览器视觉核验仍由ISSUE-023跟踪。"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-09-07T02:53:39.879Z",
+  "stage": "S4",
+  "status": "pass",
+  "readiness": {
+    "errors": [],
+    "interface_fingerprint": "536f3574441d145cb4db3390812c1360cb7e5fa799466c6924cf15363846cb25"
+  },
+  "errors": [],
+  "covered_scenarios": [
+    "SC-002",
+    "SC-003",
+    "SC-005",
+    "SC-008",
+    "SC-009",
+    "SC-010",
+    "SC-011"
+  ],
+  "interface_count": 3,
+  "verified_production_interfaces": 0,
+  "protected_files": 241,
+  "changed_protected_files": [],
+  "open_items": [
+    {
+      "id": "ISSUE-019",
+      "severity": "high"
+    },
+    {
+      "id": "ISSUE-020",
+      "severity": "medium"
+    },
+    {
+      "id": "ISSUE-021",
+      "severity": "medium"
+    },
+    {
+      "id": "ISSUE-022",
+      "severity": "low"
+    },
+    {
+      "id": "ISSUE-023",
+      "severity": "medium"
+    }
+  ],
+  "meaning": "外部接口范围与职责核验通过，可进入G2人工决策；不代表业务规则已批准、生产接口已验证或浏览器视觉已通过。",
+  "review": "outputs/g2-business-interface-review.md",
+  "preserved_limit": "浏览器本地URL策略拦截未绕过，ISSUE-023在正式交付前必须关闭。"
+}

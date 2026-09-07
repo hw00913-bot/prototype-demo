@@ -262,6 +262,14 @@ def generate_doc_html(toc, content_html):
     tr:last-child td {{ border-bottom: none; }}
     tr:hover td {{ background: #F9FAFB; }}
     hr {{ border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }}
+    @media (max-width: 760px) {{
+      .doc-layout {{ display: block; }}
+      .doc-sidebar {{ position: static; width: 100%; height: auto; max-height: 240px; border-right: 0; border-bottom: 1px solid #E5E7EB; }}
+      .doc-main {{ padding: 16px 12px; min-width: 0; }}
+      .doc-card {{ padding: 24px 18px; overflow-wrap: anywhere; }}
+      .doc-top-bar {{ flex-wrap: wrap; gap: 12px; }}
+      .table-wrap table {{ min-width: 620px; }}
+    }}
   </style>
 </head>
 <body>
