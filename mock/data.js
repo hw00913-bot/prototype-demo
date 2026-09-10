@@ -90,6 +90,7 @@ var MockHoupuTaskDetail = {
   24: {
     task_id: 'HP-TASK-20260714-001', taskName: '厚朴-新线索首访',
     botId: 'bot_hp_nissan_001', botName: '东风日产新线索首访机器人',
+    forbiddenCallTime: '', // 未提供禁呼时间配置时，详情显示“未设置”
     callPeriod: '每天 09:00-11:30、13:30-17:30', concurrency: 50,
     recall: '未接通间隔 30 分钟重呼，最多 2 次；已接通不重呼', unCalledPriority: true,
     batchId: 'HP-BATCH-20260714-0001', validNumberCount: 998,
@@ -98,6 +99,7 @@ var MockHoupuTaskDetail = {
   25: {
     task_id: 'HP-TASK-20260713-001', taskName: '厚朴-保客回访',
     botId: 'bot_hp_nissan_002', botName: '东风日产保客回访机器人',
+    forbiddenCallTime: '',
     callPeriod: '每天 09:30-12:00、14:00-18:00', concurrency: 30,
     recall: '未接通间隔 60 分钟重呼，最多 1 次', unCalledPriority: false,
     batchId: 'HP-BATCH-20260713-0003', validNumberCount: 796,
@@ -106,6 +108,7 @@ var MockHoupuTaskDetail = {
   26: {
     task_id: 'HP-TASK-20260715-001', taskName: '厚朴-流失预警',
     botId: 'bot_hp_nissan_003', botName: '东风日产流失预警机器人',
+    forbiddenCallTime: '',
     callPeriod: '每天 09:00-12:00、14:00-19:00', concurrency: 60,
     recall: '不重呼', unCalledPriority: true,
     batchId: 'HP-BATCH-20260715-0002', validNumberCount: 1995,

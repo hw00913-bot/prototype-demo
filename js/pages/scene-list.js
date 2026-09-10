@@ -399,14 +399,8 @@
       row('厚朴账号', defaultAccount ? escapeHtml(defaultAccount.name + '（' + defaultAccount.id + '）') : '未配置') +
       row('任务名称', escapeHtml(d.taskName)) +
       row('机器人', botText) +
-      row('执行时段', escapeHtml(d.callPeriod)) +
-      row('并发', d.concurrency) +
+      row('禁呼时间', escapeHtml(d.forbiddenCallTime || '未设置')) +
       row('重呼', escapeHtml(d.recall)) +
-      row('未呼优先', d.unCalledPriority ? '是' : '否') +
-      row('批次号', escapeHtml(d.batchId)) +
-      row('平台有效号码数', d.validNumberCount) +
-      row('创建时间', escapeHtml(d.createdAt)) +
-      row('外呼进度', escapeHtml(d.progress)) +
     '</div>';
   }
 
