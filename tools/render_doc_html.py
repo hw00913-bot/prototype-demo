@@ -232,6 +232,8 @@ def generate_doc_html(toc, content_html):
       margin-bottom: 24px;
     }}
     .doc-top-bar {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }}
+    .doc-card h2, .doc-card h3 {{ scroll-margin-top: 16px; }}
+    .doc-card code {{ overflow-wrap: anywhere; }}
     .doc-back-link {{
       display: inline-flex;
       align-items: center;
@@ -285,7 +287,6 @@ def generate_doc_html(toc, content_html):
   <main class="doc-main">
     <div class="doc-top-bar">
       <a href="../index.html" class="doc-back-link">← 返回外呼系统首页</a>
-      <span style="color:#6B7280; font-size:13px;">文档基线版本：2026.08.20 对齐版</span>
     </div>
 
     <div class="doc-card">

@@ -10,11 +10,21 @@ var MockPlatforms = [
   { code: 'DS', name: '电声' },
   { code: 'BL', name: '冰兰' },
   { code: 'HP', name: '厚朴' },
-  { code: 'DZ', name: '大众通信' }
+  { code: 'DZ', name: '大众通信' },
+  { code: 'ALI', name: '阿里 AI 外呼' },
+  { code: 'JD', name: '京东言犀' }
 ];
 
-/* ===== 外呼列表 Mock 数据（六平台，raw 状态字段与中台 13 状态映射一致） ===== */
+// 阿里云已有的试驾邀约任务，关联业务场景后显示在外呼列表。
+var MockAliTaskId = 'ALI-DEMO-01';
+
+/* ===== 外呼列表 Mock 数据 ===== */
 var MockSceneList = [
+  {
+    id: 27, name: '试驾邀约（阿里演示）', platform: '阿里 AI 外呼', source: '手动导入',
+    taskStatusCode: 3, assigned: 0, pending: 0, called: 0,
+    ali: { TaskId: MockAliTaskId, batches: [] }
+  },
   { id: 13, name: '华北店-新线索-中科金', status: 'running', taskStatus: 2, source: '手动导入', platform: '中科金智能', assigned: 80, pending: 30, called: 50 },
   { id: 14, name: '华东店-保客回访-中科金', status: 'running', taskStatus: 2, source: '接口传入', platform: '中科金智能', assigned: 300, pending: 60, called: 240 },
   { id: 15, name: '华南店-试驾邀约-中科金', status: 'not_started', taskStatus: 1, source: '手动导入', platform: '中科金智能', assigned: 0, pending: 0, called: 0 },
@@ -215,6 +225,27 @@ var DazhongSceneCodeByScene = {
 };
 
 /* ===== 通话记录 Mock 数据 ===== */
+// 仅用于首次进入列表的预览。导入名单后改用本次模拟回执和详情。
+var MockAliCallDetails = [
+  { Success: true, Data: {
+    TaskId: MockAliTaskId, DetailId: 'DETAIL-01', CallId: 'ALI-CALL-01',
+    OutId: 'VISIT-01', CalledPhone: '138****0011', CallResult: 'ANSWERED',
+    StartCallTime: Date.parse('2026-12-02T10:00:00+08:00'),
+    ReleaseTime: Date.parse('2026-12-02T10:00:35+08:00'), Duration: 30,
+    ConversationRecord: JSON.stringify([
+      { role: 'assistant', content: '您好，您周末方便到店试驾吗？' },
+      { role: 'user', content: '周六下午可以，请发我门店地址。' }
+    ]),
+    MajorIntent: '预约试驾', OutputTags: [{ OutputTagName: '到店时间', OutputTagValue: '周六下午' }]
+  } },
+  { Success: true, Data: {
+    TaskId: MockAliTaskId, DetailId: 'DETAIL-02', CallId: 'ALI-CALL-02',
+    OutId: 'VISIT-02', CalledPhone: '139****0022', CallResult: 'NO_ANSWER',
+    StartCallTime: Date.parse('2026-12-02T10:01:00+08:00'),
+    ReleaseTime: Date.parse('2026-12-02T10:01:20+08:00'), Duration: 0
+  } }
+];
+
 var MockCallRecordRows = [
   { phone: '13144182367', startTime: '2026-08-20 13:42:26', endTime: '2026-08-20 13:42:36', duration: '-', sceneName: 'NEV-大模型-一知新线索-号码认证', status: '占线', summary: '', platform: '一知科技', lastNode: '-', sessionId: '2059190973162029101', aiTagName: '-' },
   { phone: '17770372314', startTime: '2026-08-20 13:42:23', endTime: '2026-08-20 13:42:24', duration: '-', sceneName: 'NEV-大模型-一知新线索-号码认证', status: '无法接通', summary: '', platform: '一知科技', lastNode: '-', sessionId: '2059190973162029102', aiTagName: '-' },

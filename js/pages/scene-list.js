@@ -5,6 +5,8 @@
 (function () {
   'use strict';
 
+  var JdYanxi = window.JdYanxiDemo;
+
   /* 中台统一任务状态字典（13 状态） */
   var TaskStatusMap = {
     1:  { code: 'NOT_START',          label: '未启动',   color: '#999999', dot: '#999999' },
@@ -90,7 +92,8 @@
     '电声': { bg: '#fff7e6', color: '#fa8c16', border: '#ffd591' },
     '冰兰': { bg: '#f9f0ff', color: '#722ed1', border: '#d3adf7' },
     '厚朴': { bg: '#fff1f0', color: '#f5222d', border: '#ffa39e' },
-    '大众通信': { bg: '#e6fffb', color: '#13c2c2', border: '#87e8de' }
+    '大众通信': { bg: '#e6fffb', color: '#13c2c2', border: '#87e8de' },
+    '京东言犀': { bg: '#fff1f0', color: '#cf1322', border: '#ffccc7' }
   };
 
   var SourceTag = {
@@ -109,6 +112,8 @@
 
   function renderCard(item) {
     var s = getTaskStatusInfo(item).info;
+    var linkedScenes = item.ali ? window.Pages['sys-scene'].getAliSceneNames(item.ali.TaskId) : [];
+    if (item.ali && !linkedScenes.length) return '';
     var tag = SourceTag[item.source] || SourceTag['手动导入'];
     var pt = getPlatform(item.platform);
     var platformName = item.platform || '一知科技';
@@ -120,6 +125,7 @@
         '</div>' +
         '<div class="card-tag" style="background:' + pt.bg + ';color:' + pt.color + ';border:1px solid ' + pt.border + '">' + platformName + '</div>' +
         '<div class="card-tag" style="background:' + tag.bg + ';color:' + tag.color + ';border:1px solid ' + tag.border + '">' + item.source + '</div>' +
+        (linkedScenes.length ? '<div class="card-linked-scenes">业务场景：' + escapeHtml(linkedScenes.join('、')) + '</div>' : '') +
         '<div class="card-stats">' +
           '<div class="stat-item"><div class="stat-label">已分配</div><div class="stat-value">' + (item.assigned || 0) + '</div></div>' +
           '<div class="stat-item"><div class="stat-label">待呼叫</div><div class="stat-value">' + (item.pending || 0) + '</div></div>' +
@@ -127,13 +133,17 @@
         '</div>' +
         '<div class="card-action-btn-group">' +
           '<button class="card-action-btn primary" onclick="window.Pages[\'scene-list\'].showDetail(' + item.id + ')">查看</button>' +
+          (item.ali ? '<button class="card-action-btn default ali-manage" onclick="AliTasks.manage(' + item.id + ')">管理任务</button>' :
           '<button class="card-action-btn default" disabled>编辑</button>' +
-          '<span class="card-action-more" onclick="window.Pages[\'scene-list\'].toggleMoreMenu(event,' + item.id + ')">⋮</span>' +
+          '<span class="card-action-more" onclick="window.Pages[\'scene-list\'].toggleMoreMenu(event,' + item.id + ')">⋮</span>') +
         '</div>' +
       '</div>';
   }
 
+  var appliedFilters = null;
+
   function render() {
+    appliedFilters = null;
     refreshHoupuTaskStatuses();
     var cards = (window.MockSceneList || []).map(renderCard).join('');
     var platformOptions = '<option value="">全部</option>' + (window.MockPlatforms || []).map(function (p) {
@@ -147,40 +157,59 @@
             '<span class="scene-page-subtitle">当前系统所有的外呼呼叫记录。</span>' +
           '</div>' +
         '</div>' +
-        '<div class="filter-bar" data-anno-page="scene-list" data-anno-label="外呼任务筛选" data-anno-kind="region" data-anno-fields="FLD-003,FLD-004,FLD-006">' +
-          '<div class="filter-item"><label>场景名称：</label><input type="text" class="filter-input" placeholder="请输入" style="width:200px;"></div>' +
-          '<div class="filter-item"><label>状态：</label><select class="filter-select" style="width:140px;">' +
+        '<form id="taskListFilters" class="filter-bar" data-anno-page="scene-list" data-anno-label="外呼任务筛选" data-anno-kind="region" data-anno-fields="FLD-003,FLD-004,FLD-006" onsubmit="event.preventDefault();window.Pages[\'scene-list\'].doQuery()" onreset="window.Pages[\'scene-list\'].resetQuery()">' +
+          '<div class="filter-item"><label>场景名称：</label><input name="sceneName" type="text" class="filter-input" placeholder="请输入" style="width:200px;"></div>' +
+          '<div class="filter-item"><label>状态：</label><select name="taskStatus" class="filter-select" style="width:140px;">' +
             '<option value="">请选择</option>' + TaskStatusCodeList.map(function (code) { return '<option value="' + code + '">' + TaskStatusMap[code].label + '</option>'; }).join('') +
           '</select></div>' +
-          '<div class="filter-item"><label>所属平台：</label><select class="filter-select" style="width:140px;">' + platformOptions + '</select></div>' +
+          '<div class="filter-item"><label>所属平台：</label><select name="platform" class="filter-select" style="width:140px;">' + platformOptions + '</select></div>' +
           '<div class="btn-group">' +
-            '<button class="btn btn-default" onclick="resetFilter(this.closest(\'.scene-list-page\'))">重置</button>' +
-            '<button class="btn btn-primary" onclick="window.Pages[\'scene-list\'].doQuery()">查询</button>' +
+            '<button class="btn btn-default" type="reset">重置</button>' +
+            '<button class="btn btn-primary" type="submit">查询</button>' +
           '</div>' +
-        '</div>' +
+        '</form>' +
         '<div class="scene-card-grid" data-anno-page="scene-list" data-anno-label="外呼任务列表" data-anno-kind="region" data-anno-fields="FLD-001,FLD-003,FLD-004,FLD-006,FLD-007,FLD-008,FLD-009">' + cards + '</div>' +
       '</div>';
   }
 
   function doQuery() {
-    var page = document.querySelector('.scene-list-page');
-    if (!page) return;
-    var name = page.querySelector('.filter-input');
-    var status = page.querySelector('select');
-    var platform = page.querySelectorAll('select')[1];
-    var list = (window.MockSceneList || []).filter(function (item) {
-      if (name && name.value && item.name.indexOf(name.value) < 0) return false;
-      if (status && status.value && getTaskStatusInfo(item).code !== Number(status.value)) return false;
-      if (platform && platform.value && item.platform !== platform.value) return false;
-      return true;
-    });
-    var grid = page.querySelector('.scene-card-grid');
-    if (grid) grid.innerHTML = list.map(renderCard).join('');
+    var form = document.getElementById('taskListFilters');
+    if (!form) return;
+    appliedFilters = new FormData(form);
+    refreshCards();
     showToast('查询完成', 'info');
+  }
+
+  function resetQuery() {
+    appliedFilters = null;
+    refreshCards();
+  }
+
+  function refreshCards() {
+    var grid = document.querySelector('.scene-card-grid');
+    if (!grid) return;
+    var list = window.MockSceneList || [];
+    if (appliedFilters) {
+      var name = appliedFilters.get('sceneName').trim();
+      var status = appliedFilters.get('taskStatus');
+      var platform = appliedFilters.get('platform');
+      list = list.filter(function (item) {
+        if (status && getTaskStatusInfo(item).code !== Number(status)) return false;
+        if (platform && item.platform !== platform) return false;
+        if (!name || item.name.includes(name)) return true;
+        if (item.jd) return item.jd.sceneName.includes(name);
+        return item.ali && window.Pages['sys-scene'].getAliSceneNames(item.ali.TaskId).some(function (scene) {
+          return scene.includes(name);
+        });
+      });
+    }
+    grid.innerHTML = list.map(renderCard).join('') || '<div class="report-empty">暂无匹配的任务</div>';
   }
 
   /* ===== 详情抽屉 ===== */
   var currentDetailItem = null;
+  var taskView = null;
+  var taskApi = null;
 
   var RecallStatusLabels = {
     '4': '等待重呼', '5': '未接听', '6': '拨打失败', '7': '已接听', '8': '限制拨打',
@@ -455,6 +484,7 @@
   function renderTaskDetail() {
     var item = currentDetailItem;
     if (!item) return '<div class="task-detail-section"><div style="padding:32px;color:#bbb;text-align:center;">暂无任务数据</div></div>';
+    if (taskView) return taskView.taskDetail();
     if (item.platform === '中科金智能') return renderZkjTaskDetail(item);
     if (item.platform === '大众通信') return renderDazhongTaskDetail(item);
     if (item.platform === '电声') return renderDianshengTaskDetail(item);
@@ -463,9 +493,44 @@
     return renderYizhiTaskDetail(item);
   }
 
+  function renderJdSync(item) {
+    var sync = JdYanxi.syncFeedback(item);
+    var feedback = {
+      idle: '可补查当前任务的通话明细',
+      running: '正在同步结果…',
+      success: '同步完成，本次新增 ' + sync.added + ' 通',
+      failure: '同步失败：' + (sync.message || '') + '。本次已补入 ' + sync.added + ' 通，可再次同步。'
+    }[sync.phase];
+    return '<span id="jdSyncFeedback" role="status">' + escapeHtml(feedback) + '</span>' +
+      '<button class="btn btn-primary" type="button"' + (sync.phase === 'running' ? ' disabled' : '') +
+      ' onclick="Pages[\'scene-list\'].syncJdResults()">同步结果</button>';
+  }
+
+  function importJdExample() {
+    var entry = JdYanxi.importExample(currentDetailItem);
+    if (entry) showToast('已导入 ' + entry.success + ' 位演示客户', 'success');
+  }
+
+  function openJdUpload() {
+    switchMainTab(document.querySelector('#sceneDetailBackdrop .scene-detail-tab:nth-child(2)'), 'callList');
+    showImportModal();
+  }
+
+  function syncJdResults() {
+    if (currentDetailItem && currentDetailItem.jd) JdYanxi.syncResults(currentDetailItem);
+  }
+
+  function viewJdCustomer(phone) {
+    if (!currentDetailItem || !currentDetailItem.jd) return;
+    var jd = currentDetailItem.jd;
+    window.Nav.navigateTo('result-records', 'result-records');
+    window.Pages['result-records'].showForJdScene(jd.sceneId, jd.sceneName, phone);
+  }
+
   /* ===== 数据概览（分平台对齐 releases_demo 六个接入原型） ===== */
   /* 平台 → 画像 key：default=中科金/冰兰/厚朴；diansheng=电声；dazhong=大众通信；yizhi=一知科技 */
   function getOverviewProfileKey() {
+    if (taskView) return (currentDetailItem.ali ? 'ali-' : 'jd-') + currentDetailItem.id;
     var p = currentDetailItem ? currentDetailItem.platform : '';
     if (p === '一知科技') return 'yizhi';
     if (p === '电声') return 'diansheng';
@@ -474,12 +539,14 @@
   }
 
   function getIntentProfile() {
+    if (taskView) return taskApi.intentProfile;
     var profiles = (window.MockDataOverview && window.MockDataOverview.intentProfiles) || {};
     return profiles[getOverviewProfileKey()] || profiles.default || { levels: [], options: [], fallbacks: [] };
   }
 
   /* 意向等级运行时状态（按画像 key 分组，配置保存后驻留内存，跨抽屉打开保留） */
   var intentLevelsState = {};
+  var intentDraft = null;
 
   function getCurrentIntentLevels() {
     var key = getOverviewProfileKey();
@@ -508,6 +575,16 @@
   function getIntentMetricTitle(metric) {
     var l1 = getIntentLevel1Tag();
     var l2 = getIntentLevel2Tag();
+    if (taskView) {
+      var levels = getCurrentIntentLevels();
+      var label = function (l) { return l.tags.length > 1 ? l.tags.map(function (tag) { return tag[0]; }).join('+') : l.tags[0]; };
+      if (levels.some(function (level) { return level.tags.length > 1; }) || l1 === l2) {
+        if (metric === 'level12Count') return '两组客户合计数（去重）';
+        if (metric === 'level12Rate') return '两组客户合计占比（去重）';
+      }
+      l1 = label(levels[0]);
+      l2 = label(levels[1]);
+    }
     var titles;
     if (getIntentProfile().titleFormat === 'dazhong') {
       titles = {
@@ -554,30 +631,43 @@
     };
   }
 
-  function renderOverviewStatsBlock() {
-    var s = getOverviewStats();
+  function renderOverviewStatsBlock(overview) {
+    var s = overview ? overview.stats : getOverviewStats();
     function card(title, tooltip, valueHtml, subHtml) {
       return '<div class="overview-card">' +
         '<div class="overview-card-title">' + title + ' ' + helpIcon(tooltip) + '</div>' +
         '<div class="overview-card-value">' + valueHtml + '</div>' + (subHtml || '') +
       '</div>';
     }
+    var actions = '';
+    if (overview && currentDetailItem.ali) {
+      actions = taskView.overviewActions();
+    } else if (overview) {
+      var canImport = currentDetailItem.jd.status !== 'stopped';
+      actions = '<div class="jd-overview-actions">' +
+        (s.imported || !canImport ? renderJdSync(currentDetailItem) :
+          '<button type="button" class="btn btn-default" onclick="Pages[\'scene-list\'].importJdExample()">导入示例名单（12 人）</button>') +
+        (canImport ? '<button type="button" class="btn ' + (s.imported ? 'btn-default' : 'btn-primary') +
+          '" onclick="Pages[\'scene-list\'].openJdUpload()">手动导入</button>' : '') + '</div>';
+    }
     return '' +
       '<div class="overview-block">' +
-        '<div class="overview-block-header"><div class="overview-block-title">外呼数据</div></div>' +
+        '<div class="overview-block-header"><div class="overview-block-title">外呼数据</div>' + actions + '</div>' +
         '<div class="overview-block-body"><div class="overview-grid cols-5">' +
-          card('导入客户数', '当前任务导入的客户手机号总数（去重）', s.imported) +
-          card('外呼客户数', '提交到外部智能呼叫系统接口的客户手机号总数（去重）', s.called, '<div class="overview-card-sub">总外呼数：' + s.totalCalls + '</div>') +
-          card('去重过滤客户数', '从本地任务已过滤获取（去重）', s.filtered, '<div class="overview-card-sub">过滤比例：' + s.filteredRate + '</div>') +
-          card('接听客户数', '已接听的客户手机号数量（去重）', s.answered, '<div class="overview-card-sub">总接听率：' + s.answerRate + '</div>') +
-          card('平均通话时长', '每次通话的平均时长', s.avgDuration + '<span class="overview-unit">秒</span>') +
+          card('导入客户数', '当前任务导入的客户手机号总数（去重）', s.imported,
+            overview ? '<div class="overview-card-sub">待呼叫：' + s.pending + '</div>' : '') +
+          card('外呼客户数', overview ? '已拨打的去重客户数，重拨只增加总外呼数' : '提交到外部智能呼叫系统接口的客户手机号总数（去重）', s.called, '<div class="overview-card-sub">总外呼数：' + s.totalCalls + '</div>') +
+          card('去重过滤客户数', overview ? '已被拦截的客户，不含重复或无效的导入行' : '从本地任务已过滤获取（去重）', s.filtered, '<div class="overview-card-sub">过滤比例：' + s.filteredRate + '</div>') +
+          card('接听客户数', overview ? '至少接通过一次的客户数，接听率按外呼客户数计算' : '已接听的客户手机号数量（去重）', s.answered, '<div class="overview-card-sub">总接听率：' + s.answerRate + '</div>') +
+          card('平均通话时长', currentDetailItem.ali ? '按已收接通话单算平均时长。用户挂机率只统计有挂断方向的接通话单。' : overview ? '总接听秒数 ÷ 已接通通数。挂机率按接通后提前挂机的通数计算' : '每次通话的平均时长', s.avgDuration + '<span class="overview-unit">秒</span>',
+            overview ? '<div class="overview-card-sub">' + (currentDetailItem.ali ? '用户挂机率：' : '挂机率：') + s.hangupRate + '</div>' : '') +
         '</div></div>' +
       '</div>';
   }
 
   /* 区块二：意向分类（五平台写死 0；一知动态：意向分布 a/b 占比与数量） */
-  function renderIntentCategoryBlock() {
-    var vals = { rate1: '0', rate2: '0', rate12: '0', count1: '0', count2: '0', count12: '0' };
+  function renderIntentCategoryBlock(overview) {
+    var vals = overview ? overview.intents : { rate1: '0', rate2: '0', rate12: '0', count1: '0', count2: '0', count12: '0' };
     if (getOverviewProfileKey() === 'yizhi' && currentDetailItem) {
       var st = getYizhiStats() || {};
       var s = st.intentionStats || { a: 0, b: 0 };
@@ -589,7 +679,7 @@
     }
     function card(title, tooltip, valueHtml, rateKey) {
       return '<div class="overview-card">' +
-        '<div class="overview-card-title">' + title + ' ' + helpIcon(tooltip, rateKey) + '</div>' +
+        '<div class="overview-card-title">' + title + ' ' + helpIcon(overview && rateKey ? '命中所选标签的去重客户数 ÷ 外呼客户数' : tooltip, rateKey) + '</div>' +
         '<div class="overview-card-value sub">' + valueHtml + '</div>' +
       '</div>';
     }
@@ -597,7 +687,7 @@
       '<div class="overview-block">' +
         '<div class="overview-block-header">' +
           '<div class="overview-block-title orange">意向分类</div>' +
-          '<span class="overview-config-btn" onclick="window.Pages[\'scene-list\'].showIntentConfig()">&#9881; 配置</span>' +
+          '<button type="button" class="overview-config-btn" onclick="window.Pages[\'scene-list\'].showIntentConfig()">&#9881; 配置</button>' +
         '</div>' +
         '<div class="overview-block-body">' +
           '<div class="overview-grid cols-3">' +
@@ -622,8 +712,8 @@
     return dist || { max: 1, yAxis: [], bars: [] };
   }
 
-  function renderDurationPanel() {
-    var dist = getDurationDist();
+  function renderDurationPanel(overview) {
+    var dist = overview ? overview.duration : getDurationDist();
     var max = dist.max || 1;
     var thousand = !!dist.thousand;
     var barsHtml = (dist.bars || []).map(function (b) {
@@ -635,7 +725,7 @@
     return '' +
       '<div class="overview-chart-panel duration-panel">' +
         '<div class="overview-chart-title">通话时长</div>' +
-        '<div class="duration-axis-title">客户数量（位）</div>' +
+        '<div class="duration-axis-title">' + (overview ? '已接通（通）' : '客户数量（位）') + '</div>' +
         '<div class="duration-chart">' +
           '<div class="duration-grid-lines"><span></span><span></span><span></span><span></span><span></span><span></span></div>' +
           '<div class="duration-bars">' + barsHtml + '</div>' +
@@ -677,6 +767,60 @@
     showToast(mode === 'all' ? '已展示全部客户关注点' : '已展示前十客户关注点', 'info');
   }
 
+  function renderTaskDistribution(overview) {
+    var total = overview.stats.called;
+    var colors = ['#4655d9', '#2589ed', '#22b8c7', '#f1b54c', '#ef8383', '#9c78dd', '#c9d2df'];
+    var sections = [], count = 0;
+    var legend = overview.distribution.map(function (item, index) {
+      if (item.count) {
+        var start = 100 * count / total;
+        count += item.count;
+        sections.push(colors[index] + ' ' + start + '% ' + (100 * count / total) + '%');
+      }
+      if (index === 6 && !item.count) return '';
+      return '<li><i style="background:' + colors[index] + '"></i><span>' + escapeHtml(item.label) + '</span>' +
+        '<b>' + item.count + ' 人</b><span>' + item.rate + '</span></li>';
+    }).join('');
+    var background = sections.length ? 'conic-gradient(' + sections.join(',') + ')' : '#edf1f6';
+    return '<div class="overview-chart-panel"><div class="overview-chart-title">意向等级分布</div>' +
+      '<div class="jd-intent-chart"><div class="jd-intent-ring" style="background:' + background + '">' +
+        '<div>' + (total ? '<strong>' + total + '</strong>外呼客户' : '暂无数据') + '</div></div>' +
+        '<ul>' + legend + '</ul></div></div>';
+  }
+
+  function topicRows(topics) {
+    return topics.map(function (topic) {
+      return '<div class="focus-item"><span class="focus-name">' + escapeHtml(topic.name) + '</span>' +
+        '<div class="focus-track"><i style="width:' + topic.rate + '"></i></div>' +
+        '<span class="focus-count">' + topic.count + ' 人 · ' + topic.rate + '</span></div>';
+    }).join('');
+  }
+
+  function showTaskTopics() {
+    var topics = taskApi.overview(currentDetailItem).topics;
+    var dialog = document.createElement('dialog');
+    dialog.className = 'jd-topics-dialog';
+    dialog.setAttribute('aria-label', '全部客户关注点');
+    dialog.innerHTML = '<form method="dialog" class="intent-config-header"><strong>全部客户关注点</strong>' +
+      '<button class="intent-config-close" aria-label="关闭">×</button></form>' +
+      '<div class="jd-topic-list"><p>按接听客户人数计算占比，同一客户可以有多个关注点。</p>' + topicRows(topics) + '</div>';
+    document.body.appendChild(dialog);
+    dialog.onclose = function () { dialog.remove(); };
+    dialog.showModal();
+  }
+
+  function renderTaskInsights(overview) {
+    var topics = overview.topics;
+    var focus = topics.length ? '<div class="overview-chart-panel"><div class="overview-chart-header">' +
+      '<div class="overview-chart-title">客户关注点</div><div class="focus-toggle">' +
+      '<span class="focus-toggle-item active">前十</span>' +
+      '<button class="focus-toggle-item" type="button" onclick="Pages[\'scene-list\'].showTaskTopics()">全部</button></div></div>' +
+      '<div class="jd-topic-list">' + topicRows(topics.slice(0, 10)) + '</div></div>' : '';
+    return '<div class="overview-block"><div class="overview-block-header"><div class="overview-block-title blue">意向洞察</div></div>' +
+      '<div class="overview-block-body"><div class="overview-insight-grid' + (focus ? ' dual' : '') + '">' +
+        renderTaskDistribution(overview) + focus + '</div>' + renderDurationPanel(overview) + '</div></div>';
+  }
+
   /* 区块三：意向洞察（环形图按平台：default 6级/电声 4级专属渐变/大众 6级横杠文案/一知 8级；
      面板：五平台仅通话时长单面板；一知为客户关注点+通话时长双面板） */
   function renderInsightBlock() {
@@ -705,28 +849,29 @@
   }
 
   function renderDataOverview() {
-    return '<div class="overview-section">' +
-      renderOverviewStatsBlock() +
-      renderIntentCategoryBlock() +
-      renderInsightBlock() +
+    var metrics = taskView ? taskApi.overview(currentDetailItem, getCurrentIntentLevels()) : null;
+    return '<div class="overview-section' + (metrics ? ' jd-overview' : '') + '">' +
+      renderOverviewStatsBlock(metrics) +
+      renderIntentCategoryBlock(metrics) +
+      (metrics ? renderTaskInsights(metrics) : renderInsightBlock()) +
     '</div>';
   }
 
   /* ===== 意向数据设置弹窗（多选下拉 + 保存后回写卡片标题） ===== */
   function getTagsDisplayText(levelIndex) {
-    var level = getCurrentIntentLevels()[levelIndex];
+    var level = (intentDraft || getCurrentIntentLevels())[levelIndex];
     if (!level || level.tags.length === 0) return '请选择标签';
     return level.tags.join('、');
   }
 
   function getTagsCount(levelIndex) {
-    var level = getCurrentIntentLevels()[levelIndex];
+    var level = (intentDraft || getCurrentIntentLevels())[levelIndex];
     return level ? level.tags.length : 0;
   }
 
   function renderIntentConfigModal() {
     var options = getIntentTagOptions();
-    var rows = getCurrentIntentLevels().map(function (l, index) {
+    var rows = (intentDraft || getCurrentIntentLevels()).map(function (l, index) {
       var optionHtml = options.map(function (opt) {
         var selected = l.tags.indexOf(opt) > -1;
         return '<div class="intent-multi-select-option' + (selected ? ' selected' : '') + '" data-value="' + escapeHtml(opt) + '" onclick="window.Pages[\'scene-list\'].toggleIntentOption(' + index + ', \'' + escapeHtml(opt) + '\', this, event)">' +
@@ -755,7 +900,8 @@
             '<span class="intent-config-close" onclick="window.Pages[\'scene-list\'].closeIntentConfig()">&#10005;</span>' +
           '</div>' +
           '<div class="intent-config-body">' +
-            '<div class="intent-config-tip"><span class="intent-config-tip-icon">&#9432;</span><span>下列设置的字段将在任务数据内展示</span></div>' +
+            '<div class="intent-config-tip"><span class="intent-config-tip-icon">&#9432;</span><span>' +
+              (intentDraft ? '每组选择 1～3 个标签。合计按客户去重，配置仅对当前任务生效。' : '下列设置的字段将在任务数据内展示') + '</span></div>' +
             '<div class="intent-config-section-title">意向数据</div>' +
             rows +
           '</div>' +
@@ -768,6 +914,11 @@
   }
 
   function showIntentConfig() {
+    if (taskView) {
+      intentDraft = getCurrentIntentLevels().map(function (level) {
+        return { label: level.label, tags: level.tags.slice() };
+      });
+    }
     document.body.insertAdjacentHTML('beforeend', renderIntentConfigModal());
     document.body.style.overflow = 'hidden';
     document.addEventListener('click', closeIntentDropdownOutside);
@@ -792,7 +943,7 @@
 
   function toggleIntentOption(levelIndex, tagValue, el, e) {
     if (e) e.stopPropagation();
-    var level = getCurrentIntentLevels()[levelIndex];
+    var level = (intentDraft || getCurrentIntentLevels())[levelIndex];
     if (!level) return;
     var idx = level.tags.indexOf(tagValue);
     if (idx > -1) {
@@ -827,12 +978,24 @@
     var backdrop = document.getElementById('intentConfigBackdrop');
     if (backdrop) {
       backdrop.remove();
-      document.body.style.overflow = '';
+      intentDraft = null;
+      document.body.style.overflow = document.getElementById('sceneDetailBackdrop') ? 'hidden' : '';
       document.removeEventListener('click', closeIntentDropdownOutside);
     }
   }
 
   function saveIntentConfig() {
+    if (intentDraft) {
+      if (intentDraft.some(function (level) { return !level.tags.length; })) {
+        showToast('每个意向等级请至少选择一个标签', 'warning');
+        return;
+      }
+      intentLevelsState[getOverviewProfileKey()] = intentDraft;
+      closeIntentConfig();
+      document.getElementById('sceneDetailContent').innerHTML = renderDataOverview();
+      showToast('保存成功', 'success');
+      return;
+    }
     showToast('保存成功', 'success');
     closeIntentConfig();
     updateIntentCardTitles();
@@ -902,6 +1065,7 @@
   };
 
   function renderSubContent(tabName) {
+    if (taskView) return taskView.renderRoster(tabName);
     var cfg = SubTabConfig[tabName] || SubTabConfig['已分配'];
     var colCount = cfg.cols.length;
     var actionsHtml = cfg.actions
@@ -924,6 +1088,12 @@
       '<div class="scene-detail-table-wrap"><table class="scene-detail-table"><thead><tr>' + colsHtml + '</tr></thead><tbody>' + bodyHtml + '</tbody></table></div>';
   }
 
+  function maskJdPhone(phone) {
+    return String(phone || '—').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+  }
+
+  var currentMainTab = 'dataOverview';
+
   function switchSubTab(el, tabName) {
     var container = document.getElementById('sceneSubContent');
     if (!container) return;
@@ -935,9 +1105,11 @@
   function switchMainTab(el, tabName) {
     var container = document.getElementById('sceneDetailContent');
     if (!container) return;
+    currentMainTab = tabName;
     document.querySelectorAll('.scene-detail-tab').forEach(function (t) { t.classList.remove('active'); });
     el.classList.add('active');
     container.innerHTML = renderMainTabContent(tabName);
+    if (taskView && tabName === 'callList') taskView.updateTabs(container);
   }
 
   function renderMainTabContent(tabName) {
@@ -959,17 +1131,25 @@
     return '';
   }
 
-  function showDetail(id) {
+  function showDetail(id, originSceneId) {
     var item = (window.MockSceneList || []).find(function (d) { return d.id === id; });
     if (!item) return;
     currentDetailItem = item;
+    taskApi = item.ali ? window.AliTasks : item.jd ? JdYanxi : null;
+    taskView = taskApi ? window.createOutboundTaskView(item, {
+      escapeHtml, maskJdPhone, renderJdSync, viewJdCustomer, showImportModal, originSceneId
+    }) : null;
+    currentMainTab = 'dataOverview';
     var s = getTaskStatusInfo(item).info;
     var pt = getPlatform(item.platform);
     var platformName = item.platform || '一知科技';
     /* 启/停按钮：中科金/大众/电声平台不显示（对齐各参考源），冰兰文案为「终止任务」 */
-    var noTogglePlatforms = ['中科金智能', '大众通信', '电声'];
+    var noTogglePlatforms = ['中科金智能', '大众通信', '电声', JdYanxi.platform];
     var toggleBtnHtml = '';
-    if (noTogglePlatforms.indexOf(platformName) === -1) {
+    if (item.ali) {
+      toggleBtnHtml = '<button type="button" class="scene-toggle-btn" data-task-action="toggle">' +
+        (item.taskStatusCode === 2 ? '暂停任务' : '启动任务') + '</button>';
+    } else if (noTogglePlatforms.indexOf(platformName) === -1) {
       if (platformName === '冰兰') {
         toggleBtnHtml = '<button class="scene-toggle-btn" onclick="showToast(\'终止任务功能开发中\',\'info\')">终止任务</button>';
       } else {
@@ -979,7 +1159,7 @@
 
     var html = '' +
       '<div class="scene-detail-backdrop" id="sceneDetailBackdrop" onclick="window.Pages[\'scene-list\'].closeDetail(event)">' +
-        '<div class="scene-detail-drawer" data-anno-page="scene-list" data-anno-label="外呼任务详情" data-anno-kind="region" data-anno-fields="FLD-001,FLD-002,FLD-003,FLD-004,FLD-005,FLD-006,FLD-007,FLD-008,FLD-009,FLD-010,FLD-011,FLD-012,FLD-013,FLD-014,FLD-015" onclick="event.stopPropagation()">' +
+        '<div class="scene-detail-drawer' + (item.ali ? ' ali-scene-drawer' : item.jd ? ' jd-scene-drawer' : '') + '" data-anno-page="scene-list" data-anno-label="外呼任务详情" data-anno-kind="region" data-anno-fields="FLD-001,FLD-002,FLD-003,FLD-004,FLD-005,FLD-006,FLD-007,FLD-008,FLD-009,FLD-010,FLD-011,FLD-012,FLD-013,FLD-014,FLD-015" onclick="event.stopPropagation()">' +
           '<div class="scene-detail-header">' +
             '<span class="scene-detail-close" onclick="window.Pages[\'scene-list\'].closeDetail()">&times;</span>' +
             '<span class="scene-detail-title">查看外呼</span>' +
@@ -987,12 +1167,14 @@
           '<div class="scene-detail-body">' +
             '<div class="scene-detail-meta">' +
               '<div class="scene-detail-meta-row">' +
-                '<div class="scene-detail-name"><label>场景名称：</label>' + escapeHtml(item.name) + '</div>' +
-                '<div class="scene-detail-status"><label>状态：</label><span class="status-dot" style="background:' + s.dot + '"></span><span style="color:' + s.color + '">' + s.label + '</span>' + toggleBtnHtml + '</div>' +
+                '<div class="scene-detail-name"><label>' + (item.ali ? '任务名称' : '场景名称') + '：</label>' + escapeHtml(item.jd ? item.jd.sceneName : item.name) + '</div>' +
+                '<div class="scene-detail-status"><label>状态：</label><span class="status-dot" style="background:' + s.dot + '"></span><span style="color:' + s.color + '"' +
+                  (item.ali ? ' id="aliDetailStatus"' : item.jd ? ' id="jdDetailStatus"' : '') + '>' + s.label + '</span>' + toggleBtnHtml + '</div>' +
               '</div>' +
               '<div class="scene-detail-tags">' +
                 '<span class="scene-detail-tag" style="background:' + pt.bg + ';color:' + pt.color + ';border:1px solid ' + pt.border + '">' + platformName + '</span>' +
                 '<span class="scene-detail-tag" style="background:#e6f4ff;color:#1677ff;border:1px solid #91caff">' + item.source + '</span>' +
+                (item.ali ? '<span class="ali-view-scenes">关联场景　' + escapeHtml(window.Pages['sys-scene'].getAliSceneNames(item.ali.TaskId).join('、')) + '</span>' : '') +
               '</div>' +
             '</div>' +
             '<div class="scene-detail-tabs">' +
@@ -1006,6 +1188,7 @@
       '</div>';
 
     document.body.insertAdjacentHTML('beforeend', html);
+    if (taskView) taskView.attach(document.querySelector('#sceneDetailBackdrop .scene-detail-drawer'));
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(function () {
       var backdrop = document.getElementById('sceneDetailBackdrop');
@@ -1060,6 +1243,10 @@
   function onMenuAction(action, id) {
     closeMoreMenu();
     var item = (window.MockSceneList || []).find(function (d) { return d.id === id; });
+    if (item && item.jd) {
+      showToast('请在京东言犀后台' + action + '任务', 'info');
+      return;
+    }
     if (item && item.platform === '大众通信') {
       showToast('大众通信任务由 SaaS 侧管理，中台仅查看', 'warning');
       return;
@@ -1157,6 +1344,8 @@
           '</div>' +
           '<div class="import-modal-body" id="importModalContent">' + renderImportUploadContent() + '</div>' +
           '<div class="import-modal-footer" id="importModalFooter">' +
+            (currentDetailItem.jd && currentDetailItem.jd.status !== 'stopped' ?
+              '<label class="jd-draft-option"><input type="checkbox" id="jdDraftOnly"> 仅暂存到已分配，稍后提交京东</label>' : '') +
             '<button class="btn btn-default" onclick="window.Pages[\'scene-list\'].downloadTemplate()">下载模板</button>' +
             '<button class="btn btn-primary" id="btnStartUpload" onclick="window.Pages[\'scene-list\'].doStartUpload()">开始上传</button>' +
           '</div>' +
@@ -1169,6 +1358,7 @@
   function renderImportUploadContent() {
     var isDazhong = currentDetailItem && currentDetailItem.platform === '大众通信';
     var isHoupu = currentDetailItem && currentDetailItem.platform === '厚朴';
+    var isJd = currentDetailItem && currentDetailItem.jd;
     var maxHint = isDazhong
       ? '大众通信单次最多导入 100 条号码'
       : (isHoupu ? '单文件最多 150,000 条；单任务最多 50,000 批次；建议每批至少 200 条' : '号码数量不大于 2,000');
@@ -1178,15 +1368,18 @@
         ' ondragover="event.preventDefault();this.classList.add(\'dragover\')"' +
         ' ondragleave="this.classList.remove(\'dragover\')"' +
         ' ondrop="event.preventDefault();this.classList.remove(\'dragover\');window.Pages[\'scene-list\'].handleFileDrop(event)">' +
-        '<input type="file" id="importFileInput" accept=".csv,.txt,.xls,.xlsx" style="display:none;" onchange="window.Pages[\'scene-list\'].handleFileSelect(this)">' +
+        '<input type="file" id="importFileInput" accept="' + (isJd ? '.csv,.txt' : '.csv,.txt,.xls,.xlsx') +
+          '" style="display:none;" onchange="window.Pages[\'scene-list\'].handleFileSelect(this)">' +
         '<div class="upload-icon">&#128228;</div>' +
         '<div class="upload-text" id="uploadStatusText">点击或将文件拖拽到此处上传</div>' +
-        '<div class="upload-hint">支持文件：csv 、 txt 、 xls 、 xlsx 文件，' + maxHint + '<br>首行须为表头，首列为号码，其余列为动态属性（厚朴批次追加）<br>您可以选择重新上传，但重新上传会覆盖原有上传的号码</div>' +
+        '<div class="upload-hint">' + (isJd ? '支持 UTF-8 CSV 或 TXT，首行包含姓名和手机号。有效行按每批最多 500 人追加，同任务内号码去重。' :
+          '支持文件：csv 、 txt 、 xls 、 xlsx 文件，' + maxHint + '<br>首行须为表头，首列为号码，其余列为动态属性（厚朴批次追加）<br>您可以选择重新上传，但重新上传会覆盖原有上传的号码') + '</div>' +
         '<div id="uploadPreview" style="display:none;margin-top:12px;padding:10px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:4px;font-size:13px;color:#333;"></div>' +
       '</div>';
   }
 
   function renderImportRecordContent() {
+    if (currentDetailItem && currentDetailItem.jd) return renderJdImportHistory(currentDetailItem);
     var allRecords = window.MockImportHistory || [];
     var records = currentDetailItem
       ? allRecords.filter(function (r) { return r.sceneId === currentDetailItem.id; })
@@ -1214,6 +1407,24 @@
     return '<div class="import-record-summary">共 ' + records.length + ' 条导入记录</div>' +
       '<div class="scene-detail-table-wrap" style="margin-top:12px;">' +
       '<table class="scene-detail-table"><thead><tr><th>文件名</th><th>导入总数</th><th>有效号码数</th><th>成功数</th><th>失败数</th><th>批次号</th><th>状态</th><th>导入时间</th><th>操作人</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderJdImportHistory(item) {
+    var history = JdYanxi.history(item);
+    var rows = history.map(function (record) {
+      var failures = record.failures.map(function (row) {
+        return '<li>' + escapeHtml([row.name || '—', maskJdPhone(row.phone), row.reason].join(' · ')) + '</li>';
+      }).join('');
+      var feedback = failures ? '<details><summary>查看失败原因（' + record.failures.length + '）</summary><ul>' + failures + '</ul></details>' : '—';
+      return '<tr><td>' + (record.draft ? '【中台暂存】' : '') + escapeHtml(record.fileName) + '</td><td>' + escapeHtml(record.id) + '</td><td>' +
+        record.total + '</td><td>' + record.success + '</td><td>' + record.duplicates + '</td><td>' +
+        (record.failures.length - record.duplicates) + '</td><td>' + escapeHtml(record.time) + '</td><td>' +
+        (record.draft ? '未提交' : record.batches.length ? escapeHtml(record.batches.join(' / ')) : '—') + '</td><td>' + feedback + '</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="scene-detail-empty">暂无导入记录</td></tr>';
+    return '<div class="import-record-summary">京东任务 ' + escapeHtml(item.jd.jobId) + ' · 共 ' + history.length + ' 条导入记录</div>' +
+      '<div class="scene-detail-table-wrap"><table class="scene-detail-table jd-import-history"><thead><tr>' +
+      '<th>文件名</th><th>批次号</th><th>总数</th><th>成功</th><th>重复</th><th>其他失败</th><th>导入时间</th><th>请求条数</th><th>失败原因</th></tr>' +
+      '</thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function switchImportTab(el, tabName) {
@@ -1280,6 +1491,10 @@
     var sceneId = currentDetailItem.id;
     var fileName = pendingUploadFile.name;
     var btn = document.getElementById('btnStartUpload');
+    if (currentDetailItem.jd) {
+      startJdUpload(currentDetailItem, pendingUploadFile, btn);
+      return;
+    }
     if (btn) {
       btn.disabled = true;
       btn.textContent = '导入中...';
@@ -1340,9 +1555,40 @@
     });
   }
 
+  async function startJdUpload(task, file, button) {
+    if (button.disabled) return;
+    if (!/\.(csv|txt)$/i.test(file.name)) {
+      showToast('请选择 CSV 或 TXT 名单', 'warning');
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '导入中...';
+    var draft = !!document.getElementById('jdDraftOnly')?.checked;
+    try {
+      var rows = JdYanxi.parseList(await file.text());
+      if (!button.isConnected || currentDetailItem !== task) return;
+      var receipt = JdYanxi.appendList(task, rows, file.name, { draft: draft });
+      if (button.isConnected && currentDetailItem === task) {
+        pendingUploadFile = null;
+        switchImportTab(document.querySelector('#importModalBackdrop .import-modal-tab:nth-child(2)'), 'record');
+      }
+      showToast(receipt.error || (draft ? '中台暂存 ' : '接收 ') + receipt.success + ' 人，重复 ' + receipt.duplicates +
+        ' 人，其他失败 ' + (receipt.failures.length - receipt.duplicates) + ' 人', receipt.failures.length ? 'warning' : 'success');
+    } catch (error) {
+      showToast(error.message, 'warning');
+    } finally {
+      button.disabled = false;
+      button.textContent = '开始上传';
+    }
+  }
+
   function downloadTemplate() {
     var BOM = '\uFEFF';
     var csvContent = BOM + '手机号,姓名,备注\n13800138000,张三,示例数据\n13900139000,李四,示例数据\n';
+    if (currentDetailItem && currentDetailItem.jd) {
+      var customer = window.MockJdYanxi.customer;
+      csvContent = BOM + '姓名,手机号\n' + customer.name + ',' + customer.phone + '\n';
+    }
     var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     var link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -1628,6 +1874,49 @@
     }
   }
 
+  function updateJdView(event) {
+    refreshCards();
+    if (!currentDetailItem || !currentDetailItem.jd || currentDetailItem.id !== event.detail.taskId) return;
+    refreshTaskView();
+  }
+
+  function refreshTaskView() {
+    var content = document.getElementById('sceneDetailContent');
+    if (!content) return;
+    var statusEl = document.getElementById(currentDetailItem.ali ? 'aliDetailStatus' : 'jdDetailStatus');
+    var toggle = document.querySelector('#sceneDetailBackdrop [data-task-action="toggle"]');
+    if (toggle) toggle.textContent = currentDetailItem.taskStatusCode === 2 ? '暂停任务' : '启动任务';
+    if (statusEl) {
+      var info = getTaskStatusInfo(currentDetailItem).info;
+      statusEl.textContent = info.label;
+      statusEl.style.color = info.color;
+      statusEl.previousElementSibling.style.background = info.dot;
+    }
+    if (currentMainTab === 'callList') {
+      var active = content.querySelector('.scene-detail-subtab.active');
+      var subContent = content.querySelector('#sceneSubContent');
+      if (active && subContent) {
+        var search = subContent.querySelector('input[type=search]');
+        var editing = search && search === document.activeElement;
+        taskView.updateTabs(content);
+        subContent.innerHTML = taskView.renderRoster(active.textContent.trim());
+        if (editing) {
+          var next = subContent.querySelector('input[type=search]');
+          next.value = search.value;
+          next.focus({ preventScroll: true });
+          next.setSelectionRange(search.selectionStart, search.selectionEnd);
+        }
+      }
+    } else {
+      content.innerHTML = renderMainTabContent(currentMainTab);
+    }
+  }
+
+  document.addEventListener('jd-yanxi:update', updateJdView);
+  document.addEventListener('ali-calls:update', function (event) {
+    if (currentDetailItem?.ali?.TaskId === event.detail) refreshTaskView();
+  });
+
   function init() {}
 
   window.Pages = window.Pages || {};
@@ -1635,7 +1924,14 @@
     render: render,
     init: init,
     doQuery: doQuery,
+    resetQuery: resetQuery,
+    refreshCards: refreshCards,
     showDetail: showDetail,
+    syncJdResults: syncJdResults,
+    openJdUpload: openJdUpload,
+    importJdExample: importJdExample,
+    showTaskTopics: showTaskTopics,
+    viewJdCustomer: viewJdCustomer,
     closeDetail: closeDetail,
     switchMainTab: switchMainTab,
     switchSubTab: switchSubTab,

@@ -183,7 +183,7 @@
     return map[text];
   }
 
-  function init() {
+  function init(event) {
     // 默认高亮首页并进入首页
     var navHome = document.getElementById('nav-home');
     if (navHome) {
@@ -191,6 +191,20 @@
       document.querySelectorAll('.nav-sub-item').forEach(function (i) { i.classList.remove('active'); });
       document.querySelectorAll('.nav-sub').forEach(function (s) { s.classList.remove('open'); });
       navHome.classList.add('active');
+    }
+    const view = event?.type === 'DOMContentLoaded' ? new URLSearchParams(location.search).get('view') : null;
+    if (view === 'ali-task' || view === 'ali-overview') {
+      toggleMenu(document.getElementById('nav-scene'), 'scene');
+      navigateTo('scene-list', 'scene-list');
+      const task = window.AliTasks.findByTaskId(window.MockAliTaskId);
+      if (view === 'ali-overview') window.AliTasks.openView(task.id);
+      else window.AliTasks.manage(task.id);
+      return;
+    }
+    if (view === 'result-records') {
+      toggleMenu(document.getElementById('nav-result'), 'result');
+      navigateTo('result-records', 'result-records');
+      return;
     }
     navigateTo('home', 'nav-home');
   }

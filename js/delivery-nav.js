@@ -2,15 +2,29 @@
   'use strict';
 
   var EMBED_PARAM = 'delivery_embed';
+  var includeBusinessFlow = false;
+  var includeSequenceFlow = false;
+
+  function versionFragment(hash) {
+    var params = new URLSearchParams(typeof hash === 'string' ? hash.replace(/^#/, '') : '');
+    var version = params.get('version');
+    if (!version) return '';
+    var selection = new URLSearchParams({ version: version });
+    var change = params.get('change');
+    if (change) selection.set('change', change);
+    return selection.toString();
+  }
 
   function bindEmbeddedActions() {
     document.addEventListener('click', function (event) {
       var jump = event.target.closest('[data-delivery-switch]');
       if (!jump) return;
       event.preventDefault();
+      var key = jump.getAttribute('data-delivery-switch') || 'prototype';
       window.parent.postMessage({
         type: 'delivery-switch',
-        key: jump.getAttribute('data-delivery-switch') || 'prototype'
+        key: key,
+        versionHash: key === 'versions' ? versionFragment(jump.hash) : ''
       }, '*');
     });
   }
@@ -26,9 +40,12 @@
   var root = script && script.src
     ? new URL('../', script.src)
     : new URL('./', window.location.href);
+
   function initialize(includeInteractionDoc) {
   var pathname = window.location.pathname.toLowerCase();
-  var hostKey = pathname.indexOf('/docs/') >= 0
+  var hostKey = pathname.endsWith('/version-history.html')
+    ? 'versions'
+    : pathname.indexOf('/docs/') >= 0
     ? 'docs'
     : pathname.indexOf('/flowcharts/business-process.html') >= 0
       ? 'business-flow'
@@ -37,20 +54,34 @@
         : pathname.indexOf('/related-systems/') >= 0
           ? 'related-systems'
           : 'prototype';
+  // 独立打开的说明文档应显示自身内容，避免未启用的文档页签回退到原型 iframe。
+  if (hostKey === 'docs' && !includeInteractionDoc) return;
+  var versionsUrl = new URL('version-history.html', root);
   var items = [
     { key: 'prototype', label: '原型页面', href: new URL('index.html', root).href },
-    { key: 'docs', label: '说明文档', href: new URL('docs/interaction.html', root).href },
+    { key: 'versions', label: '版本与变更', href: versionsUrl.href },
     { key: 'business-flow', label: '业务流程图', href: new URL('flowcharts/business-process.html', root).href },
     { key: 'sequence-flow', label: '时序交互图', href: new URL('flowcharts/sequence-interaction.html', root).href },
     { key: 'related-systems', label: '关联系统展示', href: new URL('related-systems/index.html', root).href }
   ];
-  items = items.filter(function (item) { return item.key !== 'docs' || includeInteractionDoc; });
-  var itemMap = {};
+  items = items.filter(function (item) {
+    return (item.key !== 'business-flow' || includeBusinessFlow) &&
+      (item.key !== 'sequence-flow' || includeSequenceFlow);
+  });
+  if (includeInteractionDoc) {
+    items.splice(1, 0, {
+      key: 'docs',
+      label: '说明文档',
+      href: new URL('docs/interaction.html', root).href
+    });
+  }
+  var itemMap = Object.create(null);
   items.forEach(function (item) { itemMap[item.key] = item; });
 
-  function embeddedUrl(href) {
+  function embeddedUrl(href, versionHash) {
     var url = new URL(href);
     url.searchParams.set(EMBED_PARAM, '1');
+    if (versionHash) url.hash = versionHash;
     return url.href;
   }
 
@@ -105,6 +136,8 @@
   frame.className = 'delivery-nav__frame';
   frame.setAttribute('data-delivery-frame', '');
   frame.setAttribute('title', '交付内容');
+  frame.setAttribute('allowfullscreen', '');
+  frame.setAttribute('allow', 'fullscreen');
 
   function updateActive(key) {
     tabs.querySelectorAll('.delivery-nav__link').forEach(function (link) {
@@ -115,16 +148,19 @@
     });
   }
 
-  function setView(key, updateHistory) {
-    if (!itemMap[key]) key = hostKey;
+  function setView(key, updateHistory, hash) {
+    if (!itemMap[key]) key = itemMap[hostKey] ? hostKey : 'prototype';
+    var selection = key === 'versions' ? versionFragment(hash) : '';
     updateActive(key);
 
     if (key === hostKey) {
       frame.classList.remove('is-visible');
       document.body.classList.remove('has-delivery-frame');
     } else {
-      var target = embeddedUrl(itemMap[key].href);
-      if (frame.dataset.currentUrl !== target) {
+      var target = embeddedUrl(itemMap[key].href, selection);
+      // The user may have selected another version inside the frame since it
+      // last opened. A new explicit link requests its original version again.
+      if (frame.dataset.currentUrl !== target || (updateHistory && selection)) {
         frame.contentWindow.location.replace(target);
         frame.dataset.currentUrl = target;
       }
@@ -135,8 +171,26 @@
 
     if (updateHistory) {
       var stateUrl = new URL(window.location.href);
-      stateUrl.hash = key === hostKey ? '' : 'delivery=' + key;
-      window.history.pushState({ deliveryKey: key }, '', stateUrl.href);
+      var route = new URLSearchParams(stateUrl.hash.slice(1));
+      var page = hostKey === 'prototype' ? route.get('page') : null;
+      if (!page && hostKey === 'prototype' && document.getElementById('prototype-navigation-data')
+          && typeof window.getCurrentPage === 'function' && window.getCurrentPage() !== 'index') {
+        page = window.getCurrentPage();
+      }
+      var next = new URLSearchParams();
+      if (key !== hostKey) next.set('delivery', key);
+      if (page) next.set('page', page);
+      new URLSearchParams(selection).forEach(function (value, name) { next.set(name, value); });
+      stateUrl.hash = next.toString();
+      var previous = window.location.href;
+      if (stateUrl.href !== previous) {
+        window.history.pushState({ deliveryKey: key }, '', stateUrl.href);
+        if (key === hostKey && (hostKey === 'versions'
+            || (hostKey === 'prototype' && document.getElementById('prototype-navigation-data')))) {
+          // pushState does not notify the active page's fragment router.
+          window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL: previous, newURL: stateUrl.href }));
+        }
+      }
     }
   }
 
@@ -149,35 +203,35 @@
 
   document.addEventListener('click', function (event) {
     var jump = event.target.closest('[data-delivery-switch]');
-    if (!jump) return;
+    if (!jump || !itemMap[jump.getAttribute('data-delivery-switch')]) return;
     event.preventDefault();
-    setView(jump.getAttribute('data-delivery-switch') || 'prototype', true);
+    setView(jump.getAttribute('data-delivery-switch'), true, jump.hash);
   });
 
   window.addEventListener('message', function (event) {
     if (event.source !== frame.contentWindow || !event.data || event.data.type !== 'delivery-switch') return;
-    setView(event.data.key, true);
+    setView(event.data.key, true, event.data.versionHash);
   });
 
-  window.addEventListener('popstate', function (event) {
-    var hashMatch = window.location.hash.match(/^#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)$/);
-    setView(event.state && event.state.deliveryKey ? event.state.deliveryKey : (hashMatch ? hashMatch[1] : hostKey), false);
-  });
+  function restoreView() {
+    var match = window.location.hash.match(/^#delivery=(prototype|versions|docs|business-flow|sequence-flow|related-systems)(?:&|$)/);
+    setView(match ? match[1] : hostKey, false, window.location.hash);
+  }
+  window.addEventListener('popstate', restoreView);
+  window.addEventListener('hashchange', restoreView);
 
   document.body.classList.add('has-delivery-nav');
   document.body.insertBefore(nav, document.body.firstChild);
   document.body.appendChild(frame);
 
-  var initialMatch = window.location.hash.match(/^#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)$/);
-  setView(initialMatch ? initialMatch[1] : hostKey, false);
+  restoreView();
   }
 
-  fetch(new URL('config/workflow.json', root), { cache: 'no-store' })
-    .then(function (response) { return response.ok ? response.json() : {}; })
-    .then(function (workflow) {
-      var requestedDeliverables = workflow && workflow.currentIteration && workflow.currentIteration.requestedDeliverables;
-      return Boolean(requestedDeliverables && requestedDeliverables.interactionDoc === true);
-    })
-    .catch(function () { return false; })
-    .then(initialize);
+  if (window.HistorySnapshot && window.HistorySnapshot.read_only === true) {
+    initialize(window.HistorySnapshot.include_interaction_doc === true);
+    return;
+  }
+
+  var includeInteractionDoc = false;
+  initialize(includeInteractionDoc);
 })();

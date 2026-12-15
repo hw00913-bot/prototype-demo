@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>智能外呼统一中台</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/css/app.css?v=13">
+  <link rel="stylesheet" href="assets/css/app.css?v=24">
   <link rel="stylesheet" href="annotations/annotation.css?v=2">
 </head>
 <body>
@@ -42,7 +42,7 @@
           <span class="user-item-icon">🔧</span>
           <span class="user-item-text">账号信息</span>
         </div>
-        <button class="user-dropdown-item" id="usageEntry" data-anno="usage-header-entry" data-anno-page="index" data-anno-label="当前租户使用情况入口" data-anno-kind="action" data-anno-fields="FLD-033,FLD-073" onclick="window.navigateToUsage()" style="display:none;">
+        <button class="user-dropdown-item" id="usageEntry" data-anno-page="index" data-anno-label="当前租户使用情况入口" data-anno-kind="action" data-anno-fields="FLD-033,FLD-073" onclick="window.navigateToUsage()" style="display:none;">
           <span class="user-item-icon">◴</span>
           <span class="user-item-text">使用情况</span>
         </button>
@@ -203,24 +203,32 @@
   </div>
 </div>
 
-<script src="mock/data.js?v=21"></script>
+<script src="mock/data.js?v=26"></script>
+<script src="mock/jd-yanxi.js?v=5"></script>
+<script src="js/components/call-analytics.js?v=1"></script>
+<script src="js/components/jd-yanxi.js?v=7"></script>
+<script src="mock/ali-calls.js?v=2"></script>
+<script src="js/components/jd-task-view.js?v=2"></script>
+<script src="js/components/ali-task-view.js?v=1"></script>
+<script src="js/components/task-roster.js?v=1"></script>
 <script src="js/components/recharge-service.js?v=1"></script>
 <script src="js/common.js?v=2"></script>
 <script src="js/pages/home.js?v=6"></script>
-<script src="js/pages/scene-list.js?v=8"></script>
+<script src="js/components/ali-tasks.js?v=5"></script>
+<script src="js/pages/scene-list.js?v=17"></script>
 <script src="js/pages/scene-block.js?v=1"></script>
-<script src="js/pages/result-records.js?v=4"></script>
+<script src="js/pages/result-records.js?v=11"></script>
 <script src="js/pages/result-clue.js?v=2"></script>
 <script src="js/pages/report-call.js?v=2"></script>
 <script src="js/pages/report-billing.js?v=3"></script>
 <script src="js/pages/report-clue.js?v=1"></script>
 <script src="js/pages/sys-account.js?v=1"></script>
-<script src="js/pages/sys-scene.js?v=8"></script>
+<script src="js/pages/sys-scene.js?v=14"></script>
 <script src="js/pages/sys-tenant.js?v=15"></script>
 <script src="js/pages/sys-tags.js?v=1"></script>
 <script src="js/pages/usage.js?v=5"></script>
 <script src="js/app.js?v=9"></script>
-<script src="js/nav.js?v=3"></script>
+<script src="js/nav.js?v=6"></script>
 <script>
   window.AnnotationConfig = {
     projectId: 'ai-call-unified-v1',

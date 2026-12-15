@@ -13,6 +13,7 @@
   'use strict';
 
   var SceneRows = (window.MockSceneRows || []).map(function (row) { return Object.assign({}, row); });
+  var appliedFilters = null;
 
   /* ===== 抽屉运行态 ===== */
   var currentEditingId = null;
@@ -23,23 +24,64 @@
   var dsExcludeIndex = 1;       /* 电声排除日期行序号 */
   var currentHoupuLinkedTask = null; /* 厚朴按任务 ID 查询成功后的关联快照 */
   var currentHoupuStatusReadAt = ''; /* 打开页面或主动查询时的任务状态读取时间 */
+  var currentJdTask = null;
 
   /* ===== 列表渲染 ===== */
   function renderSceneRowsHtml() {
-    return SceneRows.map(function (row) {
-      var editDisabled = row.status === 'running' ? 'class="biz-action-disabled" onclick="return false;"' : 'class="biz-action-edit" onclick="event.preventDefault();window.Pages[\'sys-scene\'].showEditModal(' + row.id + ')"';
+    var rows = SceneRows;
+    if (appliedFilters) {
+      var name = appliedFilters.get('sceneName').trim();
+      var category = appliedFilters.get('category');
+      var platform = appliedFilters.get('platform');
+      rows = rows.filter(function (row) {
+        return row.name.includes(name) && (!category || row.category === category) && (!platform || row.platform === platform);
+      });
+    }
+    return rows.map(function (row) {
+      var task = linkedAliTask(row);
+      var jd = window.JdYanxiDemo.cardForScene(row.id);
+      var manage = task ? '<a href="#" class="biz-action-edit" onclick="event.preventDefault();AliTasks.openView(' + task.id + ',' + row.id + ')">查看外呼</a>' +
+        '<a href="#" class="biz-action-edit" onclick="event.preventDefault();AliTasks.manage(' + task.id + ',' + row.id + ')">管理任务</a>' : '';
+      var editDisabled = isRunningScene(row) ? 'class="biz-action-disabled" aria-disabled="true" title="进行中的场景无法编辑" onclick="return false;"' : 'class="biz-action-edit" onclick="event.preventDefault();window.Pages[\'sys-scene\'].showEditModal(' + row.id + ')"';
       return '<tr>' +
         '<td>' + row.id + '</td>' +
-        '<td>' + row.name + '</td>' +
-        '<td>' + row.sceneId + '</td>' +
-        '<td>' + row.code + '</td>' +
-        '<td>' + row.category + '</td>' +
+        '<td>' + escapeHtmlText(row.name) + '</td>' +
+        '<td>' + escapeHtmlText(row.sceneId) + (jd ? '<div class="biz-form-tip">京东任务 ' + escapeHtmlText(jd.jd.jobId) + '</div>' : '') + '</td>' +
+        '<td>' + escapeHtmlText(row.code) + '</td>' +
+        '<td>' + escapeHtmlText(row.category) + '</td>' +
         '<td>' + (row.platform || '一知科技') + '</td>' +
         '<td>' + row.tenant + '</td>' +
         '<td>' + row.updateTime + '</td>' +
-        '<td><a href="#" ' + editDisabled + '>编辑</a><a href="#" class="biz-action-delete" onclick="event.preventDefault();window.Pages[\'sys-scene\'].showDeleteConfirm(' + row.id + ')">删除</a></td>' +
+        '<td>' + (jd ? '<a href="#" class="biz-action-edit" onclick="event.preventDefault();window.Pages[\'sys-scene\'].viewJdTask(' + row.id + ')">查看外呼</a>' :
+          manage + '<a href="#" ' + editDisabled + '>编辑</a><a href="#" class="biz-action-delete" onclick="event.preventDefault();window.Pages[\'sys-scene\'].showDeleteConfirm(' + row.id + ')">删除</a>') + '</td>' +
         '</tr>';
-    }).join('');
+    }).join('') || '<tr><td colspan="9"><div class="report-empty">暂无匹配的业务场景</div></td></tr>';
+  }
+
+  function filterScenes(form) {
+    appliedFilters = form ? new FormData(form) : null;
+    refreshSceneTable();
+  }
+
+  function linkedAliTask(scene) {
+    return scene && scene.platform === '阿里 AI 外呼' && window.AliTasks.findByTaskId(scene.sceneId);
+  }
+
+  function getAliScenes(taskId) {
+    return SceneRows.filter(function (row) {
+      return row.platform === '阿里 AI 外呼' && row.sceneId === taskId;
+    }).map(function (row) { return { id: row.id, code: row.code, name: row.name }; });
+  }
+
+  function getAliSceneNames(taskId) {
+    return getAliScenes(taskId).map(function (row) { return row.name; });
+  }
+
+  function viewJdTask(sceneId) {
+    var task = window.JdYanxiDemo.cardForScene(sceneId);
+    if (!task) return;
+    window.Nav.navigateTo('scene-list', 'scene-list');
+    window.Pages['scene-list'].showDetail(task.id);
   }
 
   function refreshSceneTable() {
@@ -49,13 +91,15 @@
   }
 
   function isRunningScene(scene) {
+    var task = linkedAliTask(scene);
+    if (task) return task.taskStatusCode === 2;
     return !!(scene && (scene.status === 'running' || scene.status === '进行中'));
   }
 
   /* ===== 删除确认 ===== */
   function showDeleteConfirm(sceneId) {
     var row = SceneRows.find(function (item) { return item.id === sceneId; });
-    if (!row) return;
+    if (!row || window.JdYanxiDemo.cardForScene(sceneId)) return;
     if (isRunningScene(row)) {
       showToast('有进行中的任务无法删除', 'warning');
       return;
@@ -64,7 +108,7 @@
     var html = '<div class="biz-dialog-backdrop" id="bizDeleteSceneBackdrop" onclick="window.Pages[\'sys-scene\'].closeDeleteConfirm(event)">' +
       '<div class="biz-dialog" onclick="event.stopPropagation()">' +
         '<div class="biz-dialog-header"><span class="biz-dialog-title">删除确认</span><span class="biz-dialog-close" onclick="window.Pages[\'sys-scene\'].closeDeleteConfirm()">&#x2715;</span></div>' +
-        '<div class="biz-dialog-body"><div style="font-size:14px;color:#333;line-height:1.7;">确认删除「' + row.name + '」吗？删除后不可恢复。</div></div>' +
+        '<div class="biz-dialog-body"><div style="font-size:14px;color:#333;line-height:1.7;">确认删除「' + escapeHtmlText(row.name) + '」吗？删除后不可恢复。</div></div>' +
         '<div class="biz-dialog-footer"><button class="btn btn-default" onclick="window.Pages[\'sys-scene\'].closeDeleteConfirm()">取消</button><button class="btn btn-primary" onclick="window.Pages[\'sys-scene\'].confirmDeleteScene(' + sceneId + ')">确认</button></div>' +
       '</div></div>';
     document.body.insertAdjacentHTML('beforeend', html);
@@ -77,6 +121,13 @@
   }
 
   function confirmDeleteScene(sceneId) {
+    var row = SceneRows.find(function (item) { return item.id === sceneId; });
+    if (window.JdYanxiDemo.cardForScene(sceneId)) return closeDeleteConfirm();
+    if (isRunningScene(row)) {
+      closeDeleteConfirm();
+      showToast('有进行中的任务无法删除', 'warning');
+      return;
+    }
     SceneRows = SceneRows.filter(function (item) { return item.id !== sceneId; });
     closeDeleteConfirm();
     refreshSceneTable();
@@ -90,18 +141,19 @@
   }
 
   function render() {
+    appliedFilters = null;
     var tableRows = renderSceneRowsHtml();
     return '<div class="scene-list-page">' +
       '<div class="scene-page-header" style="border-bottom:none;padding-bottom:8px;">' +
         '<div class="scene-page-title-row"><span class="scene-page-title">业务场景</span></div>' +
         '<div class="scene-page-subtitle" style="margin-top:6px;">创建使用智能外呼任务的业务场景，通过分配外呼平台的通话机器人和通话通道完成创建。</div>' +
       '</div>' +
-      '<div class="filter-bar" data-anno-page="sys-scene" data-anno-label="业务场景筛选" data-anno-kind="region" data-anno-fields="FLD-003,FLD-006,FLD-013" style="margin:0 20px 16px;">' +
-        '<div class="filter-item"><label>场景名称：</label><input type="text" class="filter-input" placeholder="请输入" style="width:180px;"></div>' +
-        '<div class="filter-item"><label>场景分类：</label><select class="filter-select" style="width:160px;"><option value="">请选择</option><option value="新线索">新线索</option><option value="冷线索">冷线索</option></select></div>' +
-        '<div class="filter-item"><label>所属平台：</label><select class="filter-select" style="width:160px;"><option value="">全部</option>' + platformOptions() + '</select></div>' +
-        '<div class="btn-group"><button class="btn btn-default" onclick="resetFilter(this.closest(\'.scene-list-page\'))">重置</button><button class="btn btn-primary" onclick="doQuery()">查询</button></div>' +
-      '</div>' +
+      '<form class="filter-bar" data-anno-page="sys-scene" data-anno-label="业务场景筛选" data-anno-kind="region" data-anno-fields="FLD-003,FLD-006,FLD-013" style="margin:0 20px 16px;" onsubmit="event.preventDefault();window.Pages[\'sys-scene\'].filterScenes(this)" onreset="window.Pages[\'sys-scene\'].filterScenes()">' +
+        '<div class="filter-item"><label>场景名称：</label><input name="sceneName" type="text" class="filter-input" placeholder="请输入" style="width:180px;"></div>' +
+        '<div class="filter-item"><label>场景分类：</label><select name="category" class="filter-select" style="width:160px;"><option value="">请选择</option><option value="新线索">新线索</option><option value="冷线索">冷线索</option></select></div>' +
+        '<div class="filter-item"><label>所属平台：</label><select name="platform" class="filter-select" style="width:160px;"><option value="">全部</option>' + platformOptions() + '</select></div>' +
+        '<div class="btn-group"><button class="btn btn-default" type="reset">重置</button><button class="btn btn-primary" type="submit">查询</button></div>' +
+      '</form>' +
       '<div style="padding:0 20px;margin-bottom:12px;display:flex;justify-content:flex-end;gap:8px;align-items:center;">' +
         '<button class="btn btn-primary" data-anno-page="sys-scene" data-anno-label="新建业务场景" data-anno-kind="action" onclick="window.Pages[\'sys-scene\'].showAddModal()" style="height:34px;padding:0 16px;">+ 新建业务场景</button>' +
       '</div>' +
@@ -156,6 +208,51 @@
       var checked = checkedType === t ? ' checked' : '';
       return '<label class="biz-radio"><input type="radio" name="sceneType" value="' + t + '"' + checked + ' onchange="window.Pages[\'sys-scene\'].onSceneTypeChange()"><span>' + t + '</span></label>';
     }).join('');
+  }
+
+  function renderJdPanel() {
+    var accounts = window.JdYanxiDemo.accounts.map(function (account) {
+      return '<option value="' + escapeHtmlAttr(account.id) + '">' + escapeHtmlText(account.name) + '</option>';
+    }).join('');
+    return '<div id="platformPanelJd" class="biz-platform-panel hidden">' +
+      '<div class="biz-form-row"><label class="biz-form-label required" for="jdAccount">京东演示账号</label>' +
+      '<div class="biz-form-field"><select class="biz-form-select" id="jdAccount" onchange="Pages[\'sys-scene\'].onJdAccountChange()"><option value="">请选择账号</option>' + accounts + '</select></div></div>' +
+      '<div class="biz-form-row"><label class="biz-form-label required" for="jdBot">京东机器人</label>' +
+      '<div class="biz-form-field"><select class="biz-form-select" id="jdBot" onchange="Pages[\'sys-scene\'].onJdTaskInput()"><option value="">请选择机器人</option></select></div></div>' +
+      '<div class="biz-form-row" style="align-items:flex-start"><label class="biz-form-label required" for="jdJobId">京东任务 ID</label>' +
+      '<div class="biz-form-field"><div class="houpu-task-link-control">' +
+      '<input class="biz-form-input" id="jdJobId" inputmode="numeric" placeholder="例如 81001" oninput="Pages[\'sys-scene\'].onJdTaskInput()">' +
+      '<button class="btn btn-default" type="button" onclick="Pages[\'sys-scene\'].queryJdTask()">查询任务</button></div>' +
+      '<div class="houpu-link-status" id="jdLookupStatus" role="status">输入京东后台已建任务的 ID。演示任务为 81001 与 81002。</div></div></div></div>';
+  }
+
+  function readJdSelection() {
+    return { accountId: getTrimmedValue('jdAccount'), botId: getTrimmedValue('jdBot'), jobId: getTrimmedValue('jdJobId') };
+  }
+
+  function onJdTaskInput() {
+    currentJdTask = null;
+    setText('jdLookupStatus', '请查询并核对任务信息后保存场景。');
+  }
+
+  function onJdAccountChange() {
+    var bots = window.JdYanxiDemo.botsFor(getTrimmedValue('jdAccount'));
+    document.getElementById('jdBot').innerHTML = '<option value="">请选择机器人</option>' + bots.map(function (bot) {
+      return '<option value="' + escapeHtmlAttr(bot.id) + '">' + escapeHtmlText(bot.name) + '（' + escapeHtmlText(bot.id) + '）</option>';
+    }).join('');
+    onJdTaskInput();
+  }
+
+  function queryJdTask() {
+    var result = window.JdYanxiDemo.findTask(readJdSelection());
+    currentJdTask = result.task || null;
+    if (result.error) {
+      setText('jdLookupStatus', result.error);
+      showToast(result.error, 'warning');
+      return;
+    }
+    setText('jdLookupStatus', currentJdTask.jobName + ' · ' + currentJdTask.botName +
+      ' · ' + window.JdYanxiDemo.statusLabel(currentJdTask.status));
   }
 
   /* ===== 业务信息（场景传入/提取信息）表格 ===== */
@@ -643,9 +740,9 @@
           '<div class="biz-drawer-header"><span class="biz-drawer-title">' + modalTitle + '</span><span class="biz-drawer-close" onclick="window.Pages[\'sys-scene\'].closeAddModal()">&#x2715;</span></div>' +
           '<div class="biz-drawer-body">' +
             '<div class="biz-form">' +
-              '<div class="biz-form-row"><label class="biz-form-label required">场景名称</label><div class="biz-form-field"><input type="text" class="biz-form-input" id="sceneNameInput" placeholder="给场景起个名字" maxlength="20" value="' + sceneName + '" oninput="window.Pages[\'sys-scene\'].updateCharCount(this,\'nameCount\',20)"><span class="biz-char-count" id="nameCount">' + sceneName.length + ' / 20</span></div></div>' +
-              '<div class="biz-form-row"><label class="biz-form-label required">场景编码</label><div class="biz-form-field"><input type="text" class="biz-form-input" id="sceneCodeInput" placeholder="请输入字母、数字、符号" maxlength="20" value="' + sceneCode + '" oninput="window.Pages[\'sys-scene\'].updateCharCount(this,\'codeCount\',20)"><span class="biz-char-count" id="codeCount">' + sceneCode.length + ' / 20</span></div></div>' +
-              '<div class="biz-form-row"><label class="biz-form-label">场景描述</label><div class="biz-form-field"><textarea class="biz-form-textarea" id="sceneDescTextarea" placeholder="请输入场景简要描述" rows="3">' + description + '</textarea></div></div>' +
+              '<div class="biz-form-row"><label class="biz-form-label required">场景名称</label><div class="biz-form-field"><input type="text" class="biz-form-input" id="sceneNameInput" placeholder="给场景起个名字" maxlength="20" value="' + escapeHtmlAttr(sceneName) + '" oninput="window.Pages[\'sys-scene\'].updateCharCount(this,\'nameCount\',20)"><span class="biz-char-count" id="nameCount">' + sceneName.length + ' / 20</span></div></div>' +
+              '<div class="biz-form-row"><label class="biz-form-label required">场景编码</label><div class="biz-form-field"><input type="text" class="biz-form-input" id="sceneCodeInput" placeholder="请输入字母、数字、符号" maxlength="20" value="' + escapeHtmlAttr(sceneCode) + '" oninput="window.Pages[\'sys-scene\'].updateCharCount(this,\'codeCount\',20)"><span class="biz-char-count" id="codeCount">' + sceneCode.length + ' / 20</span></div></div>' +
+              '<div class="biz-form-row"><label class="biz-form-label">场景描述</label><div class="biz-form-field"><textarea class="biz-form-textarea" id="sceneDescTextarea" placeholder="请输入场景简要描述" rows="3">' + escapeHtmlText(description) + '</textarea></div></div>' +
               '<div class="biz-form-row"><label class="biz-form-label required">可用租户</label><div class="biz-form-field"><div class="biz-checkbox-group" id="tenantCheckboxGroup">' + tenantCheckboxesHtml(tenants) + '</div></div></div>' +
               '<div class="biz-form-row" data-anno-page="sys-scene" data-anno-label="智能平台选择" data-anno-kind="region" data-anno-fields="FLD-006"><label class="biz-form-label required">智能平台</label><div class="biz-form-field"><div class="biz-radio-group">' + platformRadiosHtml(platform) + '</div></div></div>' +
               '<div class="biz-form-row"><label class="biz-form-label required">场景类型</label><div class="biz-form-field"><div class="biz-radio-group" id="sceneTypeGroup">' + sceneTypeRadiosHtml(sceneType) + '</div></div></div>' +
@@ -665,10 +762,18 @@
 
               /* 默认数据导入方式（手动导入/自动传入） */
               '<div class="biz-form-row" id="importTypeRowDefault"><label class="biz-form-label required">数据导入方式</label><div class="biz-form-field"><div class="biz-radio-group">' +
-                '<label class="biz-radio"><input type="radio" name="importType" value="手动导入"><span>手动导入</span></label>' +
-                '<label class="biz-radio"><input type="radio" name="importType" value="自动传入"><span>自动传入</span></label>' +
+                '<label class="biz-radio"><input type="radio" name="importType" value="手动导入"' + (data.importMode === '手动导入' ? ' checked' : '') + '><span>手动导入</span></label>' +
+                '<label class="biz-radio"><input type="radio" name="importType" value="自动传入"' + (data.importMode === '自动传入' ? ' checked' : '') + '><span>自动传入</span></label>' +
               '</div></div></div>' +
 
+              renderJdPanel() +
+              '<div id="platformPanelAli" class="biz-platform-panel hidden">' +
+                '<div class="biz-form-row"><label class="biz-form-label required" for="aliTaskId">阿里任务 ID</label>' +
+                  '<div class="biz-form-field"><input class="biz-form-input" id="aliTaskId" placeholder="粘贴阿里云已有任务的 ID" value="' + escapeHtmlAttr(platform === '阿里 AI 外呼' ? data.sceneId || '' : '') + '">' +
+                    '<div class="biz-form-tip">演示任务 ID：' + escapeHtmlText(window.MockAliTaskId) + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
               /* ===== 一知科技面板 ===== */
               '<div id="platformPanelYizhi" class="biz-platform-panel hidden" data-anno-page="sys-scene" data-anno-label="一知科技平台配置" data-anno-kind="region" data-anno-fields="FLD-006,FLD-014">' +
                 '<div class="biz-form-row"><label class="biz-form-label required">一知科技场景id</label><div class="biz-form-field"><input type="text" class="biz-form-input" id="yizhiSceneIdInput" placeholder="请输入一知科技平台创建的自助场景id" value="' + yizhiSceneId + '"></div></div>' +
@@ -877,6 +982,7 @@
   function showAddModal(modalTitle) {
     modalTitle = modalTitle || '新建业务场景';
     currentEditingId = null;
+    currentJdTask = null;
     platformInputRows = [];
     customInputFields = [];
     customExtractFields = [];
@@ -896,9 +1002,14 @@
   }
 
   function showEditModal(sceneId) {
+    if (window.JdYanxiDemo.cardForScene(sceneId)) return viewJdTask(sceneId);
     var row = SceneRows.find(function (item) { return item.id === sceneId; });
     if (!row) {
       showToast('未找到该场景数据', 'error');
+      return;
+    }
+    if (isRunningScene(row)) {
+      showToast('有进行中的任务无法编辑', 'warning');
       return;
     }
     currentEditingId = sceneId;
@@ -909,7 +1020,7 @@
     dsExcludeIndex = 1;
     currentHoupuLinkedTask = null;
     currentHoupuStatusReadAt = '';
-    var data = Object.assign({}, row, { tenants: row.tenant ? [row.tenant] : [] });
+    var data = Object.assign({}, row, { tenants: row.tenant ? row.tenant.split('、') : [] });
     document.body.insertAdjacentHTML('beforeend', renderDrawerHtml('编辑业务场景', data));
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(function () {
@@ -995,7 +1106,7 @@
   /* ===== 智能平台切换 ===== */
   function onPlatformChange() {
     var platform = getCurrentPlatform();
-    var ids = ['platformPanelYizhi', 'platformPanelZhongkejin', 'platformPanelDiansheng', 'platformPanelBinglan', 'platformPanelHoupu', 'platformPanelDazhong',
+    var ids = ['platformPanelJd', 'platformPanelAli','platformPanelYizhi', 'platformPanelZhongkejin', 'platformPanelDiansheng', 'platformPanelBinglan', 'platformPanelHoupu', 'platformPanelDazhong',
       'modelTypeRow', 'yizhiAccountRow', 'zkjModelTypeRow', 'zkjAccountRow', 'dsModelTypeRow', 'dsAccountRow', 'dzModelTypeRow', 'dzAccountRow'];
     ids.forEach(function (id) {
       var el = document.getElementById(id);
@@ -1041,7 +1152,16 @@
     var submitBtn = document.getElementById('bizSceneSubmitBtn');
     if (submitBtn) submitBtn.textContent = platform === '电声' ? '确定并生成任务' : '确定';
 
-    if (platform === '一知科技') {
+    if (platform === window.JdYanxiDemo.platform) {
+      showEl('platformPanelJd');
+      if (importRowDefault) importRowDefault.classList.add('hidden');
+      onJdTaskInput();
+    } else if (platform === '阿里 AI 外呼') {
+      showEl('platformPanelAli');
+      if (!document.querySelector('#importTypeRowDefault input:checked')) {
+        document.querySelector('#importTypeRowDefault input[value="手动导入"]').checked = true;
+      }
+    } else if (platform === '一知科技') {
       showEl('platformPanelYizhi');
       showEl('modelTypeRow');
     } else if (platform === '中科金智能') {
@@ -1486,7 +1606,8 @@
     var sceneTypeEl = document.querySelector('#bizAddSceneDrawer input[name="sceneType"]:checked');
     var tenants = getCheckedValues('#tenantCheckboxGroup input[type="checkbox"]:checked');
     var sceneIdVal = '';
-    if (platform === '一知科技') sceneIdVal = getTrimmedValue('yizhiSceneIdInput');
+    if (platform === '阿里 AI 外呼') sceneIdVal = getTrimmedValue('aliTaskId');
+    else if (platform === '一知科技') sceneIdVal = getTrimmedValue('yizhiSceneIdInput');
     else if (platform === '中科金智能') sceneIdVal = getTrimmedValue('zkjTaskIdInput');
     else if (platform === '大众通信') sceneIdVal = getTrimmedValue('dazhongTaskId');
     else if (platform === '厚朴') {
@@ -1506,7 +1627,13 @@
       sceneId: sceneIdVal,
       updateTime: formatNowDateTime()
     };
-    if (platform === '厚朴') {
+    if (platform !== '冰兰') {
+      var importMode = document.querySelector('#importTypeRowDefault input:checked');
+      row.importMode = importMode ? importMode.value : '';
+    }
+    if (platform === window.JdYanxiDemo.platform) {
+      row.importMode = '手动导入';
+    } else if (platform === '厚朴') {
       row.taskId = getTrimmedValue('houpuTaskId');
       var hpModelType = document.querySelector('input[name="hpModelType"]:checked');
       row.modelType = hpModelType ? hpModelType.value : '';
@@ -1558,7 +1685,20 @@
     if (!data.code) return '请输入场景编码';
     if (!getCheckedValues('#tenantCheckboxGroup input[type="checkbox"]:checked').length) return '请选择可用租户';
     if (!platform) return '请选择智能平台';
+    if (platform === '阿里 AI 外呼') {
+      if (!data.sceneId) return '请输入阿里任务 ID';
+      if (!linkedAliTask(data)) return '未找到该阿里任务，请核对演示任务 ID';
+    }
     if (!data.category) return '请选择场景类型';
+
+    if (platform === window.JdYanxiDemo.platform) {
+      if (currentEditingId) return '请新建业务场景关联京东任务';
+      var selection = readJdSelection();
+      if (!currentJdTask || currentJdTask.accountId !== selection.accountId ||
+          currentJdTask.botId !== selection.botId || currentJdTask.jobId !== selection.jobId) {
+        return '请先查询并核对当前京东任务';
+      }
+    }
 
     if (platform === '一知科技') {
       if (!data.sceneId) return '请输入一知科技场景id';
@@ -1630,6 +1770,10 @@
   }
 
   function submitAddModal() {
+    if (currentEditingId && isRunningScene(SceneRows.find(function (row) { return row.id === currentEditingId; }))) {
+      showToast('任务已启动，请暂停后再修改场景', 'warning');
+      return;
+    }
     var error = validateDrawerForm();
     if (error) {
       showToast(error, 'warning');
@@ -1649,6 +1793,14 @@
       showToast(dianshengEstimate ? '保存成功，创建任务时预计执行 ' + dianshengEstimate.nDayMCallPolicy.days + ' 个自然日' : '保存成功', 'success');
     } else {
       var maxId = SceneRows.reduce(function (max, item) { return Math.max(max, item.id || 0); }, 0);
+      if (data.platform === window.JdYanxiDemo.platform) {
+        var binding = window.JdYanxiDemo.bindScene(maxId + 1, data.name, readJdSelection());
+        if (binding.error) {
+          showToast(binding.error, 'warning');
+          return;
+        }
+        data.sceneId = 'JD-SCENE-' + String(maxId + 1);
+      }
       SceneRows.push(Object.assign({ id: maxId + 1 }, data));
       showToast(dianshengEstimate ? '创建成功，预计执行 ' + dianshengEstimate.nDayMCallPolicy.days + ' 个自然日' : '创建成功', 'success');
     }
@@ -1662,6 +1814,14 @@
   window.Pages['sys-scene'] = {
     render: render,
     init: init,
+    filterScenes: filterScenes,
+    refreshSceneTable: refreshSceneTable,
+    getAliSceneNames: getAliSceneNames,
+    getAliScenes: getAliScenes,
+    viewJdTask: viewJdTask,
+    onJdAccountChange: onJdAccountChange,
+    onJdTaskInput: onJdTaskInput,
+    queryJdTask: queryJdTask,
     showAddModal: showAddModal,
     showEditModal: showEditModal,
     closeAddModal: closeAddModal,

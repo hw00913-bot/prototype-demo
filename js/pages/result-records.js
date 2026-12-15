@@ -9,6 +9,26 @@
   var rows = sourceRows.filter(function (item) {
     return item.platform !== '大众通信' || Boolean(item.callid);
   });
+  var aliPlatform = '阿里 AI 外呼';
+  var selectedAliTask = null;
+  var selectedAliRow = null;
+  var aliResults = window.AliTasks.callLabels;
+  function aliTime(ms) {
+    if (!Number.isFinite(ms)) return '-';
+    return new Date(ms + 8 * 3600000).toISOString().slice(0, 19).replace('T', ' ');
+  }
+  function aliRow(record) {
+    var data = record.ali;
+    return { ...record, platform: aliPlatform, phone: data.CalledPhone,
+      startTime: aliTime(data.StartCallTime), endTime: aliTime(data.ReleaseTime),
+      duration: Number.isInteger(data.Duration) ? data.Duration + '秒' : '-',
+      status: aliResults[data.CallResult] || '未知结果', sessionId: data.CallId };
+  }
+  var aliPreviews = (window.MockAliCallDetails || [])
+    .filter(response => response.Success === true && response.Data)
+    .map(response => aliRow({ ali: response.Data, preset: true, sceneName: '试驾邀约（阿里演示）' }));
+  var visibleSource = [];
+  var selectedJdScene = null;
   var dazhongDetails = window.MockDazhongCallDetailByRecordId || {};
   var sortField = null;   // 'startTime' | 'endTime'
   var sortOrder = 'asc';  // 'asc' | 'desc'
@@ -95,6 +115,7 @@
 
   /* 记录 → 中文：厚朴优先映射 rawStatusCode，大众走枚举转换，其余平台 status 本身即中文 */
   function resolveStatus(item) {
+    if (item.ali) return item.status;
     if (item.platform === '厚朴' && item.rawStatusCode !== undefined && item.rawStatusCode !== null && item.rawStatusCode !== '') {
       var houpoKey = String(item.rawStatusCode);
       if (Object.prototype.hasOwnProperty.call(HoupoRawStatusMap, houpoKey)) {
@@ -193,23 +214,31 @@
   }
 
   /* ===== 筛选 + 排序 ===== */
-  function getFilteredRows() {
+  function getFilteredRows(source) {
     var page = document.querySelector('.result-records-page');
-    if (!page) return rows;
+    if (!page) return source;
 
     var phoneInput = document.getElementById('recordPhone');
     var sceneInput = document.getElementById('recordScene');
     var phoneVal = phoneInput ? phoneInput.value.trim() : '';
+    if (selectedJdScene && phoneVal === maskPhone(selectedJdScene.phone)) phoneVal = selectedJdScene.phone;
     var sceneVal = sceneInput ? sceneInput.value.trim() : '';
 
     var selects = page.querySelectorAll('.filter-select, .record-select');
     var statusVal = selects[0] ? selects[0].value : '';
     var platformVal = selects[1] ? selects[1].value : '';
+    if (platformVal !== aliPlatform) selectedAliTask = null;
+    if (!selectedAliTask || (selectedAliRow && (sceneVal !== selectedAliRow.name || phoneVal !== maskPhone(selectedAliRow.phone)))) {
+      selectedAliRow = null;
+    }
 
-    var list = rows.filter(function (item) {
+    var list = source.filter(function (item) {
       if (platformVal && item.platform !== platformVal) return false;
-      if (phoneVal && (item.phone || '').indexOf(phoneVal) === -1) return false;
+      if (selectedAliTask && item.ali?.TaskId !== selectedAliTask) return false;
+      if (selectedAliRow && item.ali?.DetailId !== selectedAliRow.detailId) return false;
+      if (phoneVal && !(item.phone || '').includes(phoneVal) && !maskPhone(item.phone).includes(phoneVal)) return false;
       if (sceneVal && (item.sceneName || '').indexOf(sceneVal) === -1) return false;
+      if (selectedJdScene && sceneVal === selectedJdScene.name && item.sceneId !== selectedJdScene.id) return false;
       if (statusVal && resolveStatus(item) !== statusVal) return false;
       return true;
     });
@@ -225,31 +254,69 @@
   }
 
   /* ===== 列表 ===== */
-  function renderRow(item, index, realIndex) {
+  function renderRow(item, index) {
     var durationText = item.duration && item.duration !== '-' ? item.duration : '-';
-    var summaryHtml = item.summary ? escapeHtml(item.summary) : '';
+    var summary = item.summary;
+    if (item.ali) summary = item.ali.MajorIntent;
+    if (item.platform === window.JdYanxiDemo.platform) {
+      summary = item.redialTimes ? '第 ' + item.redialTimes + ' 次重拨' : '首拨';
+    }
+    var summaryHtml = escapeHtml(summary || '—');
+    var platform = escapeHtml(item.platform || '—');
     return '<tr>' +
       '<td>' + (index + 1) + '</td>' +
       '<td>' + escapeHtml(maskPhone(item.phone)) + '</td>' +
       '<td>' + item.startTime + '</td>' +
       '<td>' + item.endTime + '</td>' +
       '<td>' + durationText + '</td>' +
-      '<td>' + item.sceneName + '</td>' +
+      '<td title="' + escapeHtml(item.sceneName) + '">' + escapeHtml(item.sceneName) + '</td>' +
+      '<td><span class="record-platform" data-platform="' + platform + '">' + platform + '</span></td>' +
       '<td>' + resolveStatus(item) + '</td>' +
       '<td class="record-summary-col" title="' + summaryHtml + '">' + summaryHtml + '</td>' +
-      '<td class="record-action-cell"><a href="#" class="record-detail-link" onclick="event.preventDefault();window.Pages[\'result-records\'].showDetail(' + realIndex + ')">详情</a></td>' +
+      '<td class="record-action-cell"><a href="#" class="record-detail-link" onclick="event.preventDefault();window.Pages[\'result-records\'].showDetail(' + index + ')">详情</a></td>' +
       '</tr>';
   }
 
-  function renderRows() {
-    var list = getFilteredRows();
-    if (!list.length) {
-      return '<tr><td colspan="9"><div class="report-empty"><div class="report-empty-icon">&#128230;</div><div>暂无数据</div></div></td></tr>';
+  function renderRows(initial) {
+    var started = window.AliTasks.hasImports();
+    var aliRows = started ? window.AliTasks.records().map(aliRow) : aliPreviews;
+    var jdRows = window.JdYanxiDemo.recordsForList();
+    var source = started ? aliRows.concat(jdRows, rows) : jdRows.concat(aliRows, rows);
+    visibleSource = initial ? source : getFilteredRows(source);
+    if (!visibleSource.length) {
+      var message = '暂无数据';
+      if (started && !aliRows.length && document.getElementById('recordPlatform')?.value === aliPlatform) {
+        var task = window.AliTasks.findByTaskId(selectedAliTask || window.MockAliTaskId);
+        if (task) {
+          if (task.called) message = '等待阿里回执，可在「管理任务」中同步结果';
+          else if (task.pending) message = task.taskStatusCode === 2 ? '正在模拟外呼，收到回执后自动更新' : '名单已导入，请在「管理任务」中启动任务';
+          else if (task.draft) message = '名单尚未提交，请在「呼叫名单 → 已分配」中勾选并提交阿里';
+          else message = '本次任务暂无实际拨打的通话';
+        }
+      }
+      return '<tr><td colspan="10"><div class="report-empty"><div>' + message + '</div></div></td></tr>';
     }
-    return list.map(function (item, index) {
-      return renderRow(item, index, rows.indexOf(item));
-    }).join('');
+    return visibleSource.map(renderRow).join('');
   }
+
+  function recordCount() {
+    var jdPreview = visibleSource.some(row => row.preset && !row.ali);
+    var aliPreview = visibleSource.some(row => row.preset && row.ali);
+    var platforms = [jdPreview && '京东', aliPreview && '阿里'].filter(Boolean).join('、');
+    return '共 ' + visibleSource.length + ' 条' + (platforms ? '　' + platforms + '含预置示例，导入后按各自任务展示回数' : '');
+  }
+
+  function refreshTable(keepScroll) {
+    var page = document.querySelector('.result-records-page');
+    if (!page) return;
+    page.querySelector('.record-table tbody').innerHTML = renderRows();
+    page.querySelector('.record-count').textContent = recordCount();
+    page.querySelector('#manageAliFromRecords').hidden = !selectedAliTask;
+    if (!keepScroll) page.querySelector('.record-table-scroll').scrollTop = 0;
+  }
+
+  document.addEventListener('jd-yanxi:update', function () { refreshTable(true); });
+  document.addEventListener('ali-calls:update', function () { refreshTable(true); });
 
   /* ===== 展开/收起高级筛选 ===== */
   var isExpanded = false;
@@ -287,6 +354,17 @@
 
   /* ===== 详情上下文：大众走 callid 查询，其余平台静态展示 ===== */
   function resolveDetailContext(item) {
+    if (item.platform === window.JdYanxiDemo.platform) return { item: item, isJd: true };
+    if (item.ali) {
+      var transcript;
+      try { transcript = JSON.parse(item.ali.ConversationRecord || '[]'); }
+      catch (err) { transcript = []; }
+      return { item: item, dialogRows: Array.isArray(transcript) ? transcript.filter(function (line) {
+        return line && typeof line.content === 'string';
+      }).map(function (line) {
+        return { role: ({ assistant: '机器人', user: '用户' })[line.role] || '未知角色', text: line.content };
+      }) : [] };
+    }
     if (item.platform !== '大众通信') {
       return { item: item, isDazhong: false, state: 'legacy', dialogRows: getDefaultDialogRows(), recordingAvailable: true, recordingDuration: '0:23' };
     }
@@ -327,7 +405,11 @@
 
   /* ===== 详情：录音播放器 ===== */
   function renderAudioSection(context) {
-    if (context.isDazhong && !context.recordingAvailable) {
+    if (context.item.ali && /^https:\/\//i.test(context.item.ali.RecordingFileDownloadUrl || '')) {
+      return '<div class="record-detail-section-title">通话录音</div><audio controls preload="none" src="' +
+        escapeHtml(context.item.ali.RecordingFileDownloadUrl) + '"></audio>';
+    }
+    if (context.item.ali || context.isDazhong && !context.recordingAvailable) {
       return '<div class="record-detail-section-title" style="margin-bottom:10px;">通话录音</div>' +
         '<div class="record-audio-card"><div class="record-detail-empty" style="width:100%;padding:10px;color:#8c8c8c;text-align:center;">本次未生成录音</div></div>';
     }
@@ -349,6 +431,13 @@
 
   /* ===== 详情：右栏面板 ===== */
   function renderOutboundResult(item, context) {
+    if (item.ali) {
+      var tags = (item.ali.OutputTags || []).map(function (tag) {
+        return tag.OutputTagName + '：' + tag.OutputTagValue;
+      });
+      return '<div class="record-detail-fields"><p>主意图：' + escapeHtml(item.ali.MajorIntent || '-') +
+        '</p><p>输出标签：' + renderInfoValue(tags) + '</p></div>';
+    }
     if (context && context.isDazhong && context.state !== 'fetched') {
       return '<div class="record-detail-fields"><div class="record-detail-empty" style="margin-top:24px;padding:20px;border-radius:8px;color:#8c8c8c;background:#fafafa;text-align:center;line-height:1.6;">详情查询暂未命中，请稍后重试。</div></div>';
     }
@@ -376,7 +465,19 @@
   function renderDetailInfo(item, context) {
     var isDazhong = Boolean(context && context.isDazhong);
     var fields;
-    if (item.platform === '厚朴') {
+    if (context && context.isJd) {
+      fields = [['平台', item.platform], ['京东任务 ID', item.jobId], ['场景名称', item.sceneName],
+        ['用户号码', maskPhone(item.phone)], ['通话开始时间', item.startTime],
+        ['通话结束时间', item.endTime], ['通话时长', item.duration], ['接听状态', item.status],
+        ['话术标签', item.tags || []], ['重拨次数', item.redialTimes]];
+    } else if (item.ali) {
+      var data = item.ali;
+      fields = [['平台', aliPlatform], ['任务 ID', data.TaskId], ['场景名称', item.sceneName]];
+      if (!item.preset) fields.push(['场景编码', item.sceneCode], ['导入批次', String(item.batchId)], ['结果来源', item.source]);
+      fields.push(['明细 ID', data.DetailId], ['通话 ID', data.CallId], ['业务流水号', data.OutId || '-'],
+        ['用户号码', maskPhone(data.CalledPhone)], ['呼叫结果', data.CallResult], ['运营商状态码', data.StatusCode || '-'],
+        ['通话开始时间', item.startTime], ['通话结束时间', item.endTime], ['通话时长', item.duration]);
+    } else if (item.platform === '厚朴') {
       fields = [
         ['用户号码', maskPhone(item.phone) || '-'],
         ['场景名称', item.sceneName || '-'],
@@ -452,7 +553,7 @@
     var leftContent;
     if (context.isDazhong && context.state !== 'fetched') {
       leftContent = '<div class="record-detail-empty" style="display:flex;align-items:center;justify-content:center;min-height:220px;margin-top:14px;border:1px dashed #d9d9d9;border-radius:8px;color:#8c8c8c;background:#fafafa;text-align:center;line-height:1.6;">已使用 recordid 查询，详情暂未返回。</div>';
-    } else {
+    } else if (!context.isJd) {
       leftContent = renderAudioSection(context) +
         '<div class="record-detail-transcript">' +
         '<div class="record-detail-section-title" style="margin-bottom:10px;">通话文本</div>' +
@@ -464,17 +565,20 @@
         '<div class="record-detail-header">' +
           '<button class="record-detail-close" onclick="window.Pages[\'result-records\'].closeDetail()">&#215;</button>' +
           '<span class="record-detail-title">会话 id：' + escapeHtml(titleId) + '</span>' +
+          (item.preset ? '<span class="record-preset">预置示例</span>' : '') +
         '</div>' +
         '<div class="record-detail-body">' +
-          '<div class="record-detail-left">' + leftContent + '</div>' +
-          '<div class="record-detail-right"><div class="record-detail-content">' + renderRightPanel(item, context) + '</div></div>' +
+          (context.isJd ? '' : '<div class="record-detail-left">' + leftContent + '</div>') +
+          '<div class="record-detail-right"><div class="record-detail-content">' +
+            (context.isJd ? renderDetailInfo(item, context) : renderRightPanel(item, context)) + '</div></div>' +
         '</div>' +
       '</div>' +
     '</div>';
   }
 
   function showDetail(index) {
-    var item = rows[index] || rows[0] || {};
+    var item = visibleSource[index];
+    if (!item) return;
     var context = resolveDetailContext(item);
     if (!context) return;
     document.body.insertAdjacentHTML('beforeend', renderDetailModal(context));
@@ -513,7 +617,7 @@
     el.classList.add('active');
     var backdrop = el.closest('.record-detail-backdrop');
     var context = backdrop ? backdrop._detailContext : null;
-    var item = context ? context.item : (rows[backdrop && backdrop._detailIndex !== undefined ? backdrop._detailIndex : 0] || {});
+    var item = context ? context.item : (visibleSource[backdrop && backdrop._detailIndex !== undefined ? backdrop._detailIndex : 0] || {});
     container.innerHTML = tab === 'outbound' ? renderOutboundResult(item, context) : renderDetailInfo(item, context);
   }
 
@@ -521,18 +625,43 @@
   function resetFilters() {
     var page = document.querySelector('.result-records-page');
     if (!page) return;
+    selectedJdScene = null;
+    selectedAliTask = null;
+    selectedAliRow = null;
     page.querySelectorAll('input').forEach(function (inp) { inp.value = ''; });
     page.querySelectorAll('select').forEach(function (sel) { sel.selectedIndex = 0; });
-    var tbody = page.querySelector('.record-table tbody');
-    if (tbody) tbody.innerHTML = renderRows();
+    sortField = null;
+    page.querySelectorAll('.sort-toggle').forEach(function (s) { s.textContent = '\u21c5'; });
+    refreshTable();
     showToast('已重置筛选条件');
   }
 
   function doQuery() {
-    var page = document.querySelector('.result-records-page');
-    var tbody = page ? page.querySelector('.record-table tbody') : null;
-    if (tbody) tbody.innerHTML = renderRows();
+    refreshTable();
     showToast('查询完成', 'info');
+  }
+
+  function showForJdScene(id, name, phone) {
+    selectedJdScene = { id: id, name: name, phone: phone };
+    document.getElementById('recordScene').value = name;
+    document.getElementById('recordPhone').value = maskPhone(phone);
+    if (!isExpanded) toggleExpand();
+    doQuery();
+  }
+
+  function showForAliTask(taskId, row) {
+    selectedAliTask = taskId;
+    selectedAliRow = row || null;
+    if (row) {
+      document.getElementById('recordScene').value = row.name;
+      document.getElementById('recordPhone').value = maskPhone(row.phone);
+    }
+    document.getElementById('manageAliFromRecords').onclick = function () {
+      window.AliTasks.manage(window.AliTasks.findByTaskId(taskId).id);
+    };
+    document.getElementById('recordPlatform').value = aliPlatform;
+    if (!isExpanded) toggleExpand();
+    refreshTable();
   }
 
   /* ===== 排序 ===== */
@@ -545,9 +674,7 @@
     }
     document.querySelectorAll('.sort-toggle').forEach(function (s) { s.textContent = '\u21c5'; });
     el.textContent = sortOrder === 'asc' ? '\u2191' : '\u2193';
-    var page = document.querySelector('.result-records-page');
-    var tbody = page ? page.querySelector('.record-table tbody') : null;
-    if (tbody) tbody.innerHTML = renderRows();
+    refreshTable();
   }
 
   /* ===== 录音播放模拟（大众详情 recordingDuration） ===== */
@@ -620,7 +747,13 @@
 
   /* ===== 页面渲染（100% 对齐截图） ===== */
   function render() {
-    var statusOptions = DccStatusList;
+    selectedJdScene = null;
+    selectedAliTask = null;
+    selectedAliRow = null;
+    isExpanded = false;
+    sortField = null;
+    var initialRows = renderRows(true);
+    var statusOptions = Array.from(new Set(DccStatusList.concat(Object.values(aliResults))));
     var statusSelectHtml = '<option value="">请选择</option>' + statusOptions.map(function (s) {
       return '<option value="' + s + '">' + s + '</option>';
     }).join('');
@@ -647,29 +780,32 @@
         '<div class="filter-row" id="recordExtraFilterRow" style="display:none; padding-top:8px;">' +
           '<div class="filter-item"><label>场景名称：</label><input type="text" id="recordScene" class="filter-input" placeholder="请输入" style="width:170px;"></div>' +
           '<div class="filter-item"><label>通话状态：</label><select class="filter-select" style="width:170px;">' + statusSelectHtml + '</select></div>' +
-          '<div class="filter-item"><label>智能平台：</label><select class="filter-select" style="width:170px;">' + platformOptions + '</select></div>' +
+          '<div class="filter-item"><label for="recordPlatform">智能平台：</label><select id="recordPlatform" class="filter-select" style="width:170px;">' + platformOptions + '</select></div>' +
         '</div>' +
       '</div>' +
       '<div class="record-table-panel">' +
         '<div class="record-toolbar">' +
+          '<span class="record-count" role="status">' + recordCount() + '</span>' +
+          '<button class="btn btn-default" id="manageAliFromRecords" type="button" hidden>管理阿里任务</button>' +
           '<button class="btn btn-primary btn-export" onclick="showToast(\'导出任务已提交，系统正在生成报表...\',\'info\')"><span style="font-size:14px;font-weight:bold;margin-right:2px;">+</span> 导出</button>' +
-          '<span class="report-icon-btn" onclick="doRefresh()" title="刷新">&#10227;</span>' +
+          '<button class="report-icon-btn" type="button" onclick="window.Pages[\'result-records\'].doQuery()" title="刷新" aria-label="刷新">&#10227;</button>' +
           '<span class="report-icon-btn" onclick="showToast(\'设置功能开发中\',\'info\')" title="列设置">&#9881;</span>' +
         '</div>' +
         '<div class="record-table-scroll">' +
           '<table class="record-table" data-anno-page="result-records" data-anno-label="通话记录列表" data-anno-kind="table" data-anno-fields="FLD-020,FLD-021,FLD-022,FLD-023,FLD-024,FLD-025,FLD-027">' +
             '<thead><tr>' +
-              '<th style="width: 60px;">序号</th>' +
-              '<th style="width: 140px;">用户号码</th>' +
-              '<th style="width: 180px;">通话开始时间 <span class="sort-toggle" onclick="window.Pages[\'result-records\'].toggleSort(\'startTime\', this)" title="排序">&#8693;</span></th>' +
-              '<th style="width: 180px;">通话结束时间 <span class="sort-toggle" onclick="window.Pages[\'result-records\'].toggleSort(\'endTime\', this)" title="排序">&#8693;</span></th>' +
-              '<th style="width: 90px;">通话时长</th>' +
-              '<th style="width: 240px;">场景名称</th>' +
-              '<th style="width: 100px;">通话状态</th>' +
-              '<th></th>' +
+              '<th>序号</th>' +
+              '<th>用户号码</th>' +
+              '<th>通话开始时间 <span class="sort-toggle" onclick="window.Pages[\'result-records\'].toggleSort(\'startTime\', this)" title="排序">&#8693;</span></th>' +
+              '<th>通话结束时间 <span class="sort-toggle" onclick="window.Pages[\'result-records\'].toggleSort(\'endTime\', this)" title="排序">&#8693;</span></th>' +
+              '<th>通话时长</th>' +
+              '<th>场景名称</th>' +
+              '<th>智能平台</th>' +
+              '<th>通话状态</th>' +
+              '<th>结果摘要</th>' +
               '<th class="record-action-cell">操作</th>' +
             '</tr></thead>' +
-            '<tbody>' + renderRows() + '</tbody>' +
+            '<tbody>' + initialRows + '</tbody>' +
           '</table>' +
         '</div>' +
       '</div>' +
@@ -684,6 +820,8 @@
     init: init,
     resetFilters: resetFilters,
     doQuery: doQuery,
+    showForJdScene: showForJdScene,
+    showForAliTask: showForAliTask,
     toggleExpand: toggleExpand,
     showDetail: showDetail,
     closeDetail: closeDetail,
