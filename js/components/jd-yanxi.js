@@ -67,8 +67,13 @@
     bindings.set(sceneId, card);
     const state = {
       card, customers: new Map(), drafts: new Map(), records: new Map(), remoteRecords: [], history: [], pendingRuns: 0,
-      sync: { phase: 'idle', added: 0 }, failNextQuery: task.status === 'stopped'
+      failNextQuery: task.status === 'stopped'
     };
+    state.requestCheck = window.createResultCheck({
+      platform, taskId: card.jd.jobId,
+      active: () => card.jd.status === 'running' && (state.pendingRuns > 0 || card.pending > 0),
+      check: () => reconcile(state)
+    });
     if (task.status === 'stopped') {
       const customer = { ...fixture.closedCustomer, importedAt: '2026-12-10 09:00:00', submittedAt: '2026-12-10 09:00:00' };
       state.customers.set(customer.phone, customer);
@@ -83,6 +88,7 @@
     states.set(card.id, state);
     updateCounts(state);
     window.MockSceneList.push(card);
+    if (task.status === 'stopped' && state.customers.size) state.requestCheck(true);
     return { card };
   }
 
@@ -145,6 +151,10 @@
     }
     state.card.jd.status = data.status;
     state.card.taskStatusCode = fixture.status[data.status].code;
+    if (state.customers.size) {
+      if (data.status === 'running') state.requestCheck();
+      if (data.status === 'finished' || data.status === 'stopped') state.requestCheck(true);
+    }
     notify(state);
     return { code: '10000' };
   }
@@ -575,46 +585,38 @@
     return records;
   }
 
-  async function syncResults(card) {
-    const state = states.get(card.id);
-    if (state.sync.phase === 'running') return;
+  async function reconcile(state) {
+    const card = state.card;
     const jd = card.jd;
     const limit = 100;
     const pages = buildQueryPages(state, limit);
-    const sync = state.sync = { phase: 'running', added: 0, cursors: [] };
-    notify(state);
-    try {
-      let cursor = 0;
-      while (true) {
-        sync.cursors.push(cursor);
-        const response = await mockRollingQuery(state, {
-          caller: 'demo-caller', sign: 'demo-sign-placeholder', tenantId: jd.tenantId,
-          params: JSON.stringify({ botId: Number(jd.botId), jobId: Number(jd.jobId), noOutbound: 'false', startIndex: cursor, limit })
-        }, pages);
-        if (response.code !== '10000') throw new Error(response.message || '明细查询失败');
-        const { jobDetails, nextStartIndex, botId } = response.data || {};
-        if (String(botId) !== jd.botId || !Array.isArray(jobDetails) || jobDetails.length > limit) {
-          throw new Error('查询回包不符合演示协议');
-        }
-        if (!jobDetails.length) break;
-        if (!Number.isSafeInteger(nextStartIndex) || nextStartIndex <= cursor) throw new Error('续查游标无效');
-        for (const record of validatePage(state, jobDetails)) {
-          if (mergeAttempt(state, record) && record.group === '已呼叫') sync.added += 1;
-        }
+    let cursor = 0;
+    while (true) {
+      const response = await mockRollingQuery(state, {
+        caller: 'demo-caller', sign: 'demo-sign-placeholder', tenantId: jd.tenantId,
+        params: JSON.stringify({ botId: Number(jd.botId), jobId: Number(jd.jobId), noOutbound: 'false', startIndex: cursor, limit })
+      }, pages);
+      if (response.code !== '10000') throw new Error(response.message || '明细查询失败');
+      const { jobDetails, nextStartIndex, botId } = response.data || {};
+      if (String(botId) !== jd.botId || !Array.isArray(jobDetails) || jobDetails.length > limit) {
+        throw new Error('查询回包不符合演示协议');
+      }
+      if (!jobDetails.length) break;
+      if (!Number.isSafeInteger(nextStartIndex) || nextStartIndex <= cursor) throw new Error('续查游标无效');
+      // 每页先整页校验，归并并刷新当前任务。后续页失败不回滚已收到的会话。
+      const records = validatePage(state, jobDetails);
+      const before = state.records.size;
+      for (const record of records) mergeAttempt(state, record);
+      if (state.records.size !== before) {
         updateCounts(state);
-        cursor = nextStartIndex;
+        notify(state);
       }
-      sync.phase = 'success';
-      if (state.rosterExample && !card.pending && !state.pendingRuns && jd.status === 'running') {
-        state.rosterExample = false;
-        sendStatus(state, 'finished');
-      }
-    } catch (error) {
-      sync.phase = 'failure';
-      sync.message = error.message;
+      cursor = nextStartIndex;
     }
-    notify(state);
-    return sync;
+    if (state.rosterExample && !card.pending && !state.pendingRuns && jd.status === 'running') {
+      state.rosterExample = false;
+      sendStatus(state, 'finished');
+    }
   }
 
   const presetCards = bindPresetScenes();
@@ -645,7 +647,6 @@
     parseList, appendList, roster, receiveStatus, receiveResult, overview, intentProfile, importExample,
     taskDetail, importRosterExample, submitDrafts, removeDrafts,
     history: card => states.get(card.id).history,
-    syncResults, syncFeedback: card => states.get(card.id).sync,
     records, recordsForList
   };
 })();

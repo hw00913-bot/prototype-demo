@@ -1,7 +1,7 @@
 /* 京东特有的字段、操作和逐通明细，名单交互与阿里共用。 */
 window.createJdTaskView = function (card, actions, helpers) {
   'use strict';
-  const { escapeHtml: esc, maskJdPhone: mask, renderJdSync, viewJdCustomer, showImportModal } = actions;
+  const { escapeHtml: esc, maskJdPhone: mask, viewJdCustomer, showImportModal } = actions;
   const { selected, cell, withId, badge, action, waitText, modal } = helpers;
   const api = window.JdYanxiDemo;
   const jd = card.jd;
@@ -28,8 +28,7 @@ window.createJdTaskView = function (card, actions, helpers) {
       '<div class="task-detail-value"><strong>' + d.CalledTaskNum + ' / ' + d.totalTaskNum +
       '</strong><progress max="100" value="' + progress + '" aria-label="已呼叫占京东接收人数比例"></progress>' +
       '<span>待呼叫 ' + card.pending + '　已过滤 ' + card.filtered + '　呼叫失败 ' + card.failed +
-      (card.draft ? '　待提交 ' + card.draft : '') + '</span></div>' +
-      '<div class="jd-overview-actions">' + renderJdSync(card) + '</div></div>' +
+      (card.draft ? '　待提交 ' + card.draft : '') + '</span></div></div>' +
       row('创建日期', d.createTime) + row('话术名称', withId(d.contextName, d.contextId)) +
       row('京东任务 ID', d.jobId) + row('任务名称', d.jobName) +
       row('关联场景', jd.sceneName) + row('京东原始状态', api.statusLabel(d.status)) +
@@ -91,8 +90,7 @@ window.createJdTaskView = function (card, actions, helpers) {
         actions.push(action('removeMany', '批量移除', 'btn btn-default', !selected.size));
       }
     } else {
-      if (tab === '待呼叫' || tab === '已呼叫') actions.push(renderJdSync(card));
-      if (tab !== '待呼叫') actions.push(action('export', '导出', tab === '已呼叫' ? 'btn btn-default' : primary, !matches.length));
+      if (tab !== '待呼叫') actions.push(action('export', '导出', primary, !matches.length));
     }
     const hint = {
       '已分配': card.draft ? '，待提交 ' + card.draft + ' 人' : card.assigned ? '，仅未提交的号码可移除' : '，可导入示例查看各类名单',

@@ -288,7 +288,7 @@
       if (started && !aliRows.length && document.getElementById('recordPlatform')?.value === aliPlatform) {
         var task = window.AliTasks.findByTaskId(selectedAliTask || window.MockAliTaskId);
         if (task) {
-          if (task.called) message = '等待阿里回执，可在「管理任务」中同步结果';
+          if (task.called) message = '通话结果返回后将自动显示';
           else if (task.pending) message = task.taskStatusCode === 2 ? '正在模拟外呼，收到回执后自动更新' : '名单已导入，请在「管理任务」中启动任务';
           else if (task.draft) message = '名单尚未提交，请在「呼叫名单 → 已分配」中勾选并提交阿里';
           else message = '本次任务暂无实际拨打的通话';

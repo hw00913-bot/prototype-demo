@@ -17,10 +17,16 @@
   function getState(task) {
     const taskId = task.ali.TaskId;
     if (!states.has(taskId)) {
-      states.set(taskId, {
+      const state = {
         task, gateway: window.createAliCallMock(taskId), queue: [], timer: null,
-        entries: new Map(), sequence: 0, byDetail: new Map(), records: new Map(), syncing: false, feedback: ''
+        entries: new Map(), sequence: 0, byDetail: new Map(), records: new Map()
+      };
+      state.requestCheck = window.createResultCheck({
+        platform: task.platform, taskId,
+        active: () => task.taskStatusCode === 2 && task.pending > 0,
+        check: () => reconcile(state)
       });
+      states.set(taskId, state);
       Object.assign(task, { filtered: 0, failed: 0, draft: 0, cancelled: 0 });
     }
     return states.get(taskId);
@@ -64,7 +70,7 @@
     }
     records.set(ids.CallId, {
       ali, batchId: entry.batch.id, sceneName: entry.batch.sceneName, sceneCode: entry.batch.sceneCode,
-      source: report ? '呼叫回执' : '明细补查'
+      source: report ? '呼叫回执' : '自动补齐'
     });
     entry.row.record = records.get(ids.CallId);
     entry.row.direction = report?.hangupDirection || '';
@@ -95,7 +101,7 @@
         const index = current.index++;
         const row = batch.entries[index];
         if (row.kind !== 'pending') continue;
-        const { report, note, failure } = state.gateway.execute(batch, index);
+        const { report, note, failure, omitReceipt } = state.gateway.execute(batch, index);
         if (failure) {
           row.kind = ['黑名单拦截', '频次拦截', '防骚扰拦截'].includes(failure.FailedReason) ? 'filtered' : 'failed';
           row.failure = failure;
@@ -104,11 +110,11 @@
         row.kind = 'called';
         row.executedAt = report.originateTime;
         state.byDetail.set(report.detailId, { batch, row, input: row.input });
-        if (batch.missLast && index === batch.PhoneNumberList.length - 1) continue;
-        receiveReport(report, note, true);
+        if (!omitReceipt) receiveReport(report, note, true);
       }
       if (current.index === batch.PhoneNumberList.length) queue.shift();
       notify(state);
+      if (state.byDetail.size) state.requestCheck(!task.pending);
       schedule(state);
     }, 600);
   }
@@ -124,11 +130,12 @@
     else {
       clearTimeout(state.timer);
       state.timer = null;
+      if (state.byDetail.size) state.requestCheck(true);
     }
     notify(state);
   }
 
-  function submit(state, scene, text, missLast, draft = false) {
+  function submit(state, scene, text, draft = false) {
     let list;
     try { list = JSON.parse(text); } catch { return '名单 JSON 格式有误'; }
     if (!Array.isArray(list) || !list.length || list.length > 1000) return '每批请提交 1 至 1000 条记录';
@@ -138,11 +145,10 @@
     if (!scene) return '请选择本批业务场景';
     const entries = allocate(state, scene, list);
     if (draft) {
-      state.feedback = '';
       notify(state);
       return;
     }
-    const error = sendBatch(state, entries, missLast);
+    const error = sendBatch(state, entries);
     if (error) entries.forEach(row => state.entries.delete(row.key));
     return error;
   }
@@ -156,13 +162,13 @@
     });
   }
 
-  function sendBatch(state, entries, missLast = false, example = '') {
+  function sendBatch(state, entries, example = '') {
     const task = state.task;
     const scene = entries[0].scene;
     const request = { TaskId: task.ali.TaskId, DataType: 'JSON', PhoneNumberList: entries.map(row => row.input) };
     const response = state.gateway.importTaskNumberDatas(request);
     if (response.Success !== true || !response.Data) return response.Message || '名单导入失败';
-    const batch = { ...request, id: response.Data, sceneName: scene.name, sceneCode: scene.code, missLast, entries, example };
+    const batch = { ...request, id: response.Data, sceneName: scene.name, sceneCode: scene.code, entries, example };
     const submittedAt = Date.now();
     entries.forEach((row, i) => Object.assign(row, {
       kind: 'pending', submittedAt, batchId: batch.id, detailId: 'ALI-D-' + batch.id + '-' + (i + 1)
@@ -170,38 +176,28 @@
     task.ali.batches.push(batch);
     // 多场景和多个批次共享同一个任务队列。已取消行在执行前跳过。
     state.queue.push({ batch, index: 0 });
-    state.feedback = '';
     notify(state);
     schedule(state);
   }
 
-  function sync(state) {
-    if (state.syncing) return;
-    state.syncing = true;
-    state.feedback = '正在同步结果…';
-    notify(state);
-    setTimeout(() => {
-      const pageSize = 10;
-      let page = 1, added = 0;
-      while (true) {
+  function reconcile(state) {
+    const before = state.records.size;
+    const pageSize = 10;
+    try {
+      for (let page = 1; page <= Math.ceil(state.byDetail.size / pageSize); page++) {
         const result = state.gateway.queryAiCallDetailPage({
-          TaskId: state.task.ali.TaskId, Status: 1, PageNo: page++, PageSize: pageSize
+          TaskId: state.task.ali.TaskId, Status: 1, PageNo: page, PageSize: pageSize
         });
-        if (result.Success !== true || !Array.isArray(result.Data?.List)) {
-          state.feedback = '同步失败，已收到的通话仍保留，请重试';
-          break;
+        if (result.Success !== true || !Array.isArray(result.Data?.List) || result.Data.PageNo !== page) {
+          throw new Error('阿里已完成明细查询异常');
         }
-        for (const item of result.Data.List) {
-          if (merge(state, item)) added++;
-        }
-        if (result.Data.List.length < pageSize) {
-          state.feedback = '同步完成，本次新增 ' + added + ' 通';
-          break;
-        }
+        for (const item of result.Data.List) merge(state, item);
+        if (result.Data.List.length < pageSize) break;
       }
-      state.syncing = false;
-      notify(state);
-    }, 350);
+      if (state.records.size < state.byDetail.size) throw new Error('阿里已拨打明细未全部返回');
+    } finally {
+      if (state.records.size !== before) notify(state);
+    }
   }
 
   function records() {
@@ -239,20 +235,18 @@
           <button type="button" class="ali-example">填入示例名单</button>
         </div>
         <textarea id="aliImportList" required spellcheck="false" rows="4" placeholder='[{"calleeNumber":"13800000001","outId":"visit-01"}]'></textarea>
-        <label class="ali-draft-check"><input type="checkbox" id="aliDraftOnly"> 仅暂存到已分配，稍后提交阿里</label>
         <div class="ali-import-actions">
-          <label><input type="checkbox" id="aliMissLast"> 模拟漏收本批最后一通回执</label>
+          <label class="ali-draft-check"><input type="checkbox" id="aliDraftOnly"> 仅暂存到已分配，稍后提交阿里</label>
           <button class="btn btn-primary" type="submit">导入名单</button>
         </div>
         <p role="alert"></p>
       </form>
       <div class="ali-feedback" role="status" aria-live="polite">
-        <p class="ali-receipt"></p><p class="ali-progress"></p><p id="aliSyncFeedback"></p>
+        <p class="ali-receipt"></p><p class="ali-progress"></p>
       </div>
       <div class="ali-footer">
         <button type="button" class="btn btn-default" data-close>关闭</button>
         <button type="button" class="btn btn-default" data-overview>查看外呼</button>
-        <button type="button" class="btn btn-default" data-sync>同步结果</button>
         <button type="button" class="btn btn-primary" data-view>查看通话记录</button>
       </div>`;
     const get = selector => box.querySelector(selector);
@@ -263,18 +257,12 @@
     sceneInput.disabled = scenes.length === 1;
     const toggleButton = get('[data-toggle]');
     const input = get('textarea');
-    const miss = get('#aliMissLast');
     const draft = get('#aliDraftOnly');
-    draft.onchange = () => {
-      miss.disabled = draft.checked;
-      if (draft.checked) miss.checked = false;
-    };
     const error = get('[role=alert]');
 
     function update() {
       const running = task.taskStatusCode === 2;
       const last = task.ali.batches.at(-1);
-      const missing = task.called - state.records.size;
       get('.ali-meta').textContent = '任务 ID ' + task.ali.TaskId + ' · ' + (running ? '进行中' : '已暂停') + ' · 本地模拟';
       toggleButton.textContent = running ? '暂停任务' : '启动任务';
       toggleButton.className = 'btn ' + (running ? 'btn-default' : 'btn-primary');
@@ -286,10 +274,7 @@
       else if (last) tip = '本次已拨打 ' + task.called + ' 通。';
       else if (running) tip = '任务已启动，导入后将自动外呼。';
       if (task.draft) tip = (last ? tip + ' ' : '') + '中台已暂存 ' + task.draft + ' 条，请到「呼叫名单 → 已分配」勾选并提交。';
-      if (missing) tip += ' 还有 ' + missing + ' 通未收到回执，可点「同步结果」补查。';
       get('.ali-progress').textContent = tip;
-      get('#aliSyncFeedback').textContent = state.feedback;
-      get('[data-sync]').disabled = !task.called || state.syncing;
       get('[data-view]').disabled = !last;
       get('[data-overview]').hidden = !!document.getElementById('sceneDetailBackdrop');
     }
@@ -302,15 +287,12 @@
     get('form').onsubmit = event => {
       event.preventDefault();
       const scene = scenes.find(s => String(s.id) === sceneInput.value);
-      error.textContent = submit(state, scene, input.value, miss.checked, draft.checked) || '';
+      error.textContent = submit(state, scene, input.value, draft.checked) || '';
       if (!error.textContent) {
         input.value = '';
-        miss.checked = false;
         draft.checked = false;
-        miss.disabled = false;
       }
     };
-    get('[data-sync]').onclick = () => sync(state);
     get('[data-overview]').onclick = () => {
       box.close();
       openView(task.id, Number(sceneInput.value));
@@ -350,7 +332,7 @@
         ...(ali.OutputTags || []).filter(t => t.OutputTagName === '关注点').flatMap(t => t.OutputTagValue.split('、'))
       ].filter(Boolean) : [];
       const latest = row.kind === 'called' ? {
-        status: ali ? callLabels[ali.CallResult] || '未知结果' : '待补查',
+        status: ali ? callLabels[ali.CallResult] || '未知结果' : '等待结果',
         connected: ali?.CallResult === 'ANSWERED', seconds: ali?.Duration, tags,
         startTime: ali ? formatTime(ali.StartCallTime) : row.executedAt,
         duration: ali ? ali.Duration + '秒' : '—', sessionId: ali?.CallId,
@@ -420,7 +402,7 @@
       calleeNumber: String(13800003001 + i), outId: type + '-' + (i + 1)
     }));
     const rows = allocate(state, scene, list);
-    const error = sendBatch(state, rows, false, type);
+    const error = sendBatch(state, rows, type);
     if (error) {
       rows.forEach(r => state.entries.delete(r.key));
       notify(state);
@@ -483,11 +465,6 @@
 
   window.AliTasks = {
     manage, findByTaskId, hasImports, records, receiveReport, callLabels, overview, roster, intentProfile,
-    importExample, taskDetail, toggleTask, openView, cancel, updateDrafts,
-    syncResults: task => sync(getState(task)),
-    syncFeedback: task => {
-      const state = getState(task);
-      return { syncing: state.syncing, text: state.feedback, missing: task.called - state.records.size };
-    }
+    importExample, taskDetail, toggleTask, openView, cancel, updateDrafts
   };
 })();

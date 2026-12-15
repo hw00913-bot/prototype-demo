@@ -8,16 +8,9 @@ window.createAliTaskView = function (card, actions, helpers) {
   const link = 'jd-row-action';
   const dates = { MONDAY:'周一', TUESDAY:'周二', WEDNESDAY:'周三', THURSDAY:'周四', FRIDAY:'周五', SATURDAY:'周六', SUNDAY:'周日' };
 
-  function syncControl() {
-    const s = api.syncFeedback(card);
-    const text = s.syncing ? s.text : s.missing ? '待补查 ' + s.missing + ' 通' : s.text;
-    return '<span class="ali-sync-hint" role="status">' + esc(text) + '</span>' +
-      action('sync', '同步结果', 'btn btn-default', s.syncing || !card.called);
-  }
-
   function overviewActions() {
     return '<div class="jd-overview-actions">' +
-      (card.assigned ? syncControl() : action('overviewExample', '导入示例名单（12 人）')) +
+      (card.assigned ? '' : action('overviewExample', '导入示例名单（12 人）')) +
       action('upload', '手动导入', primary) + '</div>';
   }
 
@@ -35,8 +28,7 @@ window.createAliTaskView = function (card, actions, helpers) {
       '<div class="task-detail-row jd-wide jd-progress"><div class="task-detail-label">外呼进度</div>' +
       '<div class="task-detail-value"><strong>' + info.TotalCallCount + ' / ' + info.TotalCount + '</strong>' +
       '<progress max="1" value="' + rate + '" aria-label="已拨打占有效明细比例"></progress>' +
-      '<span>待呼叫 ' + card.pending + '　已过滤 ' + card.filtered + '　呼叫失败 ' + card.failed + '　已收话单 ' + info.received + '</span></div>' +
-      '<div class="jd-overview-actions">' + syncControl() + '</div></div>' +
+      '<span>待呼叫 ' + card.pending + '　已过滤 ' + card.filtered + '　呼叫失败 ' + card.failed + '　已收话单 ' + info.received + '</span></div></div>' +
       row('创建日期',info.created) + row('智能体名称',withId(info.AgentName, info.AgentId)) +
       row('阿里任务 ID',info.TaskId) + row('任务名称',info.TaskName) +
       row('关联场景',info.scenes.join('、')) + row('阿里原始状态',status) +
@@ -67,7 +59,7 @@ window.createAliTaskView = function (card, actions, helpers) {
     const count = ['已拨打次数', r => r.calls.length];
     const result = ['外呼结果', r => r.result?.status || r.group, r => badge(
       r.latest && !r.latest.connected ? '未接通' : r.group, r.result?.status || r.group)];
-    const recordLink = r => r.latest?.sessionId ? action('records', '通话记录', link) : action('sync','补查',link,api.syncFeedback(card).syncing);
+    const recordLink = r => r.latest?.sessionId ? action('records', '通话记录', link) : '—';
     if (tab === '待呼叫') return [phone, scene, batch, outId, submitTime, detail,
       ['等待呼叫时长', r => waitText(r.submittedAt)], ['执行状态', r => r.execStatus],
       ['操作', null, r => r.canCancel ? action('cancel', '取消呼叫', link) : '已入队']];
@@ -100,7 +92,6 @@ window.createAliTaskView = function (card, actions, helpers) {
     } else if (tab === '待呼叫') {
       buttons.push(action('cancelMany','批量取消呼叫','btn btn-default',!selected.size));
     } else {
-      if (tab === '已呼叫') buttons.push(syncControl());
       buttons.push(action('export', '导出', primary, !matches.length));
     }
     const hint = {
@@ -121,7 +112,6 @@ window.createAliTaskView = function (card, actions, helpers) {
       case 'overviewExample': api.importExample(card,'overview', originSceneId); break;
       case 'example': api.importExample(card,'roster',originSceneId); break;
       case 'upload': api.manage(card.id,originSceneId); break;
-      case 'sync': api.syncResults(card); break;
       case 'submit': {
         selected.clear();
         const n = api.updateDrafts(card, keys, true);

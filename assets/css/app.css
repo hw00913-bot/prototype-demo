@@ -1585,7 +1585,6 @@ body.has-delivery-nav #sceneDetailBackdrop .scene-detail-drawer { top: var(--del
 .jd-progress progress::-webkit-progress-bar { background: #edf2f8; }
 .jd-progress progress::-webkit-progress-value { background: #1677ff; }
 .jd-progress .task-detail-value span, .jd-task-note { font-size: 13px; color: #637185; }
-.jd-progress .jd-overview-actions { margin-left: auto; max-width: 48%; }
 .jd-task-note { margin: 6px 16px 16px; padding: 12px 16px; background: #f5f8fc; border-radius: 6px; line-height: 1.65; }
 :is(.jd-scene-drawer,.ali-scene-drawer) .scene-detail-subtab::after {
   content: attr(data-count); display: inline-block; font-size: 12px; font-weight: 500;
@@ -1596,7 +1595,6 @@ body.has-delivery-nav #sceneDetailBackdrop .scene-detail-drawer { top: var(--del
 .ali-scene-drawer .scene-toggle-btn:hover { border-color: #1677ff; }
 .ali-view-scenes { font-size: 13px; color: #68768a; align-self: center; overflow-wrap: anywhere; }
 .ali-scene-drawer .scene-detail-tag { flex-shrink: 0; align-self: flex-start; }
-.ali-sync-hint { font-size: 13px; color: #536780; }
 .ali-scene-drawer .jd-roster .scene-detail-table :is(th,td) { padding: 11px 9px; }
 .ali-scene-drawer .jd-roster .scene-detail-table td { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
 .ali-scene-drawer .jd-roster .scene-detail-table td:first-child { min-width: 110px; }
@@ -1617,7 +1615,6 @@ body.has-delivery-nav #sceneDetailBackdrop .scene-detail-drawer { top: var(--del
 .jd-roster-filter input { width: 216px; }
 .jd-roster-filter span { color: #1665ce; }
 .jd-roster .scene-detail-summary, .jd-roster .scene-detail-actions { flex-wrap: wrap; align-items: center; gap: 8px; }
-.jd-roster #jdSyncFeedback { color: #66768d; }
 .jd-roster .scene-detail-table th, .jd-roster .scene-detail-table td { padding: 13px 14px; }
 .jd-roster .scene-detail-table td { color: #384353; }
 .jd-roster .scene-detail-table td:is(:first-child, :nth-child(2)) { max-width: 172px; overflow: hidden; text-overflow: ellipsis; }
@@ -1651,10 +1648,8 @@ body.has-delivery-nav #sceneDetailBackdrop .scene-detail-drawer { top: var(--del
   .jd-task-fields { grid-template-columns: 1fr; }
   :is(.jd-scene-drawer,.ali-scene-drawer) .scene-detail-subtabs { padding: 0; overflow-x: auto; }
   :is(.jd-scene-drawer,.ali-scene-drawer) .scene-detail-subtab { white-space: nowrap; padding: 12px 14px; }
-  .jd-progress .jd-overview-actions { max-width: 100%; }
 }
 .jd-overview-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
-.jd-overview-actions [role="status"] { font-size: 13px; color: #68768a; }
 .jd-overview .overview-block-header { gap: 10px; flex-wrap: wrap; }
 .jd-overview .overview-card { min-width: 0; }
 .jd-overview .overview-card-title { line-height: 20px; }
@@ -5305,7 +5300,7 @@ body.has-delivery-nav .iteration-adjustment-modal { max-height: calc(100vh - var
 .ali-head, .ali-list-label, .ali-import-actions, .ali-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ali-head { padding: 18px 24px; border-bottom: 1px solid #eee; }
 .ali-task-dialog h2 { font-size: 17px; margin: 0 0 4px; }
-.ali-meta, .ali-progress, .ali-import-actions label { font-size: 13px; color: #637185; }
+.ali-meta, .ali-progress { font-size: 13px; color: #637185; }
 .ali-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 24px 0; padding: 14px 0; background: #f5f8fc; border-radius: 8px; text-align: center; font-size: 13px; color: #64748b; }
 .ali-stats div + div { border-left: 1px solid #e2e8f0; }
 .ali-stats strong { display: block; font-size: 22px; color: #243143; margin-top: 3px; }
@@ -5316,13 +5311,11 @@ body.has-delivery-nav .iteration-adjustment-modal { max-height: calc(100vh - var
 .ali-task-dialog textarea { resize: vertical; min-height: 92px; font: 13px/1.6 ui-monospace, monospace; }
 .ali-task-dialog select:disabled { background: #f8f9fb; color: #45566f; opacity: 1; }
 .ali-example { font: inherit; font-size: 13px; color: #1677ff; background: transparent; border: 0; cursor: pointer; }
-.ali-import-actions label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .ali-task-dialog p { margin: 0; overflow-wrap: anywhere; }
 .ali-task-dialog p:empty { display: none; }
 .ali-task-dialog [role=alert] { color: #b42318; font-size: 13px; }
 .ali-feedback { display: grid; gap: 4px; margin: 0 24px 18px; font-size: 13px; }
 .ali-receipt { font-weight: 500; }
-#aliSyncFeedback { color: #146ac4; }
 .ali-footer { padding: 14px 24px; border-top: 1px solid #eee; }
 .ali-footer [data-close] { margin-right: auto; }
 .ali-footer button:disabled { opacity: .52; cursor: not-allowed; }

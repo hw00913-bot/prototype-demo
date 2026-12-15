@@ -493,19 +493,6 @@
     return renderYizhiTaskDetail(item);
   }
 
-  function renderJdSync(item) {
-    var sync = JdYanxi.syncFeedback(item);
-    var feedback = {
-      idle: '可补查当前任务的通话明细',
-      running: '正在同步结果…',
-      success: '同步完成，本次新增 ' + sync.added + ' 通',
-      failure: '同步失败：' + (sync.message || '') + '。本次已补入 ' + sync.added + ' 通，可再次同步。'
-    }[sync.phase];
-    return '<span id="jdSyncFeedback" role="status">' + escapeHtml(feedback) + '</span>' +
-      '<button class="btn btn-primary" type="button"' + (sync.phase === 'running' ? ' disabled' : '') +
-      ' onclick="Pages[\'scene-list\'].syncJdResults()">同步结果</button>';
-  }
-
   function importJdExample() {
     var entry = JdYanxi.importExample(currentDetailItem);
     if (entry) showToast('已导入 ' + entry.success + ' 位演示客户', 'success');
@@ -514,10 +501,6 @@
   function openJdUpload() {
     switchMainTab(document.querySelector('#sceneDetailBackdrop .scene-detail-tab:nth-child(2)'), 'callList');
     showImportModal();
-  }
-
-  function syncJdResults() {
-    if (currentDetailItem && currentDetailItem.jd) JdYanxi.syncResults(currentDetailItem);
   }
 
   function viewJdCustomer(phone) {
@@ -642,13 +625,11 @@
     var actions = '';
     if (overview && currentDetailItem.ali) {
       actions = taskView.overviewActions();
-    } else if (overview) {
-      var canImport = currentDetailItem.jd.status !== 'stopped';
+    } else if (overview && currentDetailItem.jd.status !== 'stopped') {
       actions = '<div class="jd-overview-actions">' +
-        (s.imported || !canImport ? renderJdSync(currentDetailItem) :
+        (s.imported ? '' :
           '<button type="button" class="btn btn-default" onclick="Pages[\'scene-list\'].importJdExample()">导入示例名单（12 人）</button>') +
-        (canImport ? '<button type="button" class="btn ' + (s.imported ? 'btn-default' : 'btn-primary') +
-          '" onclick="Pages[\'scene-list\'].openJdUpload()">手动导入</button>' : '') + '</div>';
+        '<button type="button" class="btn btn-primary" onclick="Pages[\'scene-list\'].openJdUpload()">手动导入</button></div>';
     }
     return '' +
       '<div class="overview-block">' +
@@ -1137,7 +1118,7 @@
     currentDetailItem = item;
     taskApi = item.ali ? window.AliTasks : item.jd ? JdYanxi : null;
     taskView = taskApi ? window.createOutboundTaskView(item, {
-      escapeHtml, maskJdPhone, renderJdSync, viewJdCustomer, showImportModal, originSceneId
+      escapeHtml, maskJdPhone, viewJdCustomer, showImportModal, originSceneId
     }) : null;
     currentMainTab = 'dataOverview';
     var s = getTaskStatusInfo(item).info;
@@ -1927,7 +1908,6 @@
     resetQuery: resetQuery,
     refreshCards: refreshCards,
     showDetail: showDetail,
-    syncJdResults: syncJdResults,
     openJdUpload: openJdUpload,
     importJdExample: importJdExample,
     showTaskTopics: showTaskTopics,

@@ -144,7 +144,8 @@ window.createAliCallMock = function (taskId) {
         ([OutputTagName, OutputTagValue]) => ({ OutputTagName, OutputTagValue })
       )
     });
-    return { report, note };
+    // 分类示例第 4 条只进入已完成明细，用于验证后台可自动找回漏收的回执。
+    return { report, note, omitReceipt: batch.example === 'roster' && index === 3 };
   }
 
   function queryAiCallDetailPage({ TaskId, Status, PageNo, PageSize }) {
