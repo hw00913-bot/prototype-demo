@@ -59,10 +59,10 @@
     return '<div class="home-page" data-current-tenant-id="' + escapeText(tenant.id) + '">' +
       '<div class="home-header"><div class="home-title">套餐与用量</div><div class="home-tenant-name">当前租户 · ' + escapeText(tenant.name) +
         ' <span class="tenant-commercial-tag ' + flag + '">' + (flag === 'commercial' ? '商用' : '试用') + '</span></div></div>' +
-      '<section class="home-card-grid" data-anno="home-tenant-overview" data-anno-page="home" data-anno-label="当前租户套餐与统一分钟余额" data-anno-kind="region" data-anno-fields="FLD-069,FLD-070,FLD-071,FLD-072,FLD-073,FLD-074,FLD-075,FLD-076">' +
+      '<section class="home-card-grid" data-anno-page="home" data-anno-label="当前租户套餐与统一分钟余额" data-anno-kind="region" data-anno-fields="FLD-069,FLD-070,FLD-071,FLD-072,FLD-073,FLD-074,FLD-075,FLD-076">' +
         '<div class="home-card"><div class="home-card-label">当前套餐</div><div class="home-card-value">' + escapeText(packageName) + '</div><p class="home-card-note">' + statusText + '</p></div>' +
         '<div class="home-card home-card-primary"><div class="home-card-label">可用分钟</div><div class="home-card-value">' + formatMinutes(pool.availableMinutes) + '<span class="home-value-unit">分钟</span></div><p class="home-card-note">统一分钟池，大/小模型共用</p></div>' +
-        '<div class="home-card"><div class="home-card-label">服务有效期 · 北京时间</div><span class="home-card-value home-validity" data-anno="home-current-range" data-anno-page="home" data-anno-label="当前服务区间" data-anno-kind="status" data-anno-fields="FLD-074,FLD-076">' + validity + '</span><p class="home-card-note">' + statusText + '</p></div>' +
+        '<div class="home-card"><div class="home-card-label">服务有效期 · 北京时间</div><span class="home-card-value home-validity" data-anno-page="home" data-anno-label="当前服务区间" data-anno-kind="status" data-anno-fields="FLD-074,FLD-076">' + validity + '</span><p class="home-card-note">' + statusText + '</p></div>' +
         '<div class="home-card"><div class="home-card-label">呼叫状态</div><div class="home-card-value"><span class="tenant-call-status ' + (canCall ? 'tenant-call-status-ok' : 'tenant-call-status-disabled') + '">' + (canCall ? '可发起外呼' : '暂不可外呼') + '</span></div><p class="home-card-note">' + callHint + '</p></div>' +
       '</section><p class="home-description">' + (auth.role === 'tenant_user'
         ? '按日消耗和每日任务明细可在右上角账户菜单的“使用情况”中查看。'
