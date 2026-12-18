@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-014",
+  "name": "接收任务进度和通话结果",
+  "scope": "in_scope",
+  "summary": "状态和通话归到正确场景。首拨和重拨各保留一通，重放同一次会话只入账一通。",
+  "actors": [
+    "外呼中台",
+    "京东言犀（本地模拟）"
+  ],
+  "trigger": "模拟京东送达状态或通话回调",
+  "preconditions": [
+    "京东模拟侧有当前任务的状态或通话事件。",
+    "中台已有该任务对应的关联。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "京东言犀（本地模拟）",
+      "action": "按模拟任务的执行进度发出状态或通话结果。",
+      "system_response": "状态对应任务，通话结果对应一次拨打。",
+      "rule_ids": [
+        "BR-038",
+        "BR-044",
+        "BR-047"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "确认消息类型和任务归属，找到匹配的场景。",
+      "system_response": "通过校验的事件进入对应场景。",
+      "rule_ids": [
+        "BR-045"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼中台",
+      "action": "用状态回调更新该场景的任务进度。",
+      "system_response": "任务进度供当前场景和外呼列表展示。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "将通话结果归并到当前任务的对应会话。",
+      "system_response": "已有会话合并，新会话新增一条。该任务下的策略重拨保留独立会话。",
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "外呼中台",
+      "action": "按模拟拨打次序更新客户最近结果，确认结果已入账。",
+      "system_response": "先拨后到的会话保留在历史，较新结果可继续查看。",
+      "rule_ids": [
+        "BR-045",
+        "BR-047"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-107",
+      "condition": "回调缺少必要归属信息、归属冲突或反馈事件本身失败",
+      "steps": [
+        "识别为无法处理的模拟事件，返回失败。已关联场景的进度与通话记录保持原值。"
+      ]
+    },
+    {
+      "id": "ALT-108",
+      "condition": "同一通话的回调再次到达",
+      "steps": [
+        "匹配当前任务的同一会话并确认已接收，仍只有一通记录。"
+      ]
+    },
+    {
+      "id": "ALT-109",
+      "condition": "较早的一通电话在较新的重拨结果后才送达",
+      "steps": [
+        "该会话加入对应任务的历史。名单最近结论与已保存的较新拨打一致。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "状态和结果只影响已匹配的场景。",
+    "每次拨打单独留存。同一会话的重传只计一次，客户最近结果与模拟拨打次序一致。"
+  ],
+  "acceptance_points": [
+    "AC-061",
+    "AC-062",
+    "AC-063",
+    "AC-064"
+  ],
+  "source_story_ids": [
+    "US-013"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033",
+    "inputs/source-index.json#SRC-038",
+    "inputs/source-index.json#SRC-039",
+    "inputs/source-index.json#SRC-040",
+    "inputs/source-index.json#SRC-041"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "platform",
+        "name": "外呼中台",
+        "kind": "system"
+      },
+      {
+        "id": "yanxi",
+        "name": "京东言犀（本地模拟）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "yanxi",
+        "type": "start",
+        "order": 1,
+        "label": "模拟京东任务运行"
+      },
+      {
+        "id": "emit",
+        "lane_id": "yanxi",
+        "type": "event",
+        "order": 2,
+        "label": "产生状态或通话事件",
+        "step_ref": 1
+      },
+      {
+        "id": "scope",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 3,
+        "label": "事件能归属到一个关联？",
+        "step_ref": 2
+      },
+      {
+        "id": "reject",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 4,
+        "label": "拒收并保留既有数据"
+      },
+      {
+        "id": "kind",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 5,
+        "label": "任务状态还是通话结果？"
+      },
+      {
+        "id": "status",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "更新任务运行状态",
+        "step_ref": 3
+      },
+      {
+        "id": "session",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 7,
+        "label": "按会话识别首次或重复",
+        "step_ref": 4
+      },
+      {
+        "id": "merge",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "合并已有会话"
+      },
+      {
+        "id": "insert",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 9,
+        "label": "记录一通新外呼"
+      },
+      {
+        "id": "latest",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "是否为该客户最近一通？",
+        "step_ref": 5
+      },
+      {
+        "id": "history",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 11,
+        "label": "写入历史并保留最近结果"
+      },
+      {
+        "id": "current",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "更新该客户最近结果"
+      },
+      {
+        "id": "ack",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 13,
+        "label": "确认接收本次事件"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "emit"
+      },
+      {
+        "from": "emit",
+        "to": "scope"
+      },
+      {
+        "from": "scope",
+        "to": "reject",
+        "label": "无法归属或回调失败",
+        "path_id": "ALT-107"
+      },
+      {
+        "from": "scope",
+        "to": "kind",
+        "label": "归属有效"
+      },
+      {
+        "from": "kind",
+        "to": "status",
+        "label": "状态回调"
+      },
+      {
+        "from": "kind",
+        "to": "session",
+        "label": "通话回调"
+      },
+      {
+        "from": "status",
+        "to": "ack"
+      },
+      {
+        "from": "session",
+        "to": "merge",
+        "label": "会话已存在",
+        "path_id": "ALT-108"
+      },
+      {
+        "from": "session",
+        "to": "insert",
+        "label": "首次收到该会话"
+      },
+      {
+        "from": "merge",
+        "to": "latest"
+      },
+      {
+        "from": "insert",
+        "to": "latest"
+      },
+      {
+        "from": "latest",
+        "to": "history",
+        "label": "是较早一通",
+        "path_id": "ALT-109"
+      },
+      {
+        "from": "latest",
+        "to": "current",
+        "label": "是最近一通"
+      },
+      {
+        "from": "history",
+        "to": "ack"
+      },
+      {
+        "from": "current",
+        "to": "ack"
+      }
+    ]
+  }
+}

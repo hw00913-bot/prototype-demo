@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-12-10T16:58:27+08:00",
+  "stage": "S4",
+  "status": "pass",
+  "interface_fingerprint": "ed92be460975aebd0c21d740aabf97f909ee93c04ac37943fe26ac117b2f7ed5",
+  "interface_sources_fingerprint": "9b98d2710533d02d461a41d7326864b686b0139d9dc76520c193b96c98cdf20a",
+  "checked_apis": [
+    "API-004",
+    "API-005",
+    "API-006",
+    "API-007",
+    "API-008",
+    "API-009"
+  ],
+  "checked_document_fields": 76,
+  "checked_scope_cases": [
+    "三条主动接口的端点及所用字段的类型和必填性与官方存档对应",
+    "两类回调的所用字段及成功确认码可在官方存档定位",
+    "模拟部分接收回执的重复与失败计数一致",
+    "模拟滚动查询按游标续查，在成功空页结束",
+    "模拟首轮两通、次轮一通，补查与迟到重拨回调共用会话键",
+    "原型取证摘要一致"
+  ],
+  "pending_gate": "G2",
+  "pending_issue_ids": [
+    "ISSUE-024"
+  ]
+}

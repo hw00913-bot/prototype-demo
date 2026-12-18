@@ -1,0 +1,1041 @@
+{
+  "schema_version": "1.0",
+  "interfaces": [
+    {
+      "id": "API-004",
+      "name": "查询京东已建任务列表",
+      "provider": "京东言犀",
+      "kind": "request_response",
+      "endpoint": "POST /api/voice_call/job_getList",
+      "source_scenario_ids": [
+        "SC-012"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-012"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/interface-documents/外呼任务列表查询.json"
+      ],
+      "request_fields": [
+        {
+          "path": "caller",
+          "type": "string",
+          "required": true,
+          "usage": "正式请求中的开发者账号，演示使用虚构占位。"
+        },
+        {
+          "path": "sign",
+          "type": "string",
+          "required": true,
+          "usage": "正式签名字段，演示使用占位值。"
+        },
+        {
+          "path": "tenantId",
+          "type": "string",
+          "required": true,
+          "usage": "当前模拟京东租户。"
+        },
+        {
+          "path": "params",
+          "type": "string",
+          "required": true,
+          "usage": "序列化后的业务对象。"
+        },
+        {
+          "path": "params.botId",
+          "type": "integer",
+          "required": true,
+          "usage": "与外层租户匹配的机器人 ID。"
+        },
+        {
+          "path": "params.jobIds",
+          "type": "array",
+          "required": false,
+          "usage": "演示按输入的单个任务 ID 精确查找。"
+        },
+        {
+          "path": "params.currentPage",
+          "type": "string",
+          "required": false,
+          "usage": "演示用第一页。"
+        },
+        {
+          "path": "params.pageSize",
+          "type": "string",
+          "required": false,
+          "usage": "接口上限 100，本次点查用 10。"
+        }
+      ],
+      "response_fields": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true,
+          "usage": "10000 为成功。"
+        },
+        {
+          "path": "data.result",
+          "type": "array",
+          "required": false,
+          "usage": "正式字段表中的任务数组。"
+        },
+        {
+          "path": "data.result[].tenantId",
+          "type": "string",
+          "required": true,
+          "usage": "与所选模拟账号范围比对。"
+        },
+        {
+          "path": "data.result[].botId",
+          "type": "string",
+          "required": true,
+          "usage": "与所选机器人与本地名称比对。"
+        },
+        {
+          "path": "data.result[].jobId",
+          "type": "string",
+          "required": true,
+          "usage": "与输入任务 ID 比对。"
+        },
+        {
+          "path": "data.result[].jobName",
+          "type": "string",
+          "required": true,
+          "usage": "供运营核对的任务名称。"
+        },
+        {
+          "path": "data.result[].status",
+          "type": "string",
+          "required": true,
+          "usage": "展示京东当前任务状态。"
+        }
+      ],
+      "auth": "文档外层有 caller、sign、tenantId。演示用预置身份和占位签名。真实鉴权留待 ISSUE-024。",
+      "timeout": "存档未给请求超时约定。演示采用本地可复现的成功、空列表和失败响应。",
+      "idempotency": "列表查询为只读。关联去重由中台按京东租户、机器人和任务处理。",
+      "rate_limit": "文档标明 30 TPS，任务列表每页最多 100 条。演示按单一任务 ID 查询。",
+      "errors": [
+        {
+          "code": "D1502",
+          "description": "机器人 ID 非法。"
+        },
+        {
+          "code": "D1503",
+          "description": "鉴权范围不匹配。"
+        },
+        {
+          "code": "D1504",
+          "description": "查询任务失败。"
+        }
+      ],
+      "notes": [
+        "正式响应表用 data.result，样例含 data.page 包装。演示选正式字段表形态。",
+        "D1501 说明涉及 userPin，正式列表入参与请求样例均未列该字段。生产入参和分页实际结构归 ISSUE-024。"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ],
+      "mock_contract": {
+        "rules": [
+          "用所选租户、机器人及输入任务 ID 查本地预置数据。接受结果前复核任务 ID 与范围。名称和状态回显后由运营保存。",
+          "查不到时成功响应含空 data.result，归属错误或回包失败时提示，场景关联保持原值。",
+          "样例数字用在各接口声明的类型中。中台比较和存储标识时使用规范化字符串。"
+        ],
+        "request_example": {
+          "caller": "demo-caller",
+          "sign": "demo-sign-placeholder",
+          "tenantId": "70101",
+          "params": "{\"botId\":5101,\"jobIds\":[81001],\"currentPage\":\"1\",\"pageSize\":\"10\"}"
+        },
+        "response_example": {
+          "code": "10000",
+          "state": 1,
+          "message": "",
+          "data": {
+            "result": [
+              {
+                "jobId": "81001",
+                "jobName": "冬季回访第一轮",
+                "tenantId": "70101",
+                "botId": "5101",
+                "contextId": "6201",
+                "status": "waiting",
+                "jobType": 0
+              }
+            ],
+            "currentPage": 1,
+            "pageSize": 10,
+            "totalCount": 1,
+            "endIndex": 1,
+            "nextPage": 1,
+            "lastPage": true
+          }
+        },
+        "additional_task_sample": {
+          "jobId": "81002",
+          "jobName": "冬季回访第二轮",
+          "tenantId": "70101",
+          "botId": "5101",
+          "contextId": "6201",
+          "status": "waiting",
+          "jobType": 0
+        }
+      }
+    },
+    {
+      "id": "API-005",
+      "name": "同步追加京东任务客户名单",
+      "provider": "京东言犀",
+      "kind": "request_response",
+      "endpoint": "POST /api/voice_call/customer_appendCustomer",
+      "source_scenario_ids": [
+        "SC-013"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-013"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/interface-documents/任务客户名单追加.json",
+        "inputs/interface-documents/结束外呼任务.json"
+      ],
+      "request_fields": [
+        {
+          "path": "caller",
+          "type": "string",
+          "required": true,
+          "usage": "正式请求中的开发者账号，演示使用虚构占位。"
+        },
+        {
+          "path": "sign",
+          "type": "string",
+          "required": true,
+          "usage": "正式签名字段，演示使用占位值。"
+        },
+        {
+          "path": "tenantId",
+          "type": "string",
+          "required": true,
+          "usage": "当前模拟京东租户。"
+        },
+        {
+          "path": "params",
+          "type": "object",
+          "required": true,
+          "usage": "直接追加使用业务对象。"
+        },
+        {
+          "path": "params.userPin",
+          "type": "string",
+          "required": true,
+          "usage": "演示账号标识。"
+        },
+        {
+          "path": "params.jobId",
+          "type": "integer",
+          "required": true,
+          "usage": "当前场景已关联的任务。"
+        },
+        {
+          "path": "params.customers",
+          "type": "array",
+          "required": true,
+          "usage": "一批最多 500 人。"
+        },
+        {
+          "path": "params.customers[].name",
+          "type": "string",
+          "required": true,
+          "usage": "校验姓名。"
+        },
+        {
+          "path": "params.customers[].phone",
+          "type": "string",
+          "required": true,
+          "usage": "校验手机号，同任务去重。"
+        },
+        {
+          "path": "params.async",
+          "type": "boolean",
+          "required": false,
+          "usage": "演示取 false，处理同步回执。"
+        },
+        {
+          "path": "params.appendAction",
+          "type": "integer",
+          "required": false,
+          "usage": "演示取 0，按京东侧任务设置控制执行。"
+        }
+      ],
+      "response_fields": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true,
+          "usage": "正常成功为 10000，异常批次核对 D3300 与有效计数。"
+        },
+        {
+          "path": "data.jobId",
+          "type": "integer",
+          "required": true,
+          "usage": "校验回执归属。"
+        },
+        {
+          "path": "data.total",
+          "type": "integer",
+          "required": true,
+          "usage": "京东收到的本次请求行数。"
+        },
+        {
+          "path": "data.successfulCount",
+          "type": "integer",
+          "required": true,
+          "usage": "本次接收成功行数。"
+        },
+        {
+          "path": "data.invalidCount",
+          "type": "integer",
+          "required": true,
+          "usage": "含重复在内的本次异常行数。"
+        },
+        {
+          "path": "data.invalidList",
+          "type": "array",
+          "required": false,
+          "usage": "失败行及原因，可能包含重复行。"
+        },
+        {
+          "path": "data.duplicateList",
+          "type": "array",
+          "required": false,
+          "usage": "重复行和原因，已计入异常。"
+        }
+      ],
+      "auth": "文档列 caller、sign、tenantId 与业务 userPin。演示由关联的预置账号提供标识。",
+      "timeout": "文档将可等待 3 至 5 秒作为选择同步导入的场景说明。演示超时与真实重试策略另行核验。",
+      "idempotency": "同任务手机号不可重复。文档未声明请求幂等键，演示以已接收号码和回执控制重复。",
+      "rate_limit": "每个请求最多 500 人。文档列 D0000；高于 100 QPS 建议异步是使用建议。",
+      "errors": [
+        {
+          "code": "D3300",
+          "description": "追加时存在异常客户，可根据 invalidList 核对原因。"
+        },
+        {
+          "code": "D3306",
+          "description": "租户、用户或任务权限校验失败。"
+        },
+        {
+          "code": "D3307",
+          "description": "追加系统异常。"
+        },
+        {
+          "code": "D0000",
+          "description": "网关限流。"
+        }
+      ],
+      "notes": [
+        "正式表的 duplicateList 在成功样例写成 duplicaList，异常样例写成 dumplicateList。样例也缺少表列必填的 data.jobId 和 data.callbackUrl。",
+        "演示按正式表的 duplicateList 落数据。同步样例提供空字符串 callbackUrl，和仅异步请求提供地址的边界一致。真实接口形状及 D3300 的提交结果口径归 ISSUE-024。",
+        "已结束 stopped 的演示直接给停止任务提示。结束接口文档用于核对业务限制。"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ],
+      "mock_contract": {
+        "rules": [
+          "接收当前任务的有效行并逐请求返回回执。把本地校验失败行与京东模拟回执汇总到导入记录。",
+          "10000 表示批次成功。模拟 D3300 可以携带明确且自洽的成功数和异常数。本次请求行数须等于回包 total，total 须等于 successfulCount 加 invalidCount。",
+          "重复数取 duplicateList 中的异常行数，其他失败数等于 invalidCount 减重复数再加本地校验失败数。异常列表与重复列表重合的行只计一次，保留对应错误原因。",
+          "全批失败、任务已结束或回执归属和计数无法核对时，提示相应原因，保留此前已经确认接收的名单。"
+        ],
+        "request_example": {
+          "caller": "demo-caller",
+          "sign": "demo-sign-placeholder",
+          "tenantId": "70101",
+          "params": {
+            "userPin": "demo-user",
+            "jobId": 81001,
+            "customers": [
+              {
+                "name": "演示客户A",
+                "phone": "13800000001"
+              }
+            ],
+            "async": false,
+            "appendAction": 0
+          }
+        },
+        "success_response_example": {
+          "code": "10000",
+          "state": 1,
+          "message": "",
+          "data": {
+            "jobId": 81001,
+            "total": 1,
+            "successfulCount": 1,
+            "invalidCount": 0,
+            "invalidList": [],
+            "duplicateList": [],
+            "callbackUrl": ""
+          }
+        },
+        "partial_response_example": {
+          "code": "D3300",
+          "state": 0,
+          "message": "部分名单有异常",
+          "data": {
+            "jobId": 81001,
+            "total": 2,
+            "successfulCount": 1,
+            "invalidCount": 1,
+            "invalidList": [
+              {
+                "name": "演示客户A",
+                "phone": "13800000001",
+                "errorMsg": "同一任务中该号码已存在"
+              }
+            ],
+            "duplicateList": [
+              {
+                "name": "演示客户A",
+                "phone": "13800000001",
+                "errorMsg": "同一任务中该号码已存在"
+              }
+            ],
+            "callbackUrl": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "API-006",
+      "name": "京东任务状态变更回调",
+      "provider": "京东言犀",
+      "kind": "callback",
+      "endpoint": "POST 至京东应用配置的状态回调地址",
+      "source_scenario_ids": [
+        "SC-014"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-014"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/interface-documents/任务状态变更回调.html"
+      ],
+      "request_fields": [
+        {
+          "path": "state",
+          "type": "string",
+          "required": null,
+          "usage": "成功样例为 SUCCESS，业务处理还要校验 code。"
+        },
+        {
+          "path": "code",
+          "type": "string",
+          "required": null,
+          "usage": "推送载荷中的结果码，10000 表示成功。"
+        },
+        {
+          "path": "result",
+          "type": "string",
+          "required": null,
+          "usage": "推送载荷的描述。"
+        },
+        {
+          "path": "data",
+          "type": "JSON",
+          "required": null,
+          "usage": "状态或通话数据。"
+        },
+        {
+          "path": "data.tenantId",
+          "type": "long",
+          "required": true,
+          "usage": "与本地事件来源的租户相符。"
+        },
+        {
+          "path": "data.botId",
+          "type": "long",
+          "required": true,
+          "usage": "关联机器人。"
+        },
+        {
+          "path": "data.jobId",
+          "type": "long",
+          "required": true,
+          "usage": "关联京东任务。"
+        },
+        {
+          "path": "data.status",
+          "type": "string",
+          "required": true,
+          "usage": "队列中、执行中、已完成等任务状态。"
+        },
+        {
+          "path": "data.totalTaskNum",
+          "type": "integer",
+          "required": true,
+          "usage": "任务的拨打号码总数。"
+        }
+      ],
+      "response_fields": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": null,
+          "usage": "完成接收和归并后，模拟返回 10000。"
+        }
+      ],
+      "auth": "文档说明回调地址由京东运营配置。本轮由本地事件来源限定租户，生产回调鉴权待核。",
+      "timeout": "文档描述非成功应答或无应答时按 1 秒间隔重推，单条最多回调 3 次；计数是否含首次与超时未列明。演示按预设顺序发状态。",
+      "idempotency": "文档未列事件 ID。相同的模拟事件可重复接收，归属校验成功后写同一任务状态。",
+      "rate_limit": "文档标明回调并发 400 TPS。演示事件以样例进度送达。",
+      "errors": [
+        {
+          "code": "-10",
+          "description": "入站事件的数据获取异常，成功的 state 字符串不能覆盖失败 code。"
+        }
+      ],
+      "notes": [
+        "状态负样例的 code 和 state 不一致，模拟接收以前者和字段归属校验为准。时间单位差异和回调验签归 ISSUE-024。"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ],
+      "mock_contract": {
+        "rules": [
+          "事件的 data.tenantId、botId、jobId 要匹配已保存的关联及本地来源。",
+          "主样例依次显示 waiting、running、finished。已结束追加拦截使用 stopped 样例。",
+          "中台写入匹配任务的状态后模拟应答 code 10000。归属不符或推送失败则返回失败。"
+        ],
+        "local_context_example": {
+          "sourceTenantId": "70101"
+        },
+        "incoming_example": {
+          "state": "SUCCESS",
+          "code": "10000",
+          "result": "",
+          "data": {
+            "jobType": 0,
+            "tenantId": 70101,
+            "botId": 5101,
+            "contextId": 6201,
+            "jobId": 81001,
+            "jobName": "冬季回访第一轮",
+            "status": "running",
+            "createTime": 1796867700000,
+            "totalTaskNum": 1,
+            "calledTaskNum": 0,
+            "pendingTaskNum": 1
+          }
+        },
+        "success_ack_example": {
+          "code": "10000"
+        }
+      }
+    },
+    {
+      "id": "API-007",
+      "name": "京东通话结果明细回调",
+      "provider": "京东言犀",
+      "kind": "callback",
+      "endpoint": "POST 至京东应用配置的通话结果回调地址",
+      "source_scenario_ids": [
+        "SC-014"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-014"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/interface-documents/结果明细回调.html",
+        "inputs/interface-documents/通话状态枚举.json"
+      ],
+      "request_fields": [
+        {
+          "path": "state",
+          "type": "string",
+          "required": null,
+          "usage": "成功样例为 SUCCESS，业务处理还要校验 code。"
+        },
+        {
+          "path": "code",
+          "type": "string",
+          "required": null,
+          "usage": "推送载荷中的结果码，10000 表示成功。"
+        },
+        {
+          "path": "result",
+          "type": "string",
+          "required": null,
+          "usage": "推送载荷的描述。"
+        },
+        {
+          "path": "data",
+          "type": "JSON",
+          "required": null,
+          "usage": "状态或通话数据。"
+        },
+        {
+          "path": "data.botId",
+          "type": "long",
+          "required": true,
+          "usage": "关联机器人。"
+        },
+        {
+          "path": "data.jobId",
+          "type": "integer",
+          "required": true,
+          "usage": "关联京东任务。"
+        },
+        {
+          "path": "data.sid",
+          "type": "string",
+          "required": true,
+          "usage": "本次拨打的会话标识。"
+        },
+        {
+          "path": "data.userName",
+          "type": "string",
+          "required": true,
+          "usage": "演示客户名。"
+        },
+        {
+          "path": "data.phone",
+          "type": "string",
+          "required": true,
+          "usage": "客户号码，结合关联任务定位名单客户。"
+        },
+        {
+          "path": "data.callStatus",
+          "type": "integer",
+          "required": true,
+          "usage": "主样例 9 为无人接听，5 为已接听。"
+        },
+        {
+          "path": "data.callDuration",
+          "type": "long",
+          "required": false,
+          "usage": "通话时长，单位为秒。"
+        },
+        {
+          "path": "data.startTime",
+          "type": "string",
+          "required": true,
+          "usage": "模拟通话开始时间，按上海时间统一展示。"
+        },
+        {
+          "path": "data.redialTimes",
+          "type": "integer",
+          "required": true,
+          "usage": "本任务内当前用户的重拨次数。"
+        }
+      ],
+      "response_fields": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": null,
+          "usage": "完成接收和归并后，模拟返回 10000。"
+        },
+        {
+          "path": "message",
+          "type": "string",
+          "required": null,
+          "usage": "中台应答描述。"
+        }
+      ],
+      "auth": "文档的结果载荷未列 tenantId。模拟租户由本地事件来源提供，生产隔离和回调鉴权归 ISSUE-024。",
+      "timeout": "成功确认后无需重推，其他应答触发重发。存档未声明此类回调的次数、间隔及超时。",
+      "idempotency": "文档提供 sid。演示按作用域和会话归并，重复接收也确认成功。跨实际回调与查询的标识一致性待核。",
+      "rate_limit": "文档标明回调并发 400 TPS。演示用少量预置事件。",
+      "errors": [
+        {
+          "condition": "模拟推送失败、缺少会话或无法确定任务归属",
+          "description": "拒收该事件并保留既有记录。"
+        }
+      ],
+      "notes": [
+        "成功样例缺少字段表所列必填 startTime。演示将开始时间提供齐全并归一时间格式。",
+        "来路租户是模拟事件调度的独立元数据，不加到京东原始 data 对象。回调与查询的会话同源仅为演示约定。"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ],
+      "mock_contract": {
+        "rules": [
+          "从本地事件上下文取源租户，结合 data.botId 和 data.jobId 匹配唯一场景。归一化 sid 后写入相应会话。",
+          "用虚构客户 A 在任务 81001 演示未接首拨。策略重拨在同任务下生成另一会话，主样例延迟该会话的通话回调，供查询补回。",
+          "补回后一旦迟到回调再次出现，与原会话归并。客户最近结果按模拟拨打次序保留较新的一通。"
+        ],
+        "local_context_example": {
+          "sourceTenantId": "70101"
+        },
+        "incoming_example": {
+          "state": "SUCCESS",
+          "code": "10000",
+          "result": "",
+          "data": {
+            "botId": 5101,
+            "cid": 6201,
+            "jobId": 81001,
+            "userName": "演示客户A",
+            "phone": "13800000001",
+            "callStatus": 9,
+            "callDuration": 0,
+            "sid": "demo-81001-01",
+            "redialTimes": 0,
+            "startTime": "2026-12-10 10-00-00",
+            "jobPhoneCalls": [],
+            "jobName": "冬季回访第一轮",
+            "jobType": 0
+          }
+        },
+        "second_round_example": {
+          "state": "SUCCESS",
+          "code": "10000",
+          "result": "",
+          "data": {
+            "botId": 5101,
+            "cid": 6201,
+            "jobId": 81002,
+            "userName": "演示客户A",
+            "phone": "13800000001",
+            "callStatus": 5,
+            "callDuration": 35,
+            "sid": "demo-81002-01",
+            "redialTimes": 0,
+            "startTime": "2026-12-10 11-00-00",
+            "jobPhoneCalls": [],
+            "jobName": "冬季回访第二轮",
+            "jobType": 0
+          }
+        },
+        "late_redial_example": {
+          "state": "SUCCESS",
+          "code": "10000",
+          "result": "",
+          "data": {
+            "botId": 5101,
+            "cid": 6201,
+            "jobId": 81001,
+            "userName": "演示客户A",
+            "phone": "13800000001",
+            "callStatus": 5,
+            "callDuration": 42,
+            "sid": "demo-81001-02",
+            "redialTimes": 1,
+            "startTime": "2026-12-10 10-05-00",
+            "jobPhoneCalls": [],
+            "jobName": "冬季回访第一轮",
+            "jobType": 0
+          }
+        },
+        "success_ack_example": {
+          "code": "10000",
+          "message": ""
+        }
+      }
+    },
+    {
+      "id": "API-008",
+      "name": "滚动查询京东任务通话明细",
+      "provider": "京东言犀",
+      "kind": "request_response",
+      "endpoint": "POST /api/voice_call/job_rollingGetJobDetails",
+      "source_scenario_ids": [
+        "SC-015"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-015"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/interface-documents/明细滚动查询.json",
+        "inputs/interface-documents/结果明细回调.html",
+        "inputs/interface-documents/通话状态枚举.json"
+      ],
+      "request_fields": [
+        {
+          "path": "caller",
+          "type": "string",
+          "required": true,
+          "usage": "正式请求中的开发者账号，演示使用虚构占位。"
+        },
+        {
+          "path": "sign",
+          "type": "string",
+          "required": true,
+          "usage": "正式签名字段，演示使用占位值。"
+        },
+        {
+          "path": "tenantId",
+          "type": "string",
+          "required": true,
+          "usage": "当前模拟京东租户。"
+        },
+        {
+          "path": "params",
+          "type": "string",
+          "required": true,
+          "usage": "序列化后的业务对象。"
+        },
+        {
+          "path": "params.botId",
+          "type": "long",
+          "required": true,
+          "usage": "关联机器人。"
+        },
+        {
+          "path": "params.jobId",
+          "type": "integer",
+          "required": true,
+          "usage": "按点击同步时的关联任务请求。"
+        },
+        {
+          "path": "params.noOutbound",
+          "type": "string",
+          "required": false,
+          "usage": "取字符串 false，查询已呼明细。"
+        },
+        {
+          "path": "params.startIndex",
+          "type": "long",
+          "required": false,
+          "usage": "首次为 0，后续使用响应给的续查游标。"
+        },
+        {
+          "path": "params.limit",
+          "type": "integer",
+          "required": false,
+          "usage": "每页最多 100 条。"
+        }
+      ],
+      "response_fields": [
+        {
+          "path": "code",
+          "type": "string",
+          "required": true,
+          "usage": "10000 为成功。"
+        },
+        {
+          "path": "data.nextStartIndex",
+          "type": "long",
+          "required": true,
+          "usage": "下一页的游标。"
+        },
+        {
+          "path": "data.jobDetails",
+          "type": "array",
+          "required": false,
+          "usage": "已呼明细。空数组作为模拟结束页。"
+        },
+        {
+          "path": "data.jobDetails[].tenantId",
+          "type": "long",
+          "required": true,
+          "usage": "与发起查询时的关联租户比对。"
+        },
+        {
+          "path": "data.jobDetails[].botId",
+          "type": "long",
+          "required": true,
+          "usage": "与关联机器人比对。"
+        },
+        {
+          "path": "data.jobDetails[].jobId",
+          "type": "integer",
+          "required": true,
+          "usage": "与关联任务 ID 比对。"
+        },
+        {
+          "path": "data.jobDetails[].sessionId",
+          "type": "string",
+          "required": true,
+          "usage": "与模拟回调 sid 归入同一会话。"
+        },
+        {
+          "path": "data.jobDetails[].customerPhone",
+          "type": "string",
+          "required": true,
+          "usage": "在该任务下定位演示客户。"
+        },
+        {
+          "path": "data.jobDetails[].customerPhoneStatus",
+          "type": "string",
+          "required": true,
+          "usage": "样例用字符串 9、5，与回调数字状态归一。"
+        },
+        {
+          "path": "data.jobDetails[].duration",
+          "type": "string",
+          "required": true,
+          "usage": "归一为秒。"
+        },
+        {
+          "path": "data.jobDetails[].beginTime",
+          "type": "string",
+          "required": false,
+          "usage": "演示样例提供通话开始时间。"
+        },
+        {
+          "path": "data.jobDetails[].redialTimes",
+          "type": "integer",
+          "required": true,
+          "usage": "同任务内模拟拨打顺序。"
+        }
+      ],
+      "auth": "文档列外层 caller、sign、tenantId。演示用初始选中的本地关联范围。",
+      "timeout": "真实请求超时未声明。模拟失败时保留已入账记录，运营可重新发起查询。",
+      "idempotency": "查询为只读。回写按租户、机器人、任务与会话归并，上一页和回调的相同会话只计一次。",
+      "rate_limit": "文档标明 100 TPS，每次最多 100 条。",
+      "errors": [
+        {
+          "code": "D001",
+          "description": "参数类型或上下文等错误。"
+        },
+        {
+          "code": "D002",
+          "description": "业务查询异常。"
+        },
+        {
+          "code": "D003",
+          "description": "未知错误。"
+        }
+      ],
+      "notes": [
+        "文档提供 nextStartIndex 但未规定结束标记，外层 tenantId 与响应 state 的表格和示例类型有差异。",
+        "演示保留字段表的外层字符串 tenantId、state 和 noOutbound，采用空页终止及非空页游标进位的约定。实际分页和标识一致性归 ISSUE-024。"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ],
+      "mock_contract": {
+        "rules": [
+          "从 0 开始，读到 code 10000 且 jobDetails 为空数组时完成本次同步。短页有记录时继续查。",
+          "在非空页核对所有明细的归属和会话；续查游标须是有效的、比本次 startIndex 更大的整数。本页不符合时反馈查询失败，保留此前结果。",
+          "有效页按同一会话规则归并，跨页合计新增数。重复查询从 0 读取，已入账项仍只计一次。",
+          "先回传首拨，业务查询第一非空页再次返回首拨，第二非空页返回重拨，空页结束。本次新增一通，首轮总计两通。"
+        ],
+        "first_request_example": {
+          "caller": "demo-caller",
+          "sign": "demo-sign-placeholder",
+          "tenantId": "70101",
+          "params": "{\"botId\":5101,\"jobId\":81001,\"noOutbound\":\"false\",\"startIndex\":0,\"limit\":100}"
+        },
+        "page_examples": [
+          {
+            "request_start_index": 0,
+            "response": {
+              "code": "10000",
+              "message": "",
+              "state": "1",
+              "data": {
+                "botId": 5101,
+                "contextId": 6201,
+                "nextStartIndex": 101,
+                "jobDetails": [
+                  {
+                    "tenantId": 70101,
+                    "botId": 5101,
+                    "jobId": 81001,
+                    "execStatus": "finished",
+                    "customerName": "演示客户A",
+                    "customerPhone": "13800000001",
+                    "customerPhoneStatus": "9",
+                    "duration": "0",
+                    "chatTurnCount": "0",
+                    "beginTime": "2026-12-10 10:00:00",
+                    "hangupNode": "无人接听",
+                    "sessionId": "demo-81001-01",
+                    "redialTimes": 0,
+                    "latestCallTime": "2026-12-10 10:00:00",
+                    "turnedManual": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "request_start_index": 101,
+            "response": {
+              "code": "10000",
+              "message": "",
+              "state": "1",
+              "data": {
+                "botId": 5101,
+                "contextId": 6201,
+                "nextStartIndex": 102,
+                "jobDetails": [
+                  {
+                    "tenantId": 70101,
+                    "botId": 5101,
+                    "jobId": 81001,
+                    "execStatus": "finished",
+                    "customerName": "演示客户A",
+                    "customerPhone": "13800000001",
+                    "customerPhoneStatus": "5",
+                    "duration": "42",
+                    "chatTurnCount": "2",
+                    "beginTime": "2026-12-10 10:05:00",
+                    "hangupNode": "结束通话",
+                    "sessionId": "demo-81001-02",
+                    "redialTimes": 1,
+                    "latestCallTime": "2026-12-10 10:05:00",
+                    "turnedManual": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "request_start_index": 102,
+            "response": {
+              "code": "10000",
+              "message": "",
+              "state": "1",
+              "data": {
+                "botId": 5101,
+                "contextId": 6201,
+                "nextStartIndex": 102,
+                "jobDetails": []
+              }
+            }
+          }
+        ],
+        "failure_response_example": {
+          "code": "D002",
+          "state": "0",
+          "message": "模拟查询失败"
+        }
+      }
+    },
+    {
+      "id": "API-009",
+      "name": "按场景读取本地通话记录",
+      "provider": "外呼中台",
+      "kind": "local_read",
+      "endpoint": null,
+      "source_scenario_ids": [
+        "SC-016"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "scenarios/SC-016.json"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": "沿用当前原型场景可见范围。",
+      "timeout": null,
+      "idempotency": "只读。",
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "回看两轮走现有通话记录和名单视图，按场景与任务读取已经归并的本地结果。"
+      ]
+    }
+  ]
+}

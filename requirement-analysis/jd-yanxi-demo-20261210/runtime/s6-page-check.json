@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "stage": "S6",
+  "status": "pass",
+  "page_ids": [
+    "PAGE-008",
+    "PAGE-009",
+    "PAGE-010"
+  ],
+  "action_ids": [
+    "ACTION-023",
+    "ACTION-024",
+    "ACTION-025",
+    "ACTION-026",
+    "ACTION-027",
+    "ACTION-028",
+    "ACTION-029"
+  ],
+  "field_count": 16,
+  "checks": [
+    "所需 UI 场景均有既有页面入口承载",
+    "页面和操作均关联有效场景与时序",
+    "页面结构 HTML 含完整原生 SVG，覆盖全部页面"
+  ]
+}

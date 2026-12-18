@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool": "statechart / TLC 1.7.4",
+  "checked_at": "2026-12-10T17:04:23+08:00",
+  "version": "0.4.0",
+  "scope": "已关联两个任务，同一演示客户首轮首拨与重拨、次轮一次拨打。每通最多重复投递两次，补查最多两次。考虑先收到重拨、完成状态早于结果、错租户回调、查询失败后重试等顺序。",
+  "limits": "核验模拟契约下的状态与结果一致性。任务关联已建立，结果是否最终送达由样例的回调或人工补查触发条件决定。",
+  "trace_ids": [
+    "FLOW-008",
+    "BR-044",
+    "BR-045",
+    "BR-046",
+    "BR-047",
+    "BR-048",
+    "BR-049",
+    "SC-014",
+    "SC-015",
+    "SC-016",
+    "SEQ-014",
+    "SEQ-015",
+    "SEQ-016",
+    "API-006",
+    "API-007",
+    "API-008",
+    "AC-061",
+    "AC-062",
+    "AC-063",
+    "AC-064",
+    "AC-065",
+    "AC-066",
+    "AC-067",
+    "AC-068",
+    "AC-069"
+  ],
+  "analysis_files": {
+    "memory/business-rules.json": "7e3cd10a8d63b4d2ad4ba46b4e87c595cd4cd3a004c97f17ab0bdbd12c632aa5",
+    "scenarios/SC-014.json": "2b8f73cd57aa2ff856937ddeb1779c2726f50720cd1a488b21f04b97501bfc3c",
+    "scenarios/SC-015.json": "98aceb6d695fcebcb19850eaa2a00cc34fcb0201e91766edad3858d63a95133e",
+    "scenarios/SC-016.json": "0bfe7eb38e99c3aa841563b9bc5803b16bf5d8dfb6bba1a24edbe33be589b9c1",
+    "sequences/SEQ-014.json": "a162058d54fe00d0e4cf94d0d350debc15bddde47e98a6c8dfc149de813a63a7",
+    "sequences/SEQ-015.json": "3ce69a8d4d1eef1719f3c461eb822c8715af196a7b26cef75b36215ff09d80b5",
+    "sequences/SEQ-016.json": "fbd291ecbb3ee4c823c895d1b0c6d0543d11eedd8dbe2bca5082e6d600d4a86a",
+    "memory/normalized-user-stories.json": "23dd1e18af2d0b58e093e8333caebae0af2c620ec0dacb6b73557bec5a51d91c"
+  },
+  "interface_fingerprint": "ed92be460975aebd0c21d740aabf97f909ee93c04ac37943fe26ac117b2f7ed5",
+  "run_directory": "/private/tmp/jd-demo-statechart.icUwwg",
+  "command": "statechart BusinessFlow.tla --config BusinessFlow.cfg --out verified-result",
+  "tla2tools_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "evidence_files": {
+    "BusinessFlow.tla": "80b94ff6acdecbeb309adbc0163ef256a820f941789e3576ff5bd5510b92b3dd",
+    "BusinessFlow.cfg": "4c48ac0c94fcc216e1acaded17ba70386f9b41553a62f5c700ca3591ad119290",
+    "verified-result/report.md": "4bc91390ba52b72c964e7f332ec5a85203419a469fe76bb728151a5839e6ac37",
+    "verified-result/tlc.out": "53f1399fe52d1f83ec70f792481da13b18f9771abd4932d7f38ae05a524b5e65"
+  },
+  "generated_states": 19850,
+  "reachable_distinct_states": 4908,
+  "states_left_on_queue": 0,
+  "checks": [
+    {
+      "property": "TypeOK",
+      "description": "模型使用的任务、会话与同步状态符合取值域",
+      "status": "pass"
+    },
+    {
+      "property": "UniqueSessions",
+      "description": "同一会话只入账一通",
+      "status": "pass"
+    },
+    {
+      "property": "JobIsolation",
+      "description": "两轮通话各自归属",
+      "status": "pass"
+    },
+    {
+      "property": "RetainsConfirmedResults",
+      "description": "已收到回调或已查询入账的会话持续保留",
+      "status": "pass"
+    },
+    {
+      "property": "MostRecentAttempt",
+      "description": "最近结果保持已收到的最新拨打",
+      "status": "pass"
+    },
+    {
+      "property": "SuccessfulSyncComplete",
+      "description": "读完模拟空页时首轮两通均已入账",
+      "status": "pass"
+    }
+  ],
+  "counterexamples": []
+}

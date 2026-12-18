@@ -1,0 +1,574 @@
+{
+  "name": "外呼任务明细数据滚动查询",
+  "url": "/api/voice_call/job_rollingGetJobDetails",
+  "method": [
+    "POST"
+  ],
+  "contentType": "JsonObject",
+  "summary": {
+    "contentType": "RICH_TEXT",
+    "desc": "<p>滚动查询指定任务ID的执行明细数据，最大单次滚动100条。本接口主要用 作回调明细的补充。<br/>TPS：100</p>"
+  },
+  "header": [],
+  "reqParam": [
+    {
+      "name": "caller",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，开发者账号",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "sign",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，签名",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，受开发者账号管理的操作租户数据的租户id",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "params",
+      "type": "string",
+      "required": true,
+      "example": "",
+      "desc": "业务参数",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "botId",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "应用/机器人id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "jobId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "任务id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "statusList",
+          "type": "array",
+          "required": false,
+          "example": null,
+          "desc": "已呼数据通话状态，在\nnoOutbound为false时生效",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "phones",
+          "type": "array",
+          "required": false,
+          "example": null,
+          "desc": "查询指定外呼电话号码明细，如果使用了号码加密，查询时需要传入加密后的字符串",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "noOutbound",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "true查询未呼数据，false查询已\n呼数据，默认false",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "startIndex",
+          "type": "long",
+          "required": false,
+          "example": null,
+          "desc": "查询起点，默认0\n",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": null,
+          "desc": "单次滚动查询数量，最大100",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    }
+  ],
+  "respParam": [
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "返回报文状态“10000”表示成功，\n其它为失败",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "data",
+      "type": "object",
+      "required": false,
+      "example": "",
+      "desc": "查询结果",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "botId",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "应用/机器人id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "contextId",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "任务话术id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "nextStartIndex",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "下一次查询id起点，作为下次滚动查询的startIndex",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "jobDetails",
+          "type": "array",
+          "required": false,
+          "example": "",
+          "desc": "明细信息集合",
+          "sort": null,
+          "children": [
+            {
+              "userPin": null,
+              "name": "tenantId",
+              "type": "long",
+              "required": true,
+              "example": null,
+              "desc": "租户id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "botId",
+              "type": "long",
+              "required": true,
+              "example": null,
+              "desc": "机器人id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "jobId",
+              "type": "integer",
+              "required": true,
+              "example": null,
+              "desc": "任务ID",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "execStatus",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "话单执行状态，枚举：\n    READY(\"ready\",\"待呼叫\"),\n    WAITING(\"waiting\",\"队列中\"),\n    RUNNING(\"running\",\"执行中\"),\n    FINISHED(\"finished\",\"已完成\"),\n    FAILED(\"failed\", \"失败\"),\n    TIMEOUT(\"timeout\", \"超时\"),\n    REDIAL(\"redial\", \"重拨\");",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "customerName",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "客户信息",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "customerPhone",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "客户电话号码，如果上传号码已加密，此处将输出密文",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "customerVariables",
+              "type": "object",
+              "required": false,
+              "example": null,
+              "desc": "客户变量，如果未设置则为空",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "customerPhoneStatus",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "客户电话拨打状态枚举，枚举值见电话系统状态枚举列表",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "duration",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "通话时长（秒）",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "chatTurnCount",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "对话轮次\n",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "beginTime",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "会话拨打时间。重播的第一次拨打也会触发回调；若进行重播，取最后一次外呼作为最终外呼即可。\n",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "endTime",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "会话挂断时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "hangupNode",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "挂断节点",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "sessionId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "该会话的唯一标示",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "redialTimes",
+              "type": "integer",
+              "required": true,
+              "example": null,
+              "desc": "重拨次数，未重拨则为0",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "latestCallTime",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "最近的通话时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "intentLabels",
+              "type": "array",
+              "required": false,
+              "example": "",
+              "desc": "意图标签列表，如果对话未命中任何意向标签或答案标签则未空",
+              "sort": null,
+              "children": [
+                {
+                  "userPin": null,
+                  "name": "intentName",
+                  "type": "string",
+                  "required": true,
+                  "example": null,
+                  "desc": "意向标签名称",
+                  "sort": null,
+                  "children": null,
+                  "cobj": false
+                },
+                {
+                  "userPin": null,
+                  "name": "intentType",
+                  "type": "string",
+                  "required": true,
+                  "example": null,
+                  "desc": "意向标签类型\nComponent：规则标签 Normal：答案标签",
+                  "sort": null,
+                  "children": null,
+                  "cobj": false
+                },
+                {
+                  "userPin": null,
+                  "name": "uniqueString",
+                  "type": "string",
+                  "required": false,
+                  "example": null,
+                  "desc": "意向标签名称+类型聚合字段",
+                  "sort": null,
+                  "children": null,
+                  "cobj": false
+                }
+              ],
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "triggeredKnowledge",
+              "type": "array",
+              "required": false,
+              "example": null,
+              "desc": "触发的知识点，未触发则为空",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "turnedManual",
+              "type": "boolean",
+              "required": true,
+              "example": null,
+              "desc": "是否转人工",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "chatText",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "通话明细，本字段默认不返回，如果需要，请联系言犀平台运营进行配置",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "audioPath",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "录音地址，本字段默认不返回，如果需要，请联系言犀平台运营进行配置",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            }
+          ],
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "返回结果描述信息",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "业务处理状态：\n1:业务处理成功， 0:业务处理失败",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    }
+  ],
+  "statusCode": [
+    {
+      "code": "D001",
+      "desc": "参数类型错误，message会提示具体的错误原因；\n错误提示信息示范：\n请求参数中的botId为空 \n请求参数中的botId必须为大于零的正整数 \n查询请求上下文中没有获取到租户信息 \n请求参数中的jobId不能为空"
+    },
+    {
+      "code": "D002",
+      "desc": "业务异常，message会给出具体的错误信息\n错误提示信息示范：\n业务异常"
+    },
+    {
+      "code": "D003",
+      "desc": "未知异常"
+    }
+  ],
+  "source": {
+    "title": "外呼任务明细数据滚动查询",
+    "url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/616a50d2b08ef7e7",
+    "data_url": "https://open-doc-yanxi-aicall.jd.com/api/doc/interface/616a50d2b08ef7e7",
+    "bytes": 12350,
+    "response_sha256": "6768c450630b54fb189bbfead938b81b921ad94f249bf5d575a523b09fef07db",
+    "published_timestamps": {
+      "createTime": "2023-07-06T09:58:19.000+00:00",
+      "modifyTime": "2023-07-06T09:58:19.000+00:00"
+    }
+  },
+  "exampleShapes": {
+    "request": {
+      "sign": "str",
+      "params": "str",
+      "caller": "str",
+      "tenantId": "int"
+    },
+    "success": {
+      "code": "str",
+      "data": {
+        "contextId": "int",
+        "nextStartIndex": "int",
+        "botId": "int",
+        "jobDetails": [
+          {
+            "execStatus": "str",
+            "redialTimes": "int",
+            "intentLabels": [
+              {
+                "uniqueString": "str",
+                "intentType": "str",
+                "intentName": "str"
+              }
+            ],
+            "sessionId": "str",
+            "customerVariables": {
+              "reason": "str",
+              "courierErp": "str",
+              "orderCount": "str",
+              "siteId": "str",
+              "orderNum": "str",
+              "startTime": "str",
+              "state": "str"
+            },
+            "customerName": "str",
+            "duration": "str",
+            "jobId": "int",
+            "customerPhone": "str",
+            "hangupNode": "str",
+            "chatTurnCount": "str",
+            "beginTime": "str",
+            "customerPhoneStatus": "str",
+            "endTime": "str"
+          }
+        ]
+      },
+      "state": "int",
+      "message": "str"
+    },
+    "failure": {
+      "code": "str",
+      "state": "int",
+      "message": "str"
+    }
+  },
+  "examplePublicResponseCodes": {
+    "success": "10000"
+  },
+  "embeddedRequestParamsExampleShape": {
+    "userPin": "str",
+    "jobId": "int",
+    "botId": "int"
+  }
+}

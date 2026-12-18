@@ -1,0 +1,172 @@
+{
+  "toolVersion": "2026-08-12-loop-integrity-v4",
+  "createdAt": "2026-09-03T16:16:58",
+  "gate": "final",
+  "files": [
+    {
+      "path": "annotations/annotations.js",
+      "sha256": "2fb4eed095d572067a8faa126b1fe1fe9cfe22e74c8d7d043511e7c975cf5398",
+      "mtime": "2026-09-03T16:15:31"
+    },
+    {
+      "path": "assets/css/app.css",
+      "sha256": "a5d05af49c06ddf720f97eff41ba15e1c2fabd2030529a615ae28af9c79587b6",
+      "mtime": "2026-09-02T16:54:49"
+    },
+    {
+      "path": "assets/css/global.css",
+      "sha256": "a7b1e5f265b1793d167d1263e7d69408373ae5e59099f2abe34797a3a4ac235e",
+      "mtime": "2026-08-19T15:50:33"
+    },
+    {
+      "path": "docs/interaction.html",
+      "sha256": "c296439e307ebee41e185eca8f4ae6440160033e6d568b2f5611578fd19d3146",
+      "mtime": "2026-09-03T16:14:05"
+    },
+    {
+      "path": "docs/功能说明文档.html",
+      "sha256": "89237c0868dd0c19a5e2117a158afd46f578d96c071ce302330adfe333097653",
+      "mtime": "2026-09-03T16:08:31"
+    },
+    {
+      "path": "docs/计算逻辑.html",
+      "sha256": "d2066b4ea0630bcac861e539e5cc6b21e9353c0d6a2074ab7c6c34367dd16e73",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "flowcharts/index.html",
+      "sha256": "a563e5b85eedbddf60905e5b097e89033231fe6f5721e237b8698ad127f833dc",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "flowcharts/processon-links.txt",
+      "sha256": "9d2fa46810760cd0026d97775f5662f554db0307428ee666e682c0c8f36daf74",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "index.html",
+      "sha256": "85e93bcbf5b44ce54773c758e641f029be2679d8e4c0842061cb7ec4578f7160",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "js/app.js",
+      "sha256": "5feda993a701b83626e0280a44fa6fa38ffa074d7a189ae7c4fef1f4c68ee2dc",
+      "mtime": "2026-08-20T16:21:18"
+    },
+    {
+      "path": "js/common.js",
+      "sha256": "a95733d7bc6aeb4d97e18875433cfded72fa76d9a1e89493001ee8124fff376c",
+      "mtime": "2026-08-19T14:06:50"
+    },
+    {
+      "path": "js/delivery-nav.js",
+      "sha256": "3a3441f7a8b0e85d16bea83ac6595f776d7661c825e06f0f41227901f8bd5c1b",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "js/nav.js",
+      "sha256": "9a09dbf4c757ad8618a461fffeb76f0f7a8985b2dbfe4414d2a9a68f2ef8a510",
+      "mtime": "2026-08-21T10:11:12"
+    },
+    {
+      "path": "js/pages/home.js",
+      "sha256": "67c3b09d600fc8b756de966088a0b7bca228c8779b9146db19711c58ff6f72b9",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/report-billing.js",
+      "sha256": "ef284f044f7f8a93d6ca70afe5c77f14c207ca47b2a2c98cae444ecbe6844fa2",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/report-call.js",
+      "sha256": "9941cabd7e4337d6f62b41f14743c2cfb1013890e2fc07f1ada459748dc59ad9",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/report-clue.js",
+      "sha256": "99e1c95277172d10522d213519b042aa9581e739e834e74d0bcf5f909364ba3c",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/result-clue.js",
+      "sha256": "c9960077170320c469e733e32f82e67de9577a33f1f4026ba0394665899164a7",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/result-records.js",
+      "sha256": "420cbcad759564789afb5adcea51f97e9744ebefe09b5ee8b0728b134095c386",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/scene-block.js",
+      "sha256": "7d957b1417a56733d26baa2f7538153fc8f729b8b705cb3a61fc305133bebc80",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/scene-list.js",
+      "sha256": "262192e0206ca978e8ff79ac81482f68fe1e7c335e1cf04f1301590683aac7b6",
+      "mtime": "2026-09-03T16:15:31"
+    },
+    {
+      "path": "js/pages/sys-account.js",
+      "sha256": "06c01e6046eea4e6790ddb4cdef8f3805eabcc226b6a1a934d9bc5de6acedd37",
+      "mtime": "2026-08-20T16:08:45"
+    },
+    {
+      "path": "js/pages/sys-scene.js",
+      "sha256": "e37de9675d7e1572cdf714a75ab8599a679f8cad3cdcfa2e1c79ef255234a48d",
+      "mtime": "2026-09-03T15:58:59"
+    },
+    {
+      "path": "js/pages/sys-tags.js",
+      "sha256": "6eb352195dc50af2dae1b627ef179dc98555f79cd8bbcd427cddfd9968217232",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/sys-tenant.js",
+      "sha256": "19ffdd9f09ae4b9b7dfd7e3d9eac5d7f89d2f1852828f80c57ff5668ec429ba2",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "memory/acceptance-map.md",
+      "sha256": "53a677a2fa1ad9254f12013ed1dbd528095904d69416dd833319a2e856e6952e",
+      "mtime": "2026-09-03T16:10:58"
+    },
+    {
+      "path": "memory/annotation-coverage.md",
+      "sha256": "17bcf7505b90d7181b8044053fea6cf59e8993816102fda2192033960c31c4f3",
+      "mtime": "2026-09-03T16:15:31"
+    },
+    {
+      "path": "memory/annotation-prompt.md",
+      "sha256": "02ad19dbe248aa89016ce7ea5060760cca29ae80239731419be2b4f7f063ef94",
+      "mtime": "2026-09-03T16:14:20"
+    },
+    {
+      "path": "memory/execution-steps.md",
+      "sha256": "b7354efe87c0313d4d428e057944ed4bb5b8f650a3b7439f12b939396303cb1f",
+      "mtime": "2026-09-03T16:04:38"
+    },
+    {
+      "path": "memory/field-map.md",
+      "sha256": "6cf88ec68b3a925603346ba2c11db127086d942c1f62e9874c4bf2d93a86e786",
+      "mtime": "2026-09-03T16:02:15"
+    },
+    {
+      "path": "memory/source-materials.md",
+      "sha256": "df219f3c7f267ea1ddfc568f8174ca884a1843a6f00501fa6224f4012a34bb06",
+      "mtime": "2026-09-03T16:02:15"
+    },
+    {
+      "path": "memory/verification-log.md",
+      "sha256": "6877f48146d5685811a3b541998c7cbdf598f11e5620f6f96cd3eeb132f16380",
+      "mtime": "2026-09-03T16:16:50"
+    },
+    {
+      "path": "mock/data.js",
+      "sha256": "1c4f15d12facbc0b257d4a07e6b12d6ffc5ab1843b6c11d745bcbdbe13da0e87",
+      "mtime": "2026-09-02T17:33:10"
+    }
+  ]
+}

@@ -1,0 +1,2010 @@
+{
+  "snapshotVersion": 2,
+  "workflowPolicy": {
+    "planApprovalId": "df83c31131b09163",
+    "approvedDeliverables": {
+      "interactionDoc": false,
+      "annotations": false
+    },
+    "requestedDeliverables": {
+      "interactionDoc": false,
+      "annotations": false
+    },
+    "optionalDeliverableRequests": []
+  },
+  "toolVersion": "2026-10-08-chain-integrity-v3",
+  "createdAt": "2026-12-10T18:19:39",
+  "gate": "final",
+  "files": [
+    {
+      "path": ".clauderules",
+      "sha256": "469900ae5b1be87605285c9d107a31995aa3b9f167c74db293a838af06b5eb9f",
+      "mtime": "2026-10-08T17:52:00"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "4af61af08f5bdb6a521bb67ea9717af30555e54cf01e55ce60b19ccffd2ef827",
+      "mtime": "2026-08-21T08:55:37"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "8aff96665e1c3118218b6a54819193c5f30f203951d80b8578b8cfa959a255a9",
+      "mtime": "2026-12-10T17:34:44"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "20195c93bf38df72820846fc495634466041ff05786793e2135b3bcffee629da",
+      "mtime": "2026-09-10T10:22:22"
+    },
+    {
+      "path": "annotations/annotation-runtime.js",
+      "sha256": "289bea009e6b846df2c127ad63cb59c6e7927bbf2006d9ff89dc94c313e83f61",
+      "mtime": "2026-08-12T17:17:41"
+    },
+    {
+      "path": "annotations/annotation.css",
+      "sha256": "db8ada497e3d15dc379328cba00dd1e2168ad49f3e906c78786978122728bc0a",
+      "mtime": "2026-08-12T17:17:41"
+    },
+    {
+      "path": "annotations/annotations.js",
+      "sha256": "7df94d0c524f36af51f1eb36227d136faf80ddf098d211567bea55459fd884b6",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "assets/css/app.css",
+      "sha256": "957f4e6cb75bfa734d3b987616b37747351d9d14dacb86c069b9f4b793b0e54a",
+      "mtime": "2026-12-10T18:10:53"
+    },
+    {
+      "path": "assets/css/delivery-diagrams.css",
+      "sha256": "13441c07d23e01ed7f1e6b8906db43ff3a0056c1f6f5cf0dd3fb10659e3c7168",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "assets/css/global.css",
+      "sha256": "a7b1e5f265b1793d167d1263e7d69408373ae5e59099f2abe34797a3a4ac235e",
+      "mtime": "2026-08-19T15:50:33"
+    },
+    {
+      "path": "assets/css/version-history.css",
+      "sha256": "5d128357bb4b0750d3fd64a150a736c8704c76617874d4b465c9adc5a42756bd",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "assets/favicon.svg",
+      "sha256": "2320db4751162c31aa15444479adf403575c4e5bb577febfe656197d3b118bf9",
+      "mtime": "2026-08-19T14:18:06"
+    },
+    {
+      "path": "config/nav.json",
+      "sha256": "54f0cae288c20eb095c7ea5ccca82589067a7f74295653304d927b6638e3a237",
+      "mtime": "2026-09-05T09:07:06"
+    },
+    {
+      "path": "config/project.json",
+      "sha256": "1ff431de13805e4eb911bfd763622ce5d35096af4487d8439662d490792f4b51",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "config/requirement-analysis.json",
+      "sha256": "1183c6619ed555e9ca37bf9369fd184905ed0279c83da9c9fdf8969867e183e6",
+      "mtime": "2026-12-10T18:15:30"
+    },
+    {
+      "path": "docs/decisions.md",
+      "sha256": "142bba177a1dd22ab8842a18bafda76693ef300e76f0b239e9c8d7d4cf01018d",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "docs/interaction.html",
+      "sha256": "c055ca97604f7779818e1316c87391e82690f3577646ddc336ab39101ec267ef",
+      "mtime": "2026-12-10T17:33:16"
+    },
+    {
+      "path": "docs/功能说明文档.html",
+      "sha256": "fa5c32ca5d8bdde72dc77e4b539e4c8b189ff7ac4470bf39aa02e98f0a19d32b",
+      "mtime": "2026-09-10T10:22:22"
+    },
+    {
+      "path": "docs/功能说明文档.md",
+      "sha256": "438d626c11c6d4ab1b70f3e2a435d0f2eff7adb2670dcaf3218696aab355d91f",
+      "mtime": "2026-09-10T10:22:22"
+    },
+    {
+      "path": "docs/计算逻辑.html",
+      "sha256": "e314ae3c3157f2a98ffa0858d3a8da3acbe8e8993796117d3beb5eabb7cbe0cf",
+      "mtime": "2026-09-07T14:49:16"
+    },
+    {
+      "path": "flowcharts/business-process.html",
+      "sha256": "ccf0d024af7f5a66d30ba8151de9c0e8a5ed53cedcc09a2ea34fa27af1c78543",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "flowcharts/sequence-interaction.html",
+      "sha256": "8593c6ffa3b3e91a321efdac4708f405c7d6c713f86f46bb830d3c70117cfab8",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "index.html",
+      "sha256": "5a49b70e07ad4a542813784f737bffa21cd68b39ec38cf08026ea5f6a9b37d9a",
+      "mtime": "2026-12-10T18:12:41"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/delivery-manifest.json",
+      "sha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/baseline/business-rules-06e8fdb.md",
+      "sha256": "55c166b663e347750db2f1ad1855231ac986643ae8ae85ae3f08fb6fd0fcc727",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/baseline/legacy-id-catalog.json",
+      "sha256": "622aa6b384064514a426eab294ef3e258e98ed4a7fd73bde4d0b202f5f548a7f",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/baseline/source-materials-06e8fdb.md",
+      "sha256": "28224afa32b9d1b1306a1a97cb802b0bae0ed19458830cf7fbf64d8434480b8b",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/current-prototype-evidence.md",
+      "sha256": "5cbac477235fa0bd0fa61d3c27a07735fa56ed86ca751571c0e5f5c00eb73640",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/g2-confirmation.md",
+      "sha256": "ced6ced53adf200ef4d10302ce27d13eaf3df2870da7fa63fb011534214f1cae",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/glossary.md",
+      "sha256": "77a256ce4cc343ab684149d7fe35aaddcfaea2fd1fb1a86d701670829dcda40c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/review-input.md",
+      "sha256": "7fc54df9edf16c80d25cb7952822937632efd8903fafc71feca62b149b5d68e1",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/source-index.json",
+      "sha256": "01b7cfa2978aeb018a3da378f24635e3bc44a8c4fe472c42fd6d4cb13dafe19f",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/inputs/user-stories.md",
+      "sha256": "2c4a39415c62050bff055b2d2092d978c15bdcb43901249d12f41b88bf7861a0",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/interfaces/interface-index.json",
+      "sha256": "d418549d0f06f29dc26ca2dba02cf7297629c755bc0a18d3367fd0362ee3cecc",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/interfaces/internal-responsibility-review.json",
+      "sha256": "0ca1717ee9b170955c1929f26cc3cdea8a5d9eecc3fa188c8a0967a14c7eab1b",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/memory/business-rules.json",
+      "sha256": "a24b67f50db65e7a9f1c12c53935fdaefad5b0fbda8eab537436df61cba8dc5c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/memory/feature-list.json",
+      "sha256": "6eeaa2768963e260c9e29abcd270f1d856642212fc1e07483992a685cdf93c0c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/memory/normalized-user-stories.json",
+      "sha256": "fa94330313e161b892db136df4f4a6f2579c402331741132699e8fa017f93dc6",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/memory/project-facts.json",
+      "sha256": "06c2cf5f4692ea514bbd548ec0fc559e0b8244b4fcc33b569cee4a49dd2ebe20",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/business-scenario-atlas.html",
+      "sha256": "dad2821ed124d4f4811c79c363f8590ec541ef9a235c8138b9b2cd5c7eeccc41",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/business-scenario-list.md",
+      "sha256": "0c88734b138c82231f31f97ad3ef4134aba2e268cd5d1f1bcaf9d4679facc7cc",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/feature-list.md",
+      "sha256": "c3d24ec21ab90afcbd3ebdea859efafef4cc39273f32f0a30738fd54c6e6c879",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/field-and-page-details.md",
+      "sha256": "5f0bd9261830b965327f040336154bd4857fe9f0616b2c7436fa28d01ea81a01",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/g1-scope-review.md",
+      "sha256": "19136f297f3c53b9794078c42fad290273b9b4de4d2328c0979476de74eeb303",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/g2-business-interface-review.md",
+      "sha256": "428e86145446bf8f97d2502c6f86ec8148b1c492da605a78674bae62c7985a3d",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/g3-final-baseline-review.md",
+      "sha256": "b4317b20233d048cf48f46ed7ac03b6ffe4a906d9d52696151fb0a2b405d9580",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/interaction-sequence-atlas.html",
+      "sha256": "bdb9526b0347d21deb77b00798427c4a8f8a6775eb6075b6b5594e1fdd6a1e95",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/menu-and-page-planning-reference.md",
+      "sha256": "499ee807556a4cd0912f9261e4d3c687b053b3321f0bd19b2725ea252f445da5",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/page-structure-atlas.html",
+      "sha256": "1c30297af9206e6f2cc7f7103a4072ea1f6cb8111673d5876b7e2973b1fdcc5c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "9ce599b6c7d960afeaa5a07fd5e3f6419f5c5f8792c716beaf6f8ca292d30204",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/review-progress.md",
+      "sha256": "7e4787a473eb5c7f4b6c34ba48dcd15667263950f40055f3bfa53ec56e91021e",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "0d91f21d054f2d919a02d5b3c1ee1cd587117e8cb3cd1841e94bd92224631a61",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/user-story-review.md",
+      "sha256": "2958e6f59d70a76702c5ea1478f324ba35ac6ab66c8e254f86257cfc9f825524",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/outputs/verification-evidence.json",
+      "sha256": "812befea05a22e24d0291906cf0c9bcbe9adbd6561357de80c637272fd0f4106",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/planning/page-index.json",
+      "sha256": "e18d70cfca42857bd4f45d597b1b8cd9dca5ee0e017ff7139c3dffb6f0e046c8",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/prototype-handoff.json",
+      "sha256": "cc48a6b31c97d5ad9230f34ff5139b2cb8a1d756f401bad1e3c36c09f77f71cc",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/runtime/open-items.json",
+      "sha256": "50b148a639311dfff2c902382e48607ed23947d28c5171238a5cecc1d8b85998",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/runtime/traceability.json",
+      "sha256": "92e67143febe069d5b27f03aee777420886ce96c691e0110f768e5312c81deb2",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/runtime/verification-report.json",
+      "sha256": "74a5b12433c7592af30dbca3681f3f11f345c5576ef6bdd4b32fe359ac7fc5ae",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-001.json",
+      "sha256": "f71fddc4defbf1b02ce21456264c9a7ce1f3eea3da8b0cde0c6b9f969adf774e",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-002.json",
+      "sha256": "b6338b8ef771334d8af75d21a092ca17c215d4442276f5388781ac5864be996f",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-003.json",
+      "sha256": "6ce6d52653b220a2d89d9328b1fb5985dfef92cc265fe6f67f5d813228d07813",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-004.json",
+      "sha256": "3e8dd2a9f9eaed9f0e2750ff1a7d8689cd8798252b42e9a57b66361ed4886fd8",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-005.json",
+      "sha256": "68d6aa12557786123a0b88324d48455af55499617bd52ab83005777c643a7698",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-006.json",
+      "sha256": "6cd1ab7697e78957b1d26dd78cfe3befd51df26e2e4e4324338a380108f4a9bb",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-007.json",
+      "sha256": "beb5dfb0269a3519b8922edff5ca7553f6ad2706e131c077990bd128ae9ff246",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-008.json",
+      "sha256": "55515015dbc5f0df85b7347f6cd2207b553cb6cfc74253858542ad043880f02a",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-009.json",
+      "sha256": "3d554c45312ac78b521cc37dcfc0117baeca4fdd056dc2eaefd6416222e0d754",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-010.json",
+      "sha256": "1a136c984799a13d6ab3f25729e85359013f9d1716cbacfed8ac92f30b344ac1",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/SC-011.json",
+      "sha256": "115b253ac338a036df2e5f2171489b8e51f4378a0ebf7d34ef1742f7d64f4e22",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/scenarios/scenario-index.json",
+      "sha256": "3cbfa34b000426c021fee5ffac37dda411b5be2f5d7a63322eea05e074a10d61",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-002.json",
+      "sha256": "a4285db7dc3b822606e160ed8eea112865574b506bf1cb4597eb2f739b65f935",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-003.json",
+      "sha256": "7ac57befd25789053690855263950bc7f305e34df5b4a9943b002b9a56d447b4",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-005.json",
+      "sha256": "499b723ba20386882220cbbea3aab8fa864459f5b8d86ea6dc55301d345a2c8c",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-008.json",
+      "sha256": "6aac5477ea24e2bf2d9d7d86eca909ea6bb1ed3f6d9f8f460ac7b5494d105519",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-009.json",
+      "sha256": "3629c57a188e60c6db4eee41bf46ddef1637856cd7e94359f6edd63ef8b62ecd",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-010.json",
+      "sha256": "8d654d3a100ffd2c34e052275d71b7a997a6910f27c3c37a843107df0561ef29",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/SEQ-011.json",
+      "sha256": "ca095144cf7ff278f4251c8bdb83759f817cc1a683a576671f90ca818f4ba865",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---1f8d50570fd1f220/sequences/sequence-index.json",
+      "sha256": "a05b7275f56ade0761a2fe49eb10d701253c8c7f01f71c44a25e04f2eadd53bd",
+      "mtime": "2026-09-07T11:35:03"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/delivery-manifest.json",
+      "sha256": "6cd08ad563d9014183703d552b29941e21caf920bf7989f72c36c9bfec0dd8f8",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/current-prototype-evidence.md",
+      "sha256": "b66ec4f6bb184edd8a809c39fd070095abe080829e23de6a55afafda4d25d583",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/demo-plan.md",
+      "sha256": "e57787ff8c6491099aeb6c041ad7454e8fcb1c297c40435d5538d65598034dff",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/glossary.md",
+      "sha256": "abd7b09c1b97e1a71fb74f898a3b8bf67754a818c6f0c4b582070a767cddaa28",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/任务客户名单追加.json",
+      "sha256": "2b8382bd934ef0f212b01fe638659eb76331a74e73c58e31d3b9c92fa4d7b848",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/任务状态变更回调.html",
+      "sha256": "058e1f7f9cdf4dd201d0d48c97d8532b9bf7a493bb2ebf8cba35adedc487ff66",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/外呼任务列表查询.json",
+      "sha256": "e85b835b0c04c8662c6026d4623ebc7e664a95bf6f93a68400922eca41e9ad8f",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/明细滚动查询.json",
+      "sha256": "6d5713cb24d2b8b306523d0069c3c22a327accd6048ac7843f256954d1ee1e5e",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/结束外呼任务.json",
+      "sha256": "62ef084591c4830447e68a0f6c002a9030984f6341bb4dc310fcd80eb83205a3",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/结果明细回调.html",
+      "sha256": "5d60845d86e94146c20cb980730060c51782928387fac51c01d3cc4cba1e3632",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/interface-documents/通话状态枚举.json",
+      "sha256": "8997f464c07a562ebb3e3041c614c7c909a83d9a4c361771b83ae197dde3cefc",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/source-index.json",
+      "sha256": "e3b412e46f189f1b0f3f9c61fc3ec65d7e338dcdd37e948ac601ecc6a32b910b",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/user-stories.md",
+      "sha256": "2834b562d288c3f795a789afa32c29025cf94c3d178e3c03c139a5350e82ff8d",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/inputs/wiki-context/jd-yanxi-task-and-result-excerpt.md",
+      "sha256": "cf798be04020ecdf33fb1492dbf45f5c137a7b9cd59c6ac791279dac1d893d36",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/interfaces/interface-index.json",
+      "sha256": "b91d214a0c56351308c67601b35359257b38ff53e6f59c0b5974bdff5190da4d",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/memory/business-rules.json",
+      "sha256": "7e3cd10a8d63b4d2ad4ba46b4e87c595cd4cd3a004c97f17ab0bdbd12c632aa5",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/memory/diagram-deliverables.json",
+      "sha256": "f778c8cf0b0d9b4b6c1e5ab3b4e6a94034810c6d955fa1d611701ccea5ca63eb",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/memory/feature-list.json",
+      "sha256": "b56a6e8fbc48c938bdd307c503f539082a16c368785ab59f0db5fe91b40a4fae",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/memory/normalized-user-stories.json",
+      "sha256": "23dd1e18af2d0b58e093e8333caebae0af2c620ec0dacb6b73557bec5a51d91c",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/memory/project-facts.json",
+      "sha256": "75d52a7f5a6c599ff9d5aae8459d931e3298d6bef50db8a51d20629a03a8f362",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/business-scenario-list.md",
+      "sha256": "ec21583c4991899bcc210d7218064e161e7f00795f9959b513f8ae24293e05ac",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/feature-list.md",
+      "sha256": "8642eddd5b2fd0d4c1f38fe826fb18334823781030b1c192a2f73c83a9209025",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/g1-scope-review.md",
+      "sha256": "3dc6d553181ec05f8190a80f750498e07e8f97e4b40a4940ffc94cd033956d22",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/g2-business-interface-review.md",
+      "sha256": "96105eb607490553c352dc19947de042ce88c9fe8809cc677bc36757fcfbe949",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/g3-final-baseline-review.md",
+      "sha256": "22d852a2112b165a2eb3ae22c21fbd72a327c5940ab92f852158df7e05ea20fe",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/menu-and-page-planning-reference.md",
+      "sha256": "d1c3c096e80b84d89bb64f1995a20beaf275d47a4c0ad09f139acc34a47a930c",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/page-structure-atlas.html",
+      "sha256": "20ceba21f784d02729114689362e20c46f3df0b0549fa135599033f2e9a08d0e",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "1e49c4824fa4c6d366fa7945925a2ec143c82eaabc30a39694d3c3620f85592b",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "6790253f6f789add21b7918ace9475c5f13d70f6acac700c3bf10d5b9ae531de",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/planning/page-index.json",
+      "sha256": "08ee2764aa67f24a6c53f8fb78a967bfd460aacfe08da90bfa542ac9c2080c50",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/prototype-handoff.json",
+      "sha256": "8b00d50379dd3001bc6bda95ffd8e96050b823c16865194eb2f0bed034ccc9e0",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/runtime/open-items.json",
+      "sha256": "741546f1801967eb1201771b9a12ad1dcf78e10f37e396744b7e4b3c96829a96",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/runtime/traceability.json",
+      "sha256": "f9ab95b598dae5e0aade5f1e58991f58848de1f52aa5381eb07389afc9bb49b8",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/runtime/verification-report.json",
+      "sha256": "d3fd8ca59c50fc33bf44496195955d5b4a868708727335b1520c9eaac22a100f",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-012.json",
+      "sha256": "efe53c884c845caaa040156eef08954b8958a2ea05ecf35b53336717c1890142",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-013.json",
+      "sha256": "d004a545b9d2d48a07e7ee1826da4e3e63cb665af2b4670ed17c102d3ccfffba",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-014.json",
+      "sha256": "2b8f73cd57aa2ff856937ddeb1779c2726f50720cd1a488b21f04b97501bfc3c",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-015.json",
+      "sha256": "98aceb6d695fcebcb19850eaa2a00cc34fcb0201e91766edad3858d63a95133e",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-016.json",
+      "sha256": "0bfe7eb38e99c3aa841563b9bc5803b16bf5d8dfb6bba1a24edbe33be589b9c1",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/SC-017.json",
+      "sha256": "1c1bdcfc06dc420d880d90b1b2315da478a959c622359dce64ff638f2206d9d4",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/scenarios/scenario-index.json",
+      "sha256": "7b3fce7f1f7fd44069114a5eba77934a8b27ca0ab546510a3eabaa305056d4ec",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/SEQ-012.json",
+      "sha256": "c449eabadae2a5d204d9492f28a4767456d516804f8e392332f8c99a1c625534",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/SEQ-013.json",
+      "sha256": "b4c16faee053af43bed43f7d6ed0e5678c0a66a27929063e3df8bde023e0f50d",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/SEQ-014.json",
+      "sha256": "a162058d54fe00d0e4cf94d0d350debc15bddde47e98a6c8dfc149de813a63a7",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/SEQ-015.json",
+      "sha256": "3ce69a8d4d1eef1719f3c461eb822c8715af196a7b26cef75b36215ff09d80b5",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/SEQ-016.json",
+      "sha256": "fbd291ecbb3ee4c823c895d1b0c6d0543d11eedd8dbe2bca5082e6d600d4a86a",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "inputs/requirement-analysis/ra---51fe15cfddd449ec/sequences/sequence-index.json",
+      "sha256": "2faaa5e2cf29d2efa68aa5fc564ba30f8d0e5e0b01fff2211f2769db8da33501",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "js/app.js",
+      "sha256": "df26d319b46e48c10be8bbc93f778d0dea29294d3ca5f0a9928c20c3ad64fee0",
+      "mtime": "2026-09-07T12:27:45"
+    },
+    {
+      "path": "js/common.js",
+      "sha256": "a95733d7bc6aeb4d97e18875433cfded72fa76d9a1e89493001ee8124fff376c",
+      "mtime": "2026-08-19T14:06:50"
+    },
+    {
+      "path": "js/components/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime": "2026-08-19T15:50:33"
+    },
+    {
+      "path": "js/components/ali-tasks.js",
+      "sha256": "3b9f0738eabaeee1e7ee436aa35355337043ee399db9f2a0588d044c7e43324f",
+      "mtime": "2026-12-03T09:10:34"
+    },
+    {
+      "path": "js/components/jd-yanxi.js",
+      "sha256": "1489e7451099d9df65dd1f6b4276947bb6ab6b997879714c7b4920a3f10f9f55",
+      "mtime": "2026-12-10T18:12:00"
+    },
+    {
+      "path": "js/components/recharge-service.js",
+      "sha256": "644fc7d3449a8d22c2d19b6393be47dccada91a15486264045dbcc0716df2b4b",
+      "mtime": "2026-09-07T12:35:47"
+    },
+    {
+      "path": "js/delivery-nav.js",
+      "sha256": "be2baa5cfd6b0c8dd9c86c843a2948e3132d2c7bf4d27460f48986d28aea2f57",
+      "mtime": "2026-12-10T18:15:30"
+    },
+    {
+      "path": "js/nav.js",
+      "sha256": "2dd50fac4876820c18160a4d3c31e36036e51928de0ad9b40e40c13bf4526443",
+      "mtime": "2026-09-04T20:50:31"
+    },
+    {
+      "path": "js/pages/home.js",
+      "sha256": "57929bc41b4ee02ad031537ea8db2ce88401b530a86868f01c9efe31b04d694a",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "js/pages/report-billing.js",
+      "sha256": "ef284f044f7f8a93d6ca70afe5c77f14c207ca47b2a2c98cae444ecbe6844fa2",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/report-call.js",
+      "sha256": "9941cabd7e4337d6f62b41f14743c2cfb1013890e2fc07f1ada459748dc59ad9",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/report-clue.js",
+      "sha256": "99e1c95277172d10522d213519b042aa9581e739e834e74d0bcf5f909364ba3c",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/result-clue.js",
+      "sha256": "c9960077170320c469e733e32f82e67de9577a33f1f4026ba0394665899164a7",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/result-records.js",
+      "sha256": "ec03e1574349c170167a709943bcd55ceeeffddc5d94c01e86a862f467e1a2d7",
+      "mtime": "2026-12-10T18:12:41"
+    },
+    {
+      "path": "js/pages/scene-block.js",
+      "sha256": "7d957b1417a56733d26baa2f7538153fc8f729b8b705cb3a61fc305133bebc80",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/scene-list.js",
+      "sha256": "69b59c871bad74cb21e53ec8be3b20d437722a037d17690f89ecde409a73fd55",
+      "mtime": "2026-12-10T18:12:41"
+    },
+    {
+      "path": "js/pages/sys-account.js",
+      "sha256": "06c01e6046eea4e6790ddb4cdef8f3805eabcc226b6a1a934d9bc5de6acedd37",
+      "mtime": "2026-08-20T16:08:45"
+    },
+    {
+      "path": "js/pages/sys-scene.js",
+      "sha256": "4ca5066bf91c7411670fc4a9c8ea817fdc9fba3ae903c1f07f71da55c0c55137",
+      "mtime": "2026-12-10T18:03:11"
+    },
+    {
+      "path": "js/pages/sys-tags.js",
+      "sha256": "6eb352195dc50af2dae1b627ef179dc98555f79cd8bbcd427cddfd9968217232",
+      "mtime": "2026-09-02T15:49:54"
+    },
+    {
+      "path": "js/pages/sys-tenant.js",
+      "sha256": "f29d01da38a3d1a378433d239a0eadcf81f695863993dc3df9f8b3dac759ef42",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "js/pages/usage.js",
+      "sha256": "65e60e48acb2e727b227b22a98f84f5c3e3b468e21ddf1db8196109ee55fd72c",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "js/version-nav.js",
+      "sha256": "e5213e6d5f22659a2c09ded2b330dfa5d9bd8297387ec369ed68ec2a382c5117",
+      "mtime": "2026-12-10T17:32:10"
+    },
+    {
+      "path": "memory/acceptance-map.md",
+      "sha256": "1537f70ddd97e00651c39b23b51eff6f887beb55360a60ccfd5e130fcfa22119",
+      "mtime": "2026-12-10T18:16:12"
+    },
+    {
+      "path": "memory/business-rules.md",
+      "sha256": "934d7268d3a7ad96da854773f77f1f2383b7960dfd7e5f34e6bee0fcaad4d02b",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/change-log.md",
+      "sha256": "d6d3615678a026ff57512bd5102f292bbfc7693cae8ab870da0b5300a685525c",
+      "mtime": "2026-12-10T18:16:12"
+    },
+    {
+      "path": "memory/execution-steps.md",
+      "sha256": "810eb33ebba1f290a243a62465be0e6f68ad6e422869751b5dae8820171e8735",
+      "mtime": "2026-12-10T18:01:13"
+    },
+    {
+      "path": "memory/feature-list.md",
+      "sha256": "54f887fa6b77541a6a10cbaceb329940eefee9320bb0b112e8ec403ccd2894d6",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/field-map.md",
+      "sha256": "7d2c55dac0b3dae39fcdcfb4ea10170d569734d2229bb2415f95faaeb4116824",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/open-items.md",
+      "sha256": "efb91b526b6c2380c7ff31c596bac20bd9b4cf5ced2a0bbaea593a731bccfdfa",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/project-startup-plan.md",
+      "sha256": "887916b4f662dbe98a152b37669ce7cab25fe1ed054902c16a893cb8a1c2de60",
+      "mtime": "2026-12-10T17:34:19"
+    },
+    {
+      "path": "memory/project-structure.md",
+      "sha256": "59376cebd38ed41506f0744acf6acd529ae8dcb30631983b4189fe3f13c72e7c",
+      "mtime": "2026-12-10T17:59:32"
+    },
+    {
+      "path": "memory/project.md",
+      "sha256": "cd18393b077bfe30119a2266ef8c1a17662ee562a3881cecae4574e6904c7d4e",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/requirement-analysis-baseline.json",
+      "sha256": "b02ffe72548db2070f019591fc84afa17a8b3bf82d65853d80c64e7dc3349de4",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/requirement-analysis-import.md",
+      "sha256": "cfbe86c81206a6079fc8a3284cd43e2cfe90af75566cd05a1ac129ffe4c077fa",
+      "mtime": "2026-12-10T17:33:17"
+    },
+    {
+      "path": "memory/source-materials.md",
+      "sha256": "60607b9108dc2d26c1b9efc585fda380d6fec7f7e421a39a39f342b9b7e2efe5",
+      "mtime": "2026-12-10T17:58:52"
+    },
+    {
+      "path": "memory/task-plan.md",
+      "sha256": "372c4e2510a75ce8b1d3c6a3d03e5c392dec2da86b2da259ba458b4aa6271cfd",
+      "mtime": "2026-12-10T18:01:13"
+    },
+    {
+      "path": "memory/verification-log.md",
+      "sha256": "140f2f66d71439ce3de7e4142bb92519d609a9b35283cdd7fa24fb1aba5ddeb2",
+      "mtime": "2026-12-10T18:19:38"
+    },
+    {
+      "path": "mock/data.js",
+      "sha256": "51b3c6bbe220a550feff8fb0e85cb3e737af45ad434a735bd6ba0e1f3ad56a04",
+      "mtime": "2026-12-10T18:02:13"
+    },
+    {
+      "path": "mock/jd-yanxi.js",
+      "sha256": "53d041e13341e431737bc195e08c83d7c2cbf88b515594fc089bc276a7e255e8",
+      "mtime": "2026-12-10T18:12:00"
+    },
+    {
+      "path": "related-systems/index.html",
+      "sha256": "ac941b30e6c11c9294c3b0921eaf3fce5454f5124d1caf412b47c023b8f6c177",
+      "mtime": "2026-12-10T18:15:16"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/deliverables/delivery-manifest.json",
+      "sha256": "6cd08ad563d9014183703d552b29941e21caf920bf7989f72c36c9bfec0dd8f8",
+      "mtime": "2026-12-10T17:21:14"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/deliverables/prototype-handoff.json",
+      "sha256": "8b00d50379dd3001bc6bda95ffd8e96050b823c16865194eb2f0bed034ccc9e0",
+      "mtime": "2026-12-10T17:21:14"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/deliverables/智能外呼中台京东言犀演示-prototype-input-v0.4.0-20261210-172114-169828.zip",
+      "sha256": "8223f0a96b1997e25556aeda4057585754e6d280cd565c556acb2fd6c6e98ba7",
+      "mtime": "2026-12-10T17:21:14"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/current-prototype-evidence.md",
+      "sha256": "b66ec4f6bb184edd8a809c39fd070095abe080829e23de6a55afafda4d25d583",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/demo-plan.md",
+      "sha256": "e57787ff8c6491099aeb6c041ad7454e8fcb1c297c40435d5538d65598034dff",
+      "mtime": "2026-12-10T15:59:53"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/glossary.md",
+      "sha256": "abd7b09c1b97e1a71fb74f898a3b8bf67754a818c6f0c4b582070a767cddaa28",
+      "mtime": "2026-12-10T15:59:53"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/任务客户名单追加.json",
+      "sha256": "2b8382bd934ef0f212b01fe638659eb76331a74e73c58e31d3b9c92fa4d7b848",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/任务状态变更回调.html",
+      "sha256": "058e1f7f9cdf4dd201d0d48c97d8532b9bf7a493bb2ebf8cba35adedc487ff66",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/外呼任务列表查询.json",
+      "sha256": "e85b835b0c04c8662c6026d4623ebc7e664a95bf6f93a68400922eca41e9ad8f",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/明细滚动查询.json",
+      "sha256": "6d5713cb24d2b8b306523d0069c3c22a327accd6048ac7843f256954d1ee1e5e",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/结束外呼任务.json",
+      "sha256": "62ef084591c4830447e68a0f6c002a9030984f6341bb4dc310fcd80eb83205a3",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/结果明细回调.html",
+      "sha256": "5d60845d86e94146c20cb980730060c51782928387fac51c01d3cc4cba1e3632",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/interface-documents/通话状态枚举.json",
+      "sha256": "8997f464c07a562ebb3e3041c614c7c909a83d9a4c361771b83ae197dde3cefc",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/source-index.json",
+      "sha256": "e3b412e46f189f1b0f3f9c61fc3ec65d7e338dcdd37e948ac601ecc6a32b910b",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/user-stories.md",
+      "sha256": "2834b562d288c3f795a789afa32c29025cf94c3d178e3c03c139a5350e82ff8d",
+      "mtime": "2026-12-10T15:59:53"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/inputs/wiki-context/jd-yanxi-task-and-result-excerpt.md",
+      "sha256": "cf798be04020ecdf33fb1492dbf45f5c137a7b9cd59c6ac791279dac1d893d36",
+      "mtime": "2026-12-10T16:00:37"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/interfaces/interface-index.json",
+      "sha256": "b91d214a0c56351308c67601b35359257b38ff53e6f59c0b5974bdff5190da4d",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/memory/business-rules.json",
+      "sha256": "7e3cd10a8d63b4d2ad4ba46b4e87c595cd4cd3a004c97f17ab0bdbd12c632aa5",
+      "mtime": "2026-12-10T16:50:32"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/memory/diagram-deliverables.json",
+      "sha256": "f778c8cf0b0d9b4b6c1e5ab3b4e6a94034810c6d955fa1d611701ccea5ca63eb",
+      "mtime": "2026-11-03T15:39:01"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/memory/feature-list.json",
+      "sha256": "b56a6e8fbc48c938bdd307c503f539082a16c368785ab59f0db5fe91b40a4fae",
+      "mtime": "2026-12-10T17:07:29"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/memory/normalized-user-stories.json",
+      "sha256": "23dd1e18af2d0b58e093e8333caebae0af2c620ec0dacb6b73557bec5a51d91c",
+      "mtime": "2026-12-10T16:01:57"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/memory/project-facts.json",
+      "sha256": "75d52a7f5a6c599ff9d5aae8459d931e3298d6bef50db8a51d20629a03a8f362",
+      "mtime": "2026-12-10T16:50:32"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/business-scenario-list.md",
+      "sha256": "ec21583c4991899bcc210d7218064e161e7f00795f9959b513f8ae24293e05ac",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/feature-list.md",
+      "sha256": "8642eddd5b2fd0d4c1f38fe826fb18334823781030b1c192a2f73c83a9209025",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/g1-scope-review.md",
+      "sha256": "3dc6d553181ec05f8190a80f750498e07e8f97e4b40a4940ffc94cd033956d22",
+      "mtime": "2026-12-10T16:02:57"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/g2-business-interface-review.md",
+      "sha256": "96105eb607490553c352dc19947de042ce88c9fe8809cc677bc36757fcfbe949",
+      "mtime": "2026-12-10T16:56:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/g3-final-baseline-review.md",
+      "sha256": "22d852a2112b165a2eb3ae22c21fbd72a327c5940ab92f852158df7e05ea20fe",
+      "mtime": "2026-12-10T17:09:44"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/menu-and-page-planning-reference.md",
+      "sha256": "d1c3c096e80b84d89bb64f1995a20beaf275d47a4c0ad09f139acc34a47a930c",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/page-structure-atlas.html",
+      "sha256": "20ceba21f784d02729114689362e20c46f3df0b0549fa135599033f2e9a08d0e",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "1e49c4824fa4c6d366fa7945925a2ec143c82eaabc30a39694d3c3620f85592b",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "6790253f6f789add21b7918ace9475c5f13d70f6acac700c3bf10d5b9ae531de",
+      "mtime": "2026-12-10T17:08:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/planning/page-index.json",
+      "sha256": "08ee2764aa67f24a6c53f8fb78a967bfd460aacfe08da90bfa542ac9c2080c50",
+      "mtime": "2026-12-10T17:07:29"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/feature-candidates.md",
+      "sha256": "a65f8d978f2ea3f1b46ac304b9456a7854ca12b1687a734b9e73262dd4a33767",
+      "mtime": "2026-12-10T16:56:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/g1-scope-check.json",
+      "sha256": "904fa9a3d19eecd50c0b7567c63a5ed09c64b8293b7941438fd070b82a731b7a",
+      "mtime": "2026-12-10T16:03:24"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/loop-state.json",
+      "sha256": "103d111b1669b3527a17f8cb6048592acdfb8ac3346542ce46f0a11191e31493",
+      "mtime": "2026-12-10T17:21:58"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/open-items.json",
+      "sha256": "741546f1801967eb1201771b9a12ad1dcf78e10f37e396744b7e4b3c96829a96",
+      "mtime": "2026-12-10T17:01:18"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s3-flow-check.json",
+      "sha256": "0e01139cc9191817458788e9527a4e1c28e18802bca98ea2a1259d7da35077a6",
+      "mtime": "2026-12-10T16:52:25"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s4-interface-check.json",
+      "sha256": "8cda7b17872ae7d0e928bf4551e68ac648762fafa26af73ba9f99a7778a5ff90",
+      "mtime": "2026-12-10T16:58:27"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s5-sequence-check.json",
+      "sha256": "d468c44dfe7bf47ded2e1da7afbc5fa8dc47185610f571d1e325f3f02b166a5e",
+      "mtime": "2026-12-10T17:04:23"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s6-page-check.json",
+      "sha256": "7a2d55f2a440742666d4b24db3762b4a5fef0a944ecbeb4d8b7d2eff26f885a5",
+      "mtime": "2026-12-10T17:05:56"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s7-function-review.json",
+      "sha256": "61e465e1daaa88954a9f2c591d62d99eddf1e4dbac941c9ce8c83b122b4e3880",
+      "mtime": "2026-12-10T17:08:05"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/s8-global-review.json",
+      "sha256": "f816ded06da711d43eacce25c894259f4c8c045767f9cfe1062e6619ad8fe1ff",
+      "mtime": "2026-12-10T17:10:10"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/statechart-evidence.json",
+      "sha256": "4c80d870ae297a80b12cc64b07788c1a537c622247cc1cff2482d3dd9d05fc47",
+      "mtime": "2026-12-10T17:04:23"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/traceability.json",
+      "sha256": "f9ab95b598dae5e0aade5f1e58991f58848de1f52aa5381eb07389afc9bb49b8",
+      "mtime": "2026-12-10T17:08:16"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/runtime/verification-report.json",
+      "sha256": "d3fd8ca59c50fc33bf44496195955d5b4a868708727335b1520c9eaac22a100f",
+      "mtime": "2026-12-10T17:10:10"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-012.json",
+      "sha256": "efe53c884c845caaa040156eef08954b8958a2ea05ecf35b53336717c1890142",
+      "mtime": "2026-12-10T16:52:08"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-013.json",
+      "sha256": "d004a545b9d2d48a07e7ee1826da4e3e63cb665af2b4670ed17c102d3ccfffba",
+      "mtime": "2026-12-10T16:52:08"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-014.json",
+      "sha256": "2b8f73cd57aa2ff856937ddeb1779c2726f50720cd1a488b21f04b97501bfc3c",
+      "mtime": "2026-12-10T16:51:55"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-015.json",
+      "sha256": "98aceb6d695fcebcb19850eaa2a00cc34fcb0201e91766edad3858d63a95133e",
+      "mtime": "2026-12-10T16:51:55"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-016.json",
+      "sha256": "0bfe7eb38e99c3aa841563b9bc5803b16bf5d8dfb6bba1a24edbe33be589b9c1",
+      "mtime": "2026-12-10T16:51:55"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/SC-017.json",
+      "sha256": "1c1bdcfc06dc420d880d90b1b2315da478a959c622359dce64ff638f2206d9d4",
+      "mtime": "2026-12-10T16:51:55"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/scenarios/scenario-index.json",
+      "sha256": "7b3fce7f1f7fd44069114a5eba77934a8b27ca0ab546510a3eabaa305056d4ec",
+      "mtime": "2026-12-10T16:02:57"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/SEQ-012.json",
+      "sha256": "c449eabadae2a5d204d9492f28a4767456d516804f8e392332f8c99a1c625534",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/SEQ-013.json",
+      "sha256": "b4c16faee053af43bed43f7d6ed0e5678c0a66a27929063e3df8bde023e0f50d",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/SEQ-014.json",
+      "sha256": "a162058d54fe00d0e4cf94d0d350debc15bddde47e98a6c8dfc149de813a63a7",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/SEQ-015.json",
+      "sha256": "3ce69a8d4d1eef1719f3c461eb822c8715af196a7b26cef75b36215ff09d80b5",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/SEQ-016.json",
+      "sha256": "fbd291ecbb3ee4c823c895d1b0c6d0543d11eedd8dbe2bca5082e6d600d4a86a",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/jd-yanxi-demo-20261210/sequences/sequence-index.json",
+      "sha256": "2faaa5e2cf29d2efa68aa5fc564ba30f8d0e5e0b01fff2211f2769db8da33501",
+      "mtime": "2026-12-10T17:02:26"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/deliverables/delivery-manifest.json",
+      "sha256": "7127f25bbc9fd379ba241db2c9431de7e5e1de307bb0c16112e2e5882c176f3e",
+      "mtime": "2026-09-04T18:31:44"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/deliverables/智能外呼中台充值功能迭代-prototype-input-v0.1.0-20260904-183144.zip",
+      "sha256": "979115f60d5a58879efd2d3c5e0cad294fa8f65be7af8b664afa59ff75ebb346",
+      "mtime": "2026-09-04T18:31:44"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/attachments/recharge-pricing-rules-20260904.png",
+      "sha256": "65da92d29ae6ed059dab3957879f4357119d75f00c3aae1230bfb18f9879f97e",
+      "mtime": "2026-09-04T15:31:07"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/current-feature-baseline.md",
+      "sha256": "78c33ec83501a5f1364d0392dd0a1a3f90ed88cfd6e7f21eed1036bf31cad5f4",
+      "mtime": "2026-09-04T15:27:42"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/glossary.md",
+      "sha256": "89801f8b75bc97cc47e52416b8f31c77b5aef97c92d04370b1d3bb1b3130795f",
+      "mtime": "2026-09-04T16:47:03"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/inputs/user-stories.md",
+      "sha256": "1f10d286ab3070d62e646ee36574a08b23c5dd10e948b351947d231a2e26573b",
+      "mtime": "2026-09-04T16:47:03"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/interfaces/interface-index.json",
+      "sha256": "e50a7aa21d2c1c08a450c199b261516713352a8deb0964ce2327f5211516f9f0",
+      "mtime": "2026-09-04T17:12:29"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/business-rules.json",
+      "sha256": "22c8d30b9b4494fe1fde8e59fc3014cbfe6fd7169a0b7322da60ceb17113073c",
+      "mtime": "2026-09-04T17:28:32"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/normalized-user-stories.json",
+      "sha256": "1e0984de67566efd7c71112770caa4a0098e25dd63ecbe22bc53ba57f64e2d98",
+      "mtime": "2026-09-04T16:47:03"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/memory/project-facts.json",
+      "sha256": "a5621762b7fcc3e30b1b307c5bb0b7dbf35190b4523e6862fdc168df3b83b8ab",
+      "mtime": "2026-09-04T17:28:32"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/business-scenario-atlas.html",
+      "sha256": "a32458abff277a6a089aeef4c64c00fdfd0ff906971c5e9e247c454a264332d3",
+      "mtime": "2026-09-07T11:33:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/business-scenario-list.md",
+      "sha256": "c242f0a31d93136a5dffe5b90878082c9422ed275fa1af6fe551ff8fa40f080d",
+      "mtime": "2026-09-04T18:30:43"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/interaction-sequence-atlas.html",
+      "sha256": "ae401859cfd634e21369807ea343712107c034dcaaf05ae6f6ab636915944575",
+      "mtime": "2026-09-07T11:33:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/menu-and-page-planning-reference.md",
+      "sha256": "f206a47c3a9df9c880cbf1b6b94949e62b6ac8a3e9ffb1f791fffd738c66106e",
+      "mtime": "2026-09-04T18:30:43"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "9a6415478309569ae1f3ba1360177f311e3990097ceb9847ba92288ed10f159e",
+      "mtime": "2026-09-04T18:30:43"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "968aa90bf97f34b23bd5049d35ae4c9634aa2660b424eb9becb559affff37a6a",
+      "mtime": "2026-09-04T18:30:43"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/planning/page-index.json",
+      "sha256": "f0ff86c6b317db34b80620dd3988c4c552bce856b3d13d3c9168749f48fc9775",
+      "mtime": "2026-09-04T17:29:23"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/change-impact.json",
+      "sha256": "c1d5caee09fbbd99551d63a8cc46b63c1f7ac636e933f1e79da9d8affbdcb491",
+      "mtime": "2026-09-04T18:25:25"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/loop-state.json",
+      "sha256": "d013edd7be120e8408bf4920e0b9b9665dfc04de9be27118c85a30cd75b8f17e",
+      "mtime": "2026-09-04T18:32:00"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/open-items.json",
+      "sha256": "6f51cf2be0fed1aefdd467d2bfb117454c13531552c82580a276167aef2a6b8f",
+      "mtime": "2026-09-04T17:30:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/traceability.json",
+      "sha256": "f8c372761bf94bb393b3101f99de3c926bc232d2463f4d825b18901564f05be9",
+      "mtime": "2026-09-04T18:30:37"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/runtime/verification-report.json",
+      "sha256": "cfb9a7dddf4cf32f21087d6844aceea45233e3fc592d29fa453b60ee43b00663",
+      "mtime": "2026-09-04T18:30:56"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-001.json",
+      "sha256": "d770c3a2e2d64f8e21f140a034eb2792f4aa4dcace9783fba9764c0d9b419fbe",
+      "mtime": "2026-09-04T17:04:54"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-002.json",
+      "sha256": "7723861bafc579fe23db7b0252913fa200b4783e3e74136a22b99026db6fc77e",
+      "mtime": "2026-09-04T17:06:14"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-003.json",
+      "sha256": "33b54af028f37243f5f84d02e5c4a485171721107c3cecffc4d97326f91c895e",
+      "mtime": "2026-09-04T18:26:42"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-004.json",
+      "sha256": "d72d67ad7658bf5b2d8ed6316f086a41a4bf81765814caba845cee469a3178f7",
+      "mtime": "2026-09-04T18:26:42"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-005.json",
+      "sha256": "1c0c9a20362918670776274f8c00fdcf7e63a20df46fd4de36b6a322d14ddc3a",
+      "mtime": "2026-09-04T17:21:48"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-006.json",
+      "sha256": "373bab294287a0dd47db1a2665a21beac546e1ce52a0256d7e2e8b8200eb0347",
+      "mtime": "2026-09-04T16:39:39"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-007.json",
+      "sha256": "a2e1b55c643d05470dc78be8403bdb3e65d2f249663072f1383d19cad1119e8a",
+      "mtime": "2026-09-04T16:39:39"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-008.json",
+      "sha256": "43891add5c806806a16194a4227992dba25c4cf9a5b6fad011b3f95917fb9b6a",
+      "mtime": "2026-09-04T18:26:42"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/SC-009.json",
+      "sha256": "4564178c915628e23468f6fb59176f1ba6e5610486b1eb7840ce83c28bb764f6",
+      "mtime": "2026-09-04T17:21:48"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/scenarios/scenario-index.json",
+      "sha256": "a7776a01a30e50df8a644f074f8ba5ece6f8727599110b8fea354490104d22a2",
+      "mtime": "2026-09-04T17:09:26"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-001.json",
+      "sha256": "51660371a1186a9c00b61f100065fe1f4db05dbdb859e068ba815c4267985cb9",
+      "mtime": "2026-09-04T16:24:11"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-002.json",
+      "sha256": "1746544a70fd29b80ec823bf7470d390f4a0916b1d9efade29eb6b3cc3aef6a3",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-003.json",
+      "sha256": "056b335449eb7bfa78819e9bff88305950b1de7754790a8ea58705d5e1918fe9",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-004.json",
+      "sha256": "cec12221fb19c62f341e37515f891a9340abcf6d0adcd0259fed3a27138bd22d",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-005.json",
+      "sha256": "377e9048913054b1ac0c75c281481a41df5c33459af7404286e2e874d529c918",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-008.json",
+      "sha256": "b41ffeb00c7409a18579fe77e48b2b38d1920636e01da19d5d67de63b43d3a13",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/SEQ-009.json",
+      "sha256": "e85058fad91debb5a267c17b9e82114b1384a5d83fe865bb77cc570bcb22521a",
+      "mtime": "2026-09-04T17:11:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-iteration/sequences/sequence-index.json",
+      "sha256": "71d3c9b68930b5ffb3fb6e9935edc2067d4334842fc93ddbda30e2d891be7516",
+      "mtime": "2026-09-04T16:24:11"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/deliverables/delivery-manifest.json",
+      "sha256": "51fad4b83329d202ea0b853ec0c7d99262bd60df8ba96da3861b37ccc36d1e3c",
+      "mtime": "2026-09-07T11:28:23"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/deliverables/prototype-handoff.json",
+      "sha256": "cc48a6b31c97d5ad9230f34ff5139b2cb8a1d756f401bad1e3c36c09f77f71cc",
+      "mtime": "2026-09-07T11:28:23"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/deliverables/智能外呼充值业务评审调整-prototype-input-v0.2.0-20260907-112823.zip",
+      "sha256": "1371df8193805f969ec2f655d823274e2a66f7897d8a26cdcfd7e894272bfead",
+      "mtime": "2026-09-07T11:28:23"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/baseline/business-rules-06e8fdb.md",
+      "sha256": "55c166b663e347750db2f1ad1855231ac986643ae8ae85ae3f08fb6fd0fcc727",
+      "mtime": "2026-09-07T10:16:57"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/baseline/legacy-id-catalog.json",
+      "sha256": "622aa6b384064514a426eab294ef3e258e98ed4a7fd73bde4d0b202f5f548a7f",
+      "mtime": "2026-09-07T10:16:57"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/baseline/source-materials-06e8fdb.md",
+      "sha256": "28224afa32b9d1b1306a1a97cb802b0bae0ed19458830cf7fbf64d8434480b8b",
+      "mtime": "2026-09-07T10:16:57"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/current-prototype-evidence.md",
+      "sha256": "5cbac477235fa0bd0fa61d3c27a07735fa56ed86ca751571c0e5f5c00eb73640",
+      "mtime": "2026-09-07T10:16:57"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/g2-confirmation.md",
+      "sha256": "ced6ced53adf200ef4d10302ce27d13eaf3df2870da7fa63fb011534214f1cae",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/glossary.md",
+      "sha256": "77a256ce4cc343ab684149d7fe35aaddcfaea2fd1fb1a86d701670829dcda40c",
+      "mtime": "2026-09-07T10:24:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/review-input.md",
+      "sha256": "7fc54df9edf16c80d25cb7952822937632efd8903fafc71feca62b149b5d68e1",
+      "mtime": "2026-09-07T10:24:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/source-index.json",
+      "sha256": "01b7cfa2978aeb018a3da378f24635e3bc44a8c4fe472c42fd6d4cb13dafe19f",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/inputs/user-stories.md",
+      "sha256": "2c4a39415c62050bff055b2d2092d978c15bdcb43901249d12f41b88bf7861a0",
+      "mtime": "2026-09-07T10:24:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/interfaces/interface-index.json",
+      "sha256": "d418549d0f06f29dc26ca2dba02cf7297629c755bc0a18d3367fd0362ee3cecc",
+      "mtime": "2026-09-07T10:51:42"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/interfaces/internal-responsibility-review.json",
+      "sha256": "0ca1717ee9b170955c1929f26cc3cdea8a5d9eecc3fa188c8a0967a14c7eab1b",
+      "mtime": "2026-09-07T10:59:09"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/memory/business-rules.json",
+      "sha256": "a24b67f50db65e7a9f1c12c53935fdaefad5b0fbda8eab537436df61cba8dc5c",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/memory/feature-list.json",
+      "sha256": "6eeaa2768963e260c9e29abcd270f1d856642212fc1e07483992a685cdf93c0c",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/memory/normalized-user-stories.json",
+      "sha256": "fa94330313e161b892db136df4f4a6f2579c402331741132699e8fa017f93dc6",
+      "mtime": "2026-09-07T10:24:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/memory/project-facts.json",
+      "sha256": "06c2cf5f4692ea514bbd548ec0fc559e0b8244b4fcc33b569cee4a49dd2ebe20",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/business-scenario-atlas.html",
+      "sha256": "dad2821ed124d4f4811c79c363f8590ec541ef9a235c8138b9b2cd5c7eeccc41",
+      "mtime": "2026-09-07T11:33:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/business-scenario-list.md",
+      "sha256": "0c88734b138c82231f31f97ad3ef4134aba2e268cd5d1f1bcaf9d4679facc7cc",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/feature-list.md",
+      "sha256": "c3d24ec21ab90afcbd3ebdea859efafef4cc39273f32f0a30738fd54c6e6c879",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/field-and-page-details.md",
+      "sha256": "5f0bd9261830b965327f040336154bd4857fe9f0616b2c7436fa28d01ea81a01",
+      "mtime": "2026-09-07T11:12:51"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/g1-scope-review.md",
+      "sha256": "19136f297f3c53b9794078c42fad290273b9b4de4d2328c0979476de74eeb303",
+      "mtime": "2026-09-07T10:25:50"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/g2-business-interface-review.md",
+      "sha256": "428e86145446bf8f97d2502c6f86ec8148b1c492da605a78674bae62c7985a3d",
+      "mtime": "2026-09-07T10:59:09"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/g3-final-baseline-review.md",
+      "sha256": "b4317b20233d048cf48f46ed7ac03b6ffe4a906d9d52696151fb0a2b405d9580",
+      "mtime": "2026-09-07T11:28:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/interaction-sequence-atlas.html",
+      "sha256": "bdb9526b0347d21deb77b00798427c4a8f8a6775eb6075b6b5594e1fdd6a1e95",
+      "mtime": "2026-09-07T11:33:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/menu-and-page-planning-reference.md",
+      "sha256": "499ee807556a4cd0912f9261e4d3c687b053b3321f0bd19b2725ea252f445da5",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/page-structure-atlas.html",
+      "sha256": "1c30297af9206e6f2cc7f7103a4072ea1f6cb8111673d5876b7e2973b1fdcc5c",
+      "mtime": "2026-09-07T11:33:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "9ce599b6c7d960afeaa5a07fd5e3f6419f5c5f8792c716beaf6f8ca292d30204",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/review-progress.md",
+      "sha256": "7e4787a473eb5c7f4b6c34ba48dcd15667263950f40055f3bfa53ec56e91021e",
+      "mtime": "2026-09-07T11:28:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "0d91f21d054f2d919a02d5b3c1ee1cd587117e8cb3cd1841e94bd92224631a61",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/user-story-review.md",
+      "sha256": "2958e6f59d70a76702c5ea1478f324ba35ac6ab66c8e254f86257cfc9f825524",
+      "mtime": "2026-09-07T10:24:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/outputs/verification-evidence.json",
+      "sha256": "812befea05a22e24d0291906cf0c9bcbe9adbd6561357de80c637272fd0f4106",
+      "mtime": "2026-09-07T11:28:07"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/planning/page-index.json",
+      "sha256": "e18d70cfca42857bd4f45d597b1b8cd9dca5ee0e017ff7139c3dffb6f0e046c8",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/business-rule-cases.json",
+      "sha256": "0a16ecfd53b9731b8653350017983ebd8dbcbc2f73213a254bab62bc52969b2f",
+      "mtime": "2026-09-07T11:19:06"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/change-impact.json",
+      "sha256": "c9a970e505bed6fe4e8f556d2c8f24c07179e995f0f2d5d37612f6f866207a9d",
+      "mtime": "2026-09-07T10:56:19"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/g2-review.json",
+      "sha256": "ea685603813ae1bc69e3b4989d47849a29715864c501c7ac30eed84bd2b45ef0",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/global-review-check.json",
+      "sha256": "a13d65e399436ff20e914fc431f35f83b98cd0f698bd1f778cc7c8277096c305",
+      "mtime": "2026-09-07T11:25:20"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/loop-state.json",
+      "sha256": "0f419d7a715a3ae1112ef181f0a68a4ea53009a1e0ca04f74ea28e045f50c8b9",
+      "mtime": "2026-09-07T11:29:15"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/manual-browser-review.json",
+      "sha256": "28b35e5e2a9e8fcd2ba23dca7596bb906830304ace936e441200595989f82bd4",
+      "mtime": "2026-09-07T11:24:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/open-items.json",
+      "sha256": "50b148a639311dfff2c902382e48607ed23947d28c5171238a5cecc1d8b85998",
+      "mtime": "2026-09-07T11:28:07"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/FLOW-004.puml",
+      "sha256": "c2b84af8304f706ba1f8aade8b12e9bb19ecfefd158934bdfcce85ee16f9af2c",
+      "mtime": "2026-09-07T11:17:14"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/FLOW-005.puml",
+      "sha256": "910ece644693e6d38fea7723502143e4239704bc8f6e6c938d60d8326b530a2e",
+      "mtime": "2026-09-07T11:17:14"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/FLOW-006.puml",
+      "sha256": "bc6b88d8072b257bddb92b88c9cdc5ff59a5eb5debaa9c1b5ab98db369686229",
+      "mtime": "2026-09-07T11:17:15"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/FLOW-007.puml",
+      "sha256": "c02019fbc3fcb820a56f0b4da97c96e5293393cf7467c33ac7f3b802313343bd",
+      "mtime": "2026-09-07T11:17:16"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-002.puml",
+      "sha256": "da207296f4908674267c145cdb43ca53e143937e13c086d1412581de82be75d1",
+      "mtime": "2026-09-07T11:17:17"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-003.puml",
+      "sha256": "de22a0ad80c04eec45609963246d3ea5be06c906b4c259f11179c1f12241c1af",
+      "mtime": "2026-09-07T11:17:17"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-005.puml",
+      "sha256": "982f921986b02abef16b45d332a554a3d08a7f505e00e115f69a118a9ef74916",
+      "mtime": "2026-09-07T11:17:18"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-008.puml",
+      "sha256": "df6edcc3141486aad87a0bfb3d204dd6b287c942932eb11ed01ad81089831713",
+      "mtime": "2026-09-07T11:17:19"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-009.puml",
+      "sha256": "587453c7235a0317dca848e824d9c5869a435f13223fd12a99fbfd1a40cdd12c",
+      "mtime": "2026-09-07T11:17:20"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-010.puml",
+      "sha256": "bba7018a0b9a6ef799a96951825e3d725af45870e031ab1d84e2e2237cd4933a",
+      "mtime": "2026-09-07T11:17:21"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SC-011.puml",
+      "sha256": "167c8d9ae21e26ccc3069aeb843640499682a270fc6995c74bdabdff2d7e058a",
+      "mtime": "2026-09-07T11:17:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-002.puml",
+      "sha256": "ea9d1eb159aa29aaf3136909ed8946ba8184a04ed60889390b3ebf90a12bc8aa",
+      "mtime": "2026-09-07T11:17:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-003.puml",
+      "sha256": "0d55445b8954ae32e27f49ad0b8b15cf08ffb6936730e8292065c16dfebb2fff",
+      "mtime": "2026-09-07T11:17:23"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-005.puml",
+      "sha256": "e25517d9b81569e99a1325f9d4ed1c5b65ac76970ccd179c7a11d96e78c5129a",
+      "mtime": "2026-09-07T11:17:24"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-008.puml",
+      "sha256": "688ebba174c9927e840791363a54ba1b60bf5122ae0fbc0d312a71be37e7faf9",
+      "mtime": "2026-09-07T11:17:25"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-009.puml",
+      "sha256": "03b356258b9e2daa0ab2917e2b211e2693f4feeb2f87a2db10596b2e7fcee9ab",
+      "mtime": "2026-09-07T11:17:25"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-010.puml",
+      "sha256": "8cb36ba4ead0523ffa1e11acad411c552ffff94f9c8c9339b561187a979c4422",
+      "mtime": "2026-09-07T11:17:26"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/SEQ-011.puml",
+      "sha256": "5dd2d8ad476ca5b2d96a5d82381b7eeea232e93ba371fa367b525dccbd81d1bd",
+      "mtime": "2026-09-07T11:17:27"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/plantuml/page-structure.puml",
+      "sha256": "5aa2080482b1a32a05cfc6603ff932648ed5e0f0b0934b1e21d58ff0eea14fc9",
+      "mtime": "2026-09-07T11:17:28"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/preservation-baseline.json",
+      "sha256": "a94367b9f98adb04eeb033984fe9c6bb2b2dd962d1ba5fb2a8ad8034ede895d3",
+      "mtime": "2026-09-07T10:16:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s0-s2-check.json",
+      "sha256": "d672ac28e02810bb89e873036b85951e879211d80e8c7758ab3bf6e5ebb74e40",
+      "mtime": "2026-09-07T10:25:50"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s3-flow-check.json",
+      "sha256": "a0a185ff7142bedd686e51736f77619a950adc8ce3534526af0e1bb5cca74c88",
+      "mtime": "2026-09-07T10:49:20"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s3-g2-recheck.json",
+      "sha256": "0c24a9e5ad14d30523f32c2ee5232d6b60fae706efa4a29c5f60a3cc2d759c4a",
+      "mtime": "2026-09-07T10:59:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s4-interface-check.json",
+      "sha256": "45340c8d117f016c7e242ff3b4bc0a0effb1cbbdf3fe03ca3eaf360a98259eb7",
+      "mtime": "2026-09-07T10:53:39"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s5-sequence-check.json",
+      "sha256": "b0d7fade2bc6ffe074ec02fb2c791504904ae1b99f47c1426344eaa771facea8",
+      "mtime": "2026-09-07T11:04:14"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s6-page-check.json",
+      "sha256": "6c82d0c20a88b8f443f393db7c385acfdb6ed5634c0c438f38e3e0e8e6f34f2f",
+      "mtime": "2026-09-07T11:09:12"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s7-baseline-check.json",
+      "sha256": "dbfb6953cb6b0e6535fccc9253cb37bfcc9df9c44e53abcd60d1c5234451cc3c",
+      "mtime": "2026-09-07T11:17:13"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/s9-delivery-check.json",
+      "sha256": "497fa41963b013d549495e751626b1f7cfbacdd16e6864fa2645bbbd2c1879a6",
+      "mtime": "2026-09-07T11:29:15"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/FLOW-004.png",
+      "sha256": "5c7f9a42414d4aacc2e895297b3f4178b952059ed1c1837bf329d8592c313e7e",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/FLOW-005.png",
+      "sha256": "b88e2bc7efcc60f299e4a020314ccb0e95f296e27a68d0cf172c00ce0d0d0562",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/FLOW-006.png",
+      "sha256": "70d0dc804b25b35d30c12885ef51aee8e4fff0cda2d61eb33bc6f7e69193f048",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/FLOW-007.png",
+      "sha256": "dc15c6c1da7bc1160354c97fbb31b8847564b06ade87c127b89e7f4b681bc6f2",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-002.png",
+      "sha256": "a3b353145e95f9817dd8fad9d3895712e35e956d4dfc722b97bcea53355b9ae0",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-003.png",
+      "sha256": "7ad1de202d9d623d20e535ec0aaa238b1213bfa571c5e874bb62d33e9b1746f7",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-005.png",
+      "sha256": "609a20e5c579ddb2ed76f800ec5e179e20447f04493136b246f4a34687ceaf60",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-008.png",
+      "sha256": "3ea21edb902893ecb7b3ce77954f9c93032a83f4f1c9612da21fca933c94b387",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-009.png",
+      "sha256": "f81d7d62cf93112480d966bacf2cad191aa672507cf3febdba4793de6227bc0c",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-010.png",
+      "sha256": "3930d9e2591fd226db34383f8feed4a6c31cc04eb151fba48b912d48b346b380",
+      "mtime": "2026-09-07T11:17:58"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SC-011.png",
+      "sha256": "001b50e1ced3f8c3b48f995dc923a1ae6c795005bc050982f2039079985da9f2",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-002.png",
+      "sha256": "5f5e061d52874cb6a6c18051d9fafd164aa9276b9d3e8aa13346b9ac4f4d0f34",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-003.png",
+      "sha256": "193ece0b07cae7f63c2b7a0945e7f91bc5b10b57a1c8de39ab4aa17e9f2c8a0e",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-005.png",
+      "sha256": "9925efbfa3ddcb92d0533cda4f111bac9984a72157a0b5e911be347bb5cd7611",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-008.png",
+      "sha256": "a9c0080b1da873b2fbdf6a3f4ac7bd4ddf92096b7969e4a33c85061698bbe14e",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-009.png",
+      "sha256": "ab6e737687e3ed415ea54cc4d04c66ea98412d9a29a3543e9dd8431a12a0889c",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-010.png",
+      "sha256": "8493283a16416d2e94015c774a9c970e94a1b8d2520c6c6cf19df6722d9be3fc",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/SEQ-011.png",
+      "sha256": "cb2719cc2d4f8094d08965cea5238916317f349d229333f753293d0028ef669b",
+      "mtime": "2026-09-07T11:17:59"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/static-review/page-structure.png",
+      "sha256": "a902eba9b4f8c6e5b2220007502423038ffba5d766c289e942adfbbf846c15f1",
+      "mtime": "2026-09-07T11:18:00"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/traceability.json",
+      "sha256": "92e67143febe069d5b27f03aee777420886ce96c691e0110f768e5312c81deb2",
+      "mtime": "2026-09-07T11:28:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/runtime/verification-report.json",
+      "sha256": "74a5b12433c7592af30dbca3681f3f11f345c5576ef6bdd4b32fe359ac7fc5ae",
+      "mtime": "2026-09-07T11:28:08"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-001.json",
+      "sha256": "f71fddc4defbf1b02ce21456264c9a7ce1f3eea3da8b0cde0c6b9f969adf774e",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-002.json",
+      "sha256": "b6338b8ef771334d8af75d21a092ca17c215d4442276f5388781ac5864be996f",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-003.json",
+      "sha256": "6ce6d52653b220a2d89d9328b1fb5985dfef92cc265fe6f67f5d813228d07813",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-004.json",
+      "sha256": "3e8dd2a9f9eaed9f0e2750ff1a7d8689cd8798252b42e9a57b66361ed4886fd8",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-005.json",
+      "sha256": "68d6aa12557786123a0b88324d48455af55499617bd52ab83005777c643a7698",
+      "mtime": "2026-09-07T10:47:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-006.json",
+      "sha256": "6cd1ab7697e78957b1d26dd78cfe3befd51df26e2e4e4324338a380108f4a9bb",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-007.json",
+      "sha256": "beb5dfb0269a3519b8922edff5ca7553f6ad2706e131c077990bd128ae9ff246",
+      "mtime": "2026-09-07T11:11:36"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-008.json",
+      "sha256": "55515015dbc5f0df85b7347f6cd2207b553cb6cfc74253858542ad043880f02a",
+      "mtime": "2026-09-07T10:47:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-009.json",
+      "sha256": "3d554c45312ac78b521cc37dcfc0117baeca4fdd056dc2eaefd6416222e0d754",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-010.json",
+      "sha256": "1a136c984799a13d6ab3f25729e85359013f9d1716cbacfed8ac92f30b344ac1",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/SC-011.json",
+      "sha256": "115b253ac338a036df2e5f2171489b8e51f4378a0ebf7d34ef1742f7d64f4e22",
+      "mtime": "2026-09-07T10:47:22"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/scenarios/scenario-index.json",
+      "sha256": "3cbfa34b000426c021fee5ffac37dda411b5be2f5d7a63322eea05e074a10d61",
+      "mtime": "2026-09-07T10:57:52"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-002.json",
+      "sha256": "a4285db7dc3b822606e160ed8eea112865574b506bf1cb4597eb2f739b65f935",
+      "mtime": "2026-09-07T11:03:21"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-003.json",
+      "sha256": "7ac57befd25789053690855263950bc7f305e34df5b4a9943b002b9a56d447b4",
+      "mtime": "2026-09-07T11:03:21"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-005.json",
+      "sha256": "499b723ba20386882220cbbea3aab8fa864459f5b8d86ea6dc55301d345a2c8c",
+      "mtime": "2026-09-07T11:01:32"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-008.json",
+      "sha256": "6aac5477ea24e2bf2d9d7d86eca909ea6bb1ed3f6d9f8f460ac7b5494d105519",
+      "mtime": "2026-09-07T11:01:32"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-009.json",
+      "sha256": "3629c57a188e60c6db4eee41bf46ddef1637856cd7e94359f6edd63ef8b62ecd",
+      "mtime": "2026-09-07T11:03:21"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-010.json",
+      "sha256": "8d654d3a100ffd2c34e052275d71b7a997a6910f27c3c37a843107df0561ef29",
+      "mtime": "2026-09-07T11:03:21"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/SEQ-011.json",
+      "sha256": "ca095144cf7ff278f4251c8bdb83759f817cc1a683a576671f90ca818f4ba865",
+      "mtime": "2026-09-07T11:01:32"
+    },
+    {
+      "path": "requirement-analysis/recharge-review-20260907/sequences/sequence-index.json",
+      "sha256": "a05b7275f56ade0761a2fe49eb10d701253c8c7f01f71c44a25e04f2eadd53bd",
+      "mtime": "2026-09-07T11:01:32"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/inputs/confirmed-change.md",
+      "sha256": "499686f8b4ca4acd329c650004e293b4f836bfc665134cd6eb805c34a8bc4897",
+      "mtime": "2026-09-08T18:22:02"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/inputs/glossary.md",
+      "sha256": "71a27e466a308e9a27baef6cdf55e309eaa09426750559edf46a4085956bd6e7",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/inputs/source-index.json",
+      "sha256": "0a12ec538c8357746dadc64589fb0f9f9fbe9bc012eefac67bd0d29952a5c7f9",
+      "mtime": "2026-09-06T16:25:56"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/inputs/user-stories.md",
+      "sha256": "56f80816cde25406e0a83e1002420b2e7ff6d647223cc9bff1ca76c55386a8e1",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/interfaces/interface-index.json",
+      "sha256": "3bc8de3b022861ca615593beea50db2b95c7865df5a39867baf1937313d77e90",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/memory/business-rules.json",
+      "sha256": "0d54c2977e20690794464a9c2db332e12359ebd52d6ad13ce75dc75a365d80c6",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/memory/feature-list.json",
+      "sha256": "bc079f8f968da0f14e38b494d546e241f850114a32afe7a4f87abc553103ce25",
+      "mtime": "2026-09-08T08:53:22"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/memory/normalized-user-stories.json",
+      "sha256": "33f59f89ace0813bf39380017a92b7de0648fa93b6a94d29ad91c44408bd3adf",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/memory/project-facts.json",
+      "sha256": "1000bcbb3355aad53f698333b8a1c25d6c66d748688a0f36ab4bec6184c4eab1",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/business-scenario-atlas.html",
+      "sha256": "e0809da98fd5170a8333c571bad594d41f454254d1298ccae5b0316375aa8c82",
+      "mtime": "2026-09-04T16:42:44"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/business-scenario-list.md",
+      "sha256": "6a93c88ddb15d42aefdfd7f73bb80bb65f0a105eddfcdda9fae26b65c35b9d4b",
+      "mtime": "2026-09-03T15:07:24"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/feature-list.md",
+      "sha256": "fd6b38eeacf3d5489f296743653f75c6f40a2f7e037e2bdde1606eb9c043378e",
+      "mtime": "2026-09-08T08:53:22"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/interaction-sequence-atlas.html",
+      "sha256": "e51a02bb9ebda17abc6c5abf8c4ba0427e21c465bda8fa2c16c985b380346071",
+      "mtime": "2026-09-06T17:13:50"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/menu-and-page-planning-reference.md",
+      "sha256": "c89451d74fa509e9021064a2dbb50cfa43213f69e39ce8a6a0cccaacc7fb1ae8",
+      "mtime": "2026-09-06T17:13:50"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/page-structure-atlas.html",
+      "sha256": "58a9bd2e2f75039f9ef4e0a160bc715090067f2fe7a562e2569ce49730f40aeb",
+      "mtime": "2026-09-07T15:28:07"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/product-structure-and-business-process-baseline.md",
+      "sha256": "b181636dcfc9d1714d5d9a801717476a39ebc255deca50ae63a5b8b0b11e4254",
+      "mtime": "2026-09-06T17:13:50"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/outputs/system-sequence-interface-verification-matrix.md",
+      "sha256": "0d2ad9428cf0cf18cc7d445d1adaac58b362ac99ec1cb8ca305f4df5f5d1143a",
+      "mtime": "2026-09-06T17:13:50"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/planning/page-index.json",
+      "sha256": "0b9969ec12602358c6fa26e48a1ff084ac35064fb26f60969d1b4c5bde6a0bb2",
+      "mtime": "2026-09-05T11:20:59"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/runtime/loop-state.json",
+      "sha256": "6934883ed9ba0f976c005a172c88b51ce40ac0a50f11ee7ee41ed235afd76392",
+      "mtime": "2026-09-08T18:20:28"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/runtime/open-items.json",
+      "sha256": "43c5ceabaec8596bc242f2a9b5a0a7c6b6c063709fdd69cd7c26cb31fd536fc9",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/runtime/traceability.json",
+      "sha256": "a7514a349fc876f9b775ca64190dd431c139a1469a99f86e9144130c3b529f83",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/scenarios/scenario-index.json",
+      "sha256": "88e17f24998a266f0a4f380dac634ab478b05c8ed073296ba79a04c769743cdb",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "requirement-analysis/usage-records-20260908/sequences/sequence-index.json",
+      "sha256": "92fa977d259204603b06dae7d6d683187cc83bb34dcd585d49afc930b4bbf34a",
+      "mtime": "2026-09-03T15:07:23"
+    },
+    {
+      "path": "version-history.html",
+      "sha256": "99d3b4f90eca167c7021306dd77450e1028f8406a8faa269323a2d8290ef8259",
+      "mtime": "2026-12-10T17:32:10"
+    }
+  ]
+}

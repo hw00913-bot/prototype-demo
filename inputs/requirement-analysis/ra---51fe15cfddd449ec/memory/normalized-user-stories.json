@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "user_stories": [
+    {
+      "id": "US-011",
+      "title": "为一轮营销关联京东已建任务",
+      "role": "运营人员",
+      "trigger": "在京东后台准备好本轮任务后设置中台业务场景",
+      "goal": "用任务 ID 找到对应京东任务并保存本轮关联",
+      "business_value": "后续下发和结果可以按场景追溯到本轮京东任务",
+      "preconditions": ["本地已准备演示租户、账号、机器人及京东任务数据"],
+      "acceptance_criteria": [
+        {"id": "AC-054", "type": "main", "statement": "选择京东言犀演示账号和机器人，查询该范围内的已建任务 ID，回显任务名称、机器人和任务状态，核对后保存关联。"},
+        {"id": "AC-055", "type": "exception", "statement": "任务不存在、属于其他租户或机器人，或同一个京东任务已经关联其他场景时，给出对应提示，禁止保存该关联。"},
+        {"id": "AC-056", "type": "main", "statement": "新一轮另建业务场景并关联另一个京东任务 ID。保存后两个关联均可查看，第一轮已有名单和结果仍归第一轮场景。"}
+      ],
+      "source_refs": ["inputs/source-index.json#SRC-032", "inputs/source-index.json#SRC-033", "inputs/source-index.json#SRC-034", "inputs/source-index.json#SRC-036"],
+      "status": "in_scope"
+    },
+    {
+      "id": "US-012",
+      "title": "下发客户名单并核对接收回执",
+      "role": "运营人员",
+      "trigger": "为已关联的任务准备好本轮客户名单",
+      "goal": "手动导入客户并获取每批名单的接收结果",
+      "business_value": "确认哪些客户已进入京东任务的待拨名单",
+      "preconditions": ["中台业务场景已关联可追加名单的京东演示任务"],
+      "acceptance_criteria": [
+        {"id": "AC-057", "type": "main", "statement": "提交含姓名和手机号的名单时，中台按当前关联的 jobId 模拟同步追加。提交超过 500 人时分批，每个追加请求最多 500 人。"},
+        {"id": "AC-058", "type": "exception", "statement": "同一任务中重复的号码只能接收一次。姓名或号码无效的行与重复行给出对应原因。京东回执对同一失败行同时标记异常和重复时，该行只计一次失败。"},
+        {"id": "AC-059", "type": "exception", "statement": "模拟京东任务已进入已结束状态 stopped 时，追加失败并展示原因，可继续查看该任务此前的导入记录。"},
+        {"id": "AC-060", "type": "main", "statement": "导入记录可按当前任务查看批次、总条数、成功数、重复数、其他失败数及原因。导入成功后客户进入待拨名单，拨打进度随京东演示事件更新。"}
+      ],
+      "source_refs": ["inputs/source-index.json#SRC-032", "inputs/source-index.json#SRC-033", "inputs/source-index.json#SRC-034", "inputs/source-index.json#SRC-037", "inputs/source-index.json#SRC-042"],
+      "status": "in_scope"
+    },
+    {
+      "id": "US-013",
+      "title": "接收已关联任务的进度和通话结果",
+      "role": "外呼中台",
+      "trigger": "模拟京东侧任务运行，发出状态变更或通话回调",
+      "goal": "把任务状态和每次拨打的结果更新到正确的场景",
+      "business_value": "运营可以跟踪任务进度，核对首拨与重拨的结果",
+      "preconditions": ["已存在与模拟事件匹配的租户、机器人和任务关联"],
+      "acceptance_criteria": [
+        {"id": "AC-061", "type": "main", "statement": "按租户、机器人和任务归属处理状态回调，关联场景展示模拟任务的队列中、执行中和已完成状态。"},
+        {"id": "AC-062", "type": "main", "statement": "首拨和策略重拨以各自的会话标识写入通话记录，均归原 jobId 和原场景。重拨完成后，名单中的客户结果显示最近一次拨打结论。"},
+        {"id": "AC-063", "type": "exception", "statement": "重复送达同一次通话时保留一条记录。首拨消息晚于重拨到达时，两通记录均保留，客户结果按实际拨打顺序保持最近一次结论。"},
+        {"id": "AC-064", "type": "exception", "statement": "无法匹配租户、机器人和任务关联的模拟回调被识别为无法归属，已有场景的任务状态和结果保持原值。"}
+      ],
+      "source_refs": ["inputs/source-index.json#SRC-032", "inputs/source-index.json#SRC-033", "inputs/source-index.json#SRC-038", "inputs/source-index.json#SRC-039", "inputs/source-index.json#SRC-041"],
+      "status": "in_scope"
+    },
+    {
+      "id": "US-014",
+      "title": "查询补齐漏收的通话结果",
+      "role": "运营人员",
+      "trigger": "查看任务时发现部分通话结果尚未回传",
+      "goal": "从当前关联的京东任务补齐结果",
+      "business_value": "在遗漏一次回调的情况下仍能查看完整通话记录",
+      "preconditions": ["本地明细查询已准备某次回调缺失的模拟会话"],
+      "acceptance_criteria": [
+        {"id": "AC-065", "type": "main", "statement": "在当前任务详情触发同步，按当前关联范围获取模拟通话明细。回调 sid 和查询 sessionId 为同一模拟会话时合并为一条，漏收的会话新增一条。"},
+        {"id": "AC-066", "type": "main", "statement": "模拟响应有下一页时从游标继续读取，读完后显示本次补入数量。每页最多查询 100 条。"},
+        {"id": "AC-067", "type": "exception", "statement": "模拟查询失败时显示同步失败，可再次发起同步。已收到的结果仍可查看，重试时已存在的会话只计一条。"}
+      ],
+      "source_refs": ["inputs/source-index.json#SRC-032", "inputs/source-index.json#SRC-033", "inputs/source-index.json#SRC-039", "inputs/source-index.json#SRC-040"],
+      "status": "in_scope"
+    },
+    {
+      "id": "US-015",
+      "title": "分别回看两轮营销的通话记录",
+      "role": "运营人员",
+      "trigger": "同一位模拟客户完成两轮营销",
+      "goal": "按场景查到各轮的记录及最近一次结果",
+      "business_value": "两轮使用同一手机号时仍能核对各自的外呼结果",
+      "preconditions": ["两轮关联不同京东任务，第一轮已完成补查"],
+      "acceptance_criteria": [
+        {"id": "AC-068", "type": "main", "statement": "按场景筛选演示客户时，第一轮 81001 查到首拨未接和重拨接通两条，第二轮 81002 查到本轮的一条。切回第一轮可继续读取原有结果。"},
+        {"id": "AC-069", "type": "main", "statement": "通话结果能追溯到场景、京东任务 ID、拨打时间和接听状态。第一轮的名单按一位客户展示最近一次重拨接通，通话记录按两次拨打逐条展示。"},
+        {"id": "AC-070", "type": "main", "statement": "完整演示由本地预置账号和虚构客户驱动，任务查询、名单回执、状态和通话回调、明细查询均来自本地模拟数据。"}
+      ],
+      "source_refs": ["inputs/source-index.json#SRC-032", "inputs/source-index.json#SRC-033", "inputs/source-index.json#SRC-034"],
+      "status": "in_scope"
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-013",
+  "name": "下发本轮客户名单",
+  "scope": "in_scope",
+  "summary": "姓名和手机号模拟分批追加，接收数、重复数和其他失败可按任务查看。",
+  "actors": [
+    "运营人员",
+    "外呼中台",
+    "京东言犀（本地模拟）"
+  ],
+  "trigger": "已关联任务，需要开始下发这一轮的客户名单",
+  "preconditions": [
+    "当前外呼列表项已有有效的京东任务关联。",
+    "文件包含待导入的姓名和手机号。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "运营人员",
+      "action": "从当前任务的呼叫名单打开手动导入并选择文件。",
+      "system_response": "中台固定本次导入对应的租户、机器人和任务。",
+      "rule_ids": [
+        "BR-039",
+        "BR-040"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "校验关联、任务状态和名单列，将通过校验的行分成每请求最多 500 人。",
+      "system_response": "不能提交的行或任务有对应原因，可提交的行进入本次导入。",
+      "rule_ids": [
+        "BR-040",
+        "BR-043"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "京东言犀（本地模拟）",
+      "action": "按当前任务处理一批追加，识别已存在的号码并返回接收回执。",
+      "system_response": "该批次返回接收、重复和其他失败数据。",
+      "rule_ids": [
+        "BR-040",
+        "BR-041",
+        "BR-042"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "按批记录接收和失败结果，续传本次导入剩余批次。",
+      "system_response": "收到成功回执的客户进入待拨名单，异常行归入导入记录。",
+      "rule_ids": [
+        "BR-042",
+        "BR-044"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "运营人员",
+      "action": "查看本次导入记录及失败原因。",
+      "system_response": "可核对总条数、接收数、重复数、其他失败数和批次。",
+      "rule_ids": [
+        "BR-042"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-104",
+      "condition": "文件无有效名单，或未读到姓名和手机号列",
+      "steps": [
+        "提示检查名单列或行格式，当前已有名单保持可查。"
+      ]
+    },
+    {
+      "id": "ALT-105",
+      "condition": "京东任务已结束 stopped",
+      "steps": [
+        "提示已结束任务无法追加。历史导入记录和名单仍可查看。"
+      ]
+    },
+    {
+      "id": "ALT-106",
+      "condition": "校验失败、同任务重复或模拟追加返回部分失败",
+      "steps": [
+        "对异常行记录原因。同一失败行同时出现在异常和重复列表时按一行失败计。",
+        "成功行留在当前任务待拨名单，批次和汇总计数可核对。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "各追加请求最多 500 行，回执聚合到当前任务及导入批次。",
+    "同一任务已接收手机号的重复输入不产生新的待拨客户。"
+  ],
+  "acceptance_points": [
+    "AC-057",
+    "AC-058",
+    "AC-059",
+    "AC-060"
+  ],
+  "source_story_ids": [
+    "US-012"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033",
+    "inputs/source-index.json#SRC-034",
+    "inputs/source-index.json#SRC-037",
+    "inputs/source-index.json#SRC-042"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "运营人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "外呼中台",
+        "kind": "system"
+      },
+      {
+        "id": "yanxi",
+        "name": "京东言犀（本地模拟）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "待提交本轮名单"
+      },
+      {
+        "id": "file",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "选择名单并提交",
+        "step_ref": 1
+      },
+      {
+        "id": "validate",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 3,
+        "label": "可向当前任务提交？",
+        "step_ref": 2
+      },
+      {
+        "id": "stopped",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 4,
+        "label": "任务已结束，查看历史导入"
+      },
+      {
+        "id": "bad-file",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 5,
+        "label": "看到文件或名单无法导入提示"
+      },
+      {
+        "id": "append",
+        "lane_id": "yanxi",
+        "type": "action",
+        "order": 6,
+        "label": "处理一批并返回回执",
+        "step_ref": 3
+      },
+      {
+        "id": "receipt",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 7,
+        "label": "导入是否有异常行？"
+      },
+      {
+        "id": "issues",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "记录重复及其他失败原因"
+      },
+      {
+        "id": "more",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "汇总回执，还有待提交批次？",
+        "step_ref": 4
+      },
+      {
+        "id": "view",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 10,
+        "label": "查看批次及汇总",
+        "step_ref": 5
+      },
+      {
+        "id": "end",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 11,
+        "label": "导入结果可追溯"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "file"
+      },
+      {
+        "from": "file",
+        "to": "validate"
+      },
+      {
+        "from": "validate",
+        "to": "stopped",
+        "label": "任务已结束",
+        "path_id": "ALT-105"
+      },
+      {
+        "from": "validate",
+        "to": "bad-file",
+        "label": "无有效输入行或缺少列",
+        "path_id": "ALT-104"
+      },
+      {
+        "from": "validate",
+        "to": "append",
+        "label": "有可提交名单"
+      },
+      {
+        "from": "append",
+        "to": "receipt"
+      },
+      {
+        "from": "receipt",
+        "to": "issues",
+        "label": "有异常行",
+        "path_id": "ALT-106"
+      },
+      {
+        "from": "receipt",
+        "to": "more",
+        "label": "该批名单均接收"
+      },
+      {
+        "from": "issues",
+        "to": "more"
+      },
+      {
+        "from": "more",
+        "to": "append",
+        "label": "还有批次，按当前任务续传"
+      },
+      {
+        "from": "more",
+        "to": "view",
+        "label": "本次批次已处理完"
+      },
+      {
+        "from": "view",
+        "to": "end"
+      }
+    ]
+  }
+}

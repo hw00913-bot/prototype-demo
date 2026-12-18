@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "SRC-032",
+      "type": "user",
+      "title": "当前会话用户原文",
+      "provider": "用户",
+      "snapshot_path": "inputs/user-stories.md",
+      "version": "2026-12-10",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "京东后台先建任务，中台关联、下发并接收回数",
+        "新一轮独立关联，重拨留在原任务",
+        "演示接口数据全部模拟",
+        "启动需求分析 Loop"
+      ]
+    },
+    {
+      "id": "SRC-033",
+      "type": "review_proposal",
+      "title": "京东言犀演示方案",
+      "provider": "本会话方案评审",
+      "snapshot_path": "inputs/demo-plan.md",
+      "version": "2026-12-10",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "方案记录供 G1 评审",
+        "沿用原型入口、手动导入、同步结果和两轮演示数据"
+      ]
+    },
+    {
+      "id": "SRC-034",
+      "type": "prototype",
+      "title": "既有原型入口与取证",
+      "provider": "智能外呼中台原型",
+      "snapshot_path": "inputs/current-prototype-evidence.md",
+      "version": "bf04c7ba644c23eeb7bb26197ba6a2fe93383cc4",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "任务关联、手动导入及通话记录现状",
+        "旧充值冻结基线定位和复用边界"
+      ]
+    },
+    {
+      "id": "SRC-035",
+      "type": "llm_wiki",
+      "title": "京东言犀任务与结果接口专题摘录",
+      "provider": "LLM Wiki",
+      "snapshot_path": "inputs/wiki-context/jd-yanxi-task-and-result-excerpt.md",
+      "wiki_ref": "wiki/概念对齐/京东言犀任务与结果接口.md",
+      "raw_ref": "SRC-036 至 SRC-042，逐条见本索引的原始存档路径",
+      "version": "2026-12-10",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "partial",
+      "source_sha256": "a440d3aef96c8f87d71cc0996c297faba85f6017794d4fc9f16bb8e138daad3e",
+      "coverage": [
+        "按机器人查询已建任务、追加名单、任务状态和通话回调、滚动查询和通话状态字典",
+        "真实网关、验签、字段变体、游标终止及跨来源会话 ID 一致性待生产核对"
+      ],
+      "issue_ids": [
+        "ISSUE-024"
+      ]
+    },
+    {
+      "id": "SRC-036",
+      "type": "interface_document",
+      "title": "外呼任务列表查询",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/外呼任务列表查询.json",
+      "raw_ref": "raw/external/jd-yanxi-aicall-list-stats-append-callback/v1/外呼任务列表查询.json",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/ae0f76cb5ef75379",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "任务 ID 和机器人筛选、列表回包和分页形状",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "e85b835b0c04c8662c6026d4623ebc7e664a95bf6f93a68400922eca41e9ad8f"
+    },
+    {
+      "id": "SRC-037",
+      "type": "interface_document",
+      "title": "任务客户名单追加",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/任务客户名单追加.json",
+      "raw_ref": "raw/external/jd-yanxi-aicall-append-start-status/v1/任务客户名单追加.json",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/f99abd63656a848b",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "同步追加、每请求 500 人、同任务号码去重及部分失败回执",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "2b8382bd934ef0f212b01fe638659eb76331a74e73c58e31d3b9c92fa4d7b848"
+    },
+    {
+      "id": "SRC-038",
+      "type": "interface_document",
+      "title": "任务状态变更回调",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/任务状态变更回调.html",
+      "raw_ref": "raw/external/jd-yanxi-aicall-append-start-status/v1/任务状态变更回调.html",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/article/00c6ced9c2b59051",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "第Ⅲ节的状态载荷、任务状态及成功应答",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "058e1f7f9cdf4dd201d0d48c97d8532b9bf7a493bb2ebf8cba35adedc487ff66"
+    },
+    {
+      "id": "SRC-039",
+      "type": "interface_document",
+      "title": "外呼结果明细回调",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/结果明细回调.html",
+      "raw_ref": "raw/external/jd-yanxi-aicall-task-result-apis/v1/结果明细回调.html",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/article/00c6ced9c2b59051",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "第Ⅰ节的结果载荷、会话标识、重拨次数和应答",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "5d60845d86e94146c20cb980730060c51782928387fac51c01d3cc4cba1e3632"
+    },
+    {
+      "id": "SRC-040",
+      "type": "interface_document",
+      "title": "外呼任务明细数据滚动查询",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/明细滚动查询.json",
+      "raw_ref": "raw/external/jd-yanxi-aicall-task-result-apis/v1/明细滚动查询.json",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/616a50d2b08ef7e7",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "明细字段、会话标识、每页上限和续查游标",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "6d5713cb24d2b8b306523d0069c3c22a327accd6048ac7843f256954d1ee1e5e"
+    },
+    {
+      "id": "SRC-041",
+      "type": "interface_document",
+      "title": "通话状态枚举",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/通话状态枚举.json",
+      "raw_ref": "raw/external/jd-yanxi-aicall-callback-config-and-codebooks/v1/通话状态枚举.json",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/article/49cf5ca1a3a8b93f",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "示例需要的无人接听与已接听状态",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "8997f464c07a562ebb3e3041c614c7c909a83d9a4c361771b83ae197dde3cefc"
+    },
+    {
+      "id": "SRC-042",
+      "type": "interface_document",
+      "title": "结束外呼任务",
+      "provider": "京东言犀",
+      "snapshot_path": "inputs/interface-documents/结束外呼任务.json",
+      "raw_ref": "raw/external/jd-yanxi-aicall-task-control-apis/v1/结束外呼任务.json",
+      "source_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/81ec440f8e6ee80a",
+      "version": "v1",
+      "received_at": "2026-12-10T16:00:37+08:00",
+      "status": "verified",
+      "coverage": [
+        "任务结束后不能再追加的业务说明",
+        "仅证明已存档的文档内容"
+      ],
+      "sha256": "62ef084591c4830447e68a0f6c002a9030984f6341bb4dc310fcd80eb83205a3"
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-016",
+  "name": "按场景回看两轮营销结果",
+  "scope": "in_scope",
+  "summary": "按场景查看同一客户，81001 有首拨和重拨两通，81002 有一通，均可追溯到各自任务。",
+  "actors": [
+    "运营人员",
+    "外呼中台"
+  ],
+  "trigger": "同一演示客户完成了两个任务的外呼",
+  "preconditions": [
+    "两轮分别绑定 81001 与 81002，各自有可查看的模拟结果。",
+    "第一轮的漏收重拨已补查成功。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "运营人员",
+      "action": "在通话记录按第一轮的关联场景筛选。",
+      "system_response": "定位第一轮的中台场景。",
+      "rule_ids": [
+        "BR-039",
+        "BR-049"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "从本地记录按场景与任务读取第一轮的通话明细和客户最近结果。",
+      "system_response": "第一轮通话结果为首拨未接、重拨接通，名单最近一通显示接通。",
+      "rule_ids": [
+        "BR-046",
+        "BR-047",
+        "BR-049"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "运营人员",
+      "action": "切换到第二轮业务场景并查看本轮记录。",
+      "system_response": "请求查看和第一轮不同的关联。",
+      "rule_ids": [
+        "BR-039",
+        "BR-049"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "按第二轮关联显示同一位客户的一次拨打。",
+      "system_response": "两轮分别显示各自任务 ID、拨打时间和接听状态。",
+      "rule_ids": [
+        "BR-041",
+        "BR-047",
+        "BR-049"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "运营人员",
+      "action": "切回第一轮并在外呼列表核对名单结果。",
+      "system_response": "历史场景仍可看到使用原任务号的两通记录。",
+      "rule_ids": [
+        "BR-039",
+        "BR-049"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-112",
+      "condition": "所选场景在当前筛选下没有通话",
+      "steps": [
+        "显示该场景暂无通话和记录数 0。运营可重新选择有结果的场景。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "两轮都保留可追溯的数据。重复使用的手机号只用于展示或筛选本轮客户。",
+    "演示全链使用虚构的本地数据。"
+  ],
+  "acceptance_points": [
+    "AC-068",
+    "AC-069",
+    "AC-070"
+  ],
+  "source_story_ids": [
+    "US-015"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033",
+    "inputs/source-index.json#SRC-034"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "运营人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "外呼中台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "回看两轮营销"
+      },
+      {
+        "id": "first",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "筛选第一轮场景",
+        "step_ref": 1
+      },
+      {
+        "id": "show-first",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 3,
+        "label": "读取首轮会话与名单结果",
+        "step_ref": 2
+      },
+      {
+        "id": "empty",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 4,
+        "label": "当前筛选暂无通话"
+      },
+      {
+        "id": "second",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 5,
+        "label": "切换第二轮场景",
+        "step_ref": 3
+      },
+      {
+        "id": "show-second",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 6,
+        "label": "读取第二轮任务记录",
+        "step_ref": 4
+      },
+      {
+        "id": "back",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 7,
+        "label": "切回首轮核对历史",
+        "step_ref": 5
+      },
+      {
+        "id": "end",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 8,
+        "label": "两轮结果可分别回看"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "first"
+      },
+      {
+        "from": "first",
+        "to": "show-first"
+      },
+      {
+        "from": "show-first",
+        "to": "empty",
+        "label": "首轮筛选无记录",
+        "path_id": "ALT-112"
+      },
+      {
+        "from": "show-first",
+        "to": "second",
+        "label": "查到首拨和重拨"
+      },
+      {
+        "from": "second",
+        "to": "show-second"
+      },
+      {
+        "from": "show-second",
+        "to": "empty",
+        "label": "第二轮筛选无记录",
+        "path_id": "ALT-112"
+      },
+      {
+        "from": "show-second",
+        "to": "back",
+        "label": "查到本轮一通"
+      },
+      {
+        "from": "back",
+        "to": "end"
+      }
+    ]
+  }
+}

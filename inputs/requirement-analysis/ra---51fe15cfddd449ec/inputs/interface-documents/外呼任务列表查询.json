@@ -1,0 +1,685 @@
+{
+  "name": "外呼任务列表查询",
+  "method": [
+    "POST"
+  ],
+  "url": "/api/voice_call/job_getList",
+  "contentType": "JsonObject",
+  "header": [],
+  "reqParam": [
+    {
+      "name": "caller",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，开发者账号",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "sign",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，签名",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "系统参数，受开发者账号管理的操作租户数据的租户id",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "params",
+      "type": "string",
+      "required": true,
+      "example": "",
+      "desc": "业务参数",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "botId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "机器人id，需要与tenantId对应",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "jobIds",
+          "type": "array",
+          "required": false,
+          "example": null,
+          "desc": "任务ID列表List<Integer>\n",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "jobType",
+          "type": "integer",
+          "required": false,
+          "example": null,
+          "desc": "任务类型（0:测试 1:正式)",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "任务状态\n示例：\nfailed, 创建失败 waiting: 队列中， running: 执行中, finished: 已完成, paused: 暂停中 canceled: 已取消 stopped: 已结束",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "startTime",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "查询时间段-开始时间.格式：yyyy-MM-dd HH:mm:ss",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "endTime",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "查询时间段-结束时间，格式：yyyy-MM-dd HH:mm:ss",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "currentPage",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "开始页码,默认1",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "pageSize",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "每页面数量，默认10，最大不超过100",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    }
+  ],
+  "respParam": [
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "返回报文状态码“10000”表示成功，其它为失\n败。详见后文“错误码示例”",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "data",
+      "type": "object",
+      "required": false,
+      "example": "",
+      "desc": "分页任务列表信息",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "result",
+          "type": "array",
+          "required": false,
+          "example": "",
+          "desc": "任务信息列表",
+          "sort": null,
+          "children": [
+            {
+              "userPin": null,
+              "name": "jobName",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "任务名称",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "jobId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "任务id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "tenantId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "租户id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "botId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "应用/机器人id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "contextId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "话术id",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "jobType",
+              "type": "integer",
+              "required": false,
+              "example": null,
+              "desc": "任务类型 ,空:默认正式任务\n0:测试 1:正式",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "startupMode",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "任务启动模式\n示例：\nManual -手动\nTiming-定时\nRepeat-循环",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "dialTimeStyle",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "拨打时段限制方式\n示例：\nSimple:简易模式 Workday:工作日模式 Custom:自定义模式\n",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "status",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "任务状态\n示例:\nfailed, 创建失败 waiting, 队列中 running, 执行中 finished, 已完成 paused, 暂停中 canceled, 已取消 stopped, 已结束",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "lineId",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "线路ID",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "concurrentNumber",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "线路并发数",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "redialStatus",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "重呼开关\n0-关闭 1-打开",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "redialTimes",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "重拨次数",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "redialInterval",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "重拨间隔（分钟）",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "redialReason",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "重拨原因\n示例：\nNeedRedial，意向标签-需重拨； \nClosed: 关机； \nBusy: 占线； \nMissed: 未接/无人接听； \nStopped: 停机； \nUnavailabe: 无法接通； \nDead: 空号；\n ConcurrentCallLoss: 并发呼损； NoAvailableLine: 无可用线路；\n Reject: 拒接； \nCallLimit: 呼叫受限； \nCallerArrears: 主叫欠费； \nOutboundFail: 外呼失败； \nIntercepted: 呼出拦截",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "任务描述",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "execBeginTime",
+              "type": "long",
+              "required": false,
+              "example": null,
+              "desc": "任务开始时间，任务实际执行的开始时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "execEndTime",
+              "type": "long",
+              "required": false,
+              "example": null,
+              "desc": "任务结束时间，任务实际执行的结束时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "createdUserPin",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "任务创建用户",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "createdTime",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "任务创建时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "updatedUserPin",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "任务修改用户",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "updatedTime",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "任务修改时间",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "sendSmsStatus",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "短信发送设置\n0-关闭 \n1-普通挂机短信：未接通、已接通\n2-高级挂机短信：接通与意向的组合\n条件\n",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "blackListStatus",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "黑名单开关\n0-关闭 1-打开",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            }
+          ],
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "currentPage",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "当前页页码",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "pageSize ",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "页面大小",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "totalCount",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "总数据量",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "startIndex",
+          "type": "long",
+          "required": false,
+          "example": null,
+          "desc": "开始索引",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "previousPage",
+          "type": "long",
+          "required": false,
+          "example": null,
+          "desc": "上一页的页码",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "firstPage",
+          "type": "boolean",
+          "required": false,
+          "example": null,
+          "desc": "是否是首页",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "lastPage",
+          "type": "boolean",
+          "required": false,
+          "example": null,
+          "desc": "是否是最后一页",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "endIndex",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "结束索引",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "nextPage",
+          "type": "long",
+          "required": true,
+          "example": null,
+          "desc": "下一页页码",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "返回结果描述信息",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "state",
+      "type": "integer",
+      "required": true,
+      "example": null,
+      "desc": "业务处理状态： 1-有效的业务处理成功，0-业务处理失败\n",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    }
+  ],
+  "statusCode": [
+    {
+      "code": "D1500",
+      "desc": "查询任务列表未知异常"
+    },
+    {
+      "code": "D1501",
+      "desc": "传入的userPin不能为空"
+    },
+    {
+      "code": "D1502",
+      "desc": "传入的botId非法"
+    },
+    {
+      "code": "D1503",
+      "desc": "权限验证失败，请检查tenantId/userPin/bostId是否合法"
+    },
+    {
+      "code": "D1504",
+      "desc": " 查询任务列表失败"
+    }
+  ],
+  "summary": {
+    "contentType": "RICH_TEXT",
+    "desc": "<p>此接口可以查询指定机器人id对应的外呼任务列表，包含任务的部分基础信息。<br/>TPS: 30</p>"
+  },
+  "source": {
+    "title": "外呼任务列表查询",
+    "web_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/ae0f76cb5ef75379",
+    "data_url": "https://open-doc-yanxi-aicall.jd.com/api/doc/interface/ae0f76cb5ef75379",
+    "bytes": 13924,
+    "sha256": "f1bb9672cf0c1512f0a00c8af7353fd8b1d8fc4cdd141cbbd935fcb5e28064b2",
+    "timestamps": {
+      "createTime": "2023-07-06T12:00:42.000+00:00",
+      "modifyTime": "2023-07-06T12:00:42.000+00:00"
+    }
+  },
+  "exampleShapes": {
+    "request": {
+      "sign": "str",
+      "params": "str",
+      "caller": "str",
+      "tenantId": "int"
+    },
+    "success": {
+      "code": "str",
+      "data": {
+        "page": {
+          "result": [
+            {
+              "jobName": "str",
+              "startupMode": "str",
+              "updatedTime": "int",
+              "updatedUserPin": "str",
+              "blackListStatus": "int",
+              "redialStatus": "int",
+              "createdUserPin": "str",
+              "lineId": "int",
+              "contextId": "int",
+              "jobId": "int",
+              "concurrentNumber": "int",
+              "redialReason": "str",
+              "dialTimeStyle": "str",
+              "sendSmsStatus": "int",
+              "tenantId": "int",
+              "createdTime": "int",
+              "botId": "int",
+              "jobType": "int",
+              "execBeginTime": "int",
+              "status": "str"
+            },
+            {
+              "jobName": "str",
+              "startupMode": "str",
+              "updatedTime": "int",
+              "redialTimes": "int",
+              "updatedUserPin": "str",
+              "blackListStatus": "int",
+              "redialStatus": "int",
+              "createdUserPin": "str",
+              "description": "str",
+              "lineId": "int",
+              "contextId": "int",
+              "execEndTime": "int",
+              "jobId": "int",
+              "concurrentNumber": "int",
+              "redialReason": "str",
+              "dialTimeStyle": "str",
+              "sendSmsStatus": "int",
+              "tenantId": "int",
+              "createdTime": "int",
+              "botId": "int",
+              "jobType": "int",
+              "redialInterval": "int",
+              "execBeginTime": "int",
+              "status": "str"
+            }
+          ],
+          "pageCount": "int",
+          "startIndex": "int",
+          "previousPage": "int",
+          "firstPage": "bool",
+          "lastPage": "bool",
+          "endIndex": "int",
+          "nextPage": "int",
+          "pageSize": "int",
+          "currentPage": "int",
+          "totalCount": "int"
+        }
+      },
+      "state": "int",
+      "message": "str"
+    },
+    "failure": {
+      "code": "str",
+      "message": "str",
+      "state": "int"
+    }
+  },
+  "decodedParamsExampleShape": {
+    "tenantId": "int",
+    "botId": "int"
+  },
+  "publicExampleResponseCodes": [
+    "10000",
+    "D1502"
+  ]
+}

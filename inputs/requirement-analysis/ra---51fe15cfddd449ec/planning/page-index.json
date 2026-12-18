@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.0",
+  "scope_note": "本轮在三个原型入口承载京东演示。接收京东事件由本地逻辑触发，状态和结果显示在现有任务详情与通话记录中。",
+  "pages": [
+    {
+      "id": "PAGE-008",
+      "name": "业务场景的京东任务关联",
+      "menu_path": [
+        "系统管理",
+        "业务场景"
+      ],
+      "entrypoint": "新建业务场景抽屉中的京东言犀面板",
+      "source_refs": [
+        "inputs/source-index.json#SRC-034",
+        "scenarios/SC-012.json",
+        "sequences/SEQ-012.json"
+      ],
+      "roles": [
+        "运营人员"
+      ],
+      "function_ids": [
+        "FUNC-006"
+      ],
+      "scenario_ids": [
+        "SC-012"
+      ],
+      "sequence_ids": [
+        "SEQ-012"
+      ],
+      "states": [
+        "待查询",
+        "查询中",
+        "可关联",
+        "任务查不到或归属不符",
+        "已关联其他场景",
+        "已保存"
+      ],
+      "fields": [
+        {
+          "id": "FLD-077",
+          "key": "jd.account",
+          "name": "京东演示账号",
+          "description": "选择当前场景可用的预置虚构账号，确定京东租户范围。",
+          "rule_ids": [
+            "BR-038",
+            "BR-039"
+          ]
+        },
+        {
+          "id": "FLD-078",
+          "key": "jd.bot",
+          "name": "京东机器人",
+          "description": "按账号选择预置机器人，回显机器人名称和 ID。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "id": "FLD-079",
+          "key": "jd.jobId",
+          "name": "京东任务 ID",
+          "description": "运营输入已存在的京东任务 ID。查验后保存其与中台场景 ID 的关系。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "id": "FLD-080",
+          "key": "jd.jobName",
+          "name": "任务名称",
+          "description": "查询匹配后只读回显，供运营核对。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "id": "FLD-081",
+          "key": "jd.status",
+          "name": "京东任务状态",
+          "description": "显示查询回包的当前状态。",
+          "rule_ids": [
+            "BR-039",
+            "BR-044"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-023",
+          "name": "查询京东任务",
+          "entrypoint": "业务场景抽屉的京东任务 ID 区域",
+          "source_function_ids": [
+            "FUNC-006"
+          ],
+          "source_scenario_ids": [
+            "SC-012"
+          ],
+          "sequence_ids": [
+            "SEQ-012"
+          ],
+          "permission": "沿用当前租户业务场景的配置权限",
+          "source_acceptance_ids": [
+            "AC-054",
+            "AC-055"
+          ],
+          "behavior": "按所选账号和机器人查询，回显任务或说明失败原因。"
+        },
+        {
+          "id": "ACTION-024",
+          "name": "保存关联",
+          "entrypoint": "业务场景抽屉的确认操作",
+          "source_function_ids": [
+            "FUNC-006"
+          ],
+          "source_scenario_ids": [
+            "SC-012"
+          ],
+          "sequence_ids": [
+            "SEQ-012"
+          ],
+          "permission": "沿用当前租户业务场景的配置权限",
+          "source_acceptance_ids": [
+            "AC-054",
+            "AC-055",
+            "AC-056"
+          ],
+          "behavior": "仅保存当前输入已查验通过的任务，保存前复核重复绑定。"
+        }
+      ],
+      "acceptance_points": [
+        "AC-054 查到匹配任务才显示可关联结果。",
+        "AC-055 查不到、归属不符、被其他场景占用时给出原因。",
+        "AC-056 新建第二轮业务场景并绑定新任务，能分别查看两轮关联。"
+      ]
+    },
+    {
+      "id": "PAGE-009",
+      "name": "外呼任务详情及名单",
+      "menu_path": [
+        "外呼场景",
+        "外呼列表"
+      ],
+      "entrypoint": "查看外呼抽屉的呼叫名单、手动导入、导入记录和任务详情",
+      "source_refs": [
+        "inputs/source-index.json#SRC-034",
+        "scenarios/SC-013.json",
+        "scenarios/SC-015.json",
+        "scenarios/SC-016.json"
+      ],
+      "roles": [
+        "运营人员"
+      ],
+      "function_ids": [
+        "FUNC-007",
+        "FUNC-008",
+        "FUNC-011",
+        "FUNC-012"
+      ],
+      "scenario_ids": [
+        "SC-013",
+        "SC-014",
+        "SC-015",
+        "SC-016"
+      ],
+      "sequence_ids": [
+        "SEQ-013",
+        "SEQ-014",
+        "SEQ-015",
+        "SEQ-016"
+      ],
+      "states": [
+        "待导入",
+        "导入中",
+        "已接收或部分接收",
+        "导入失败",
+        "同步中",
+        "同步成功",
+        "同步失败",
+        "暂无通话"
+      ],
+      "fields": [
+        {
+          "id": "FLD-082",
+          "key": "task.jdJobId",
+          "name": "已关联的京东任务 ID",
+          "description": "查看外呼时使用当前场景的关联任务，作为名单与结果的共同范围。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "id": "FLD-083",
+          "key": "task.jdStatus",
+          "name": "京东任务状态",
+          "description": "按本地状态回调展示队列中、执行中、已完成与用于追加失败样例的已结束。",
+          "rule_ids": [
+            "BR-043",
+            "BR-044"
+          ]
+        },
+        {
+          "id": "FLD-084",
+          "key": "import.customers",
+          "name": "导入名单",
+          "description": "读取姓名、手机号。每个同步追加请求最多 500 人。",
+          "rule_ids": [
+            "BR-040",
+            "BR-041"
+          ]
+        },
+        {
+          "id": "FLD-085",
+          "key": "import.receipt",
+          "name": "导入批次回执",
+          "description": "展示总行数、接收、重复、其他失败和原因。重复已计入异常总数。",
+          "rule_ids": [
+            "BR-042"
+          ]
+        },
+        {
+          "id": "FLD-086",
+          "key": "task.syncResult",
+          "name": "同步结果反馈",
+          "description": "显示同步中、完成后的补入条数，或失败原因和已补入条数。",
+          "rule_ids": [
+            "BR-048"
+          ]
+        },
+        {
+          "id": "FLD-087",
+          "key": "customer.latestOutcome",
+          "name": "客户最近一次拨打结果",
+          "description": "接收后等待拨打，已收到结果按当前任务内最近一次拨打显示。",
+          "rule_ids": [
+            "BR-044",
+            "BR-047",
+            "BR-049"
+          ]
+        },
+        {
+          "id": "FLD-088",
+          "key": "customer.callRecord",
+          "name": "客户的通话记录",
+          "description": "从当前任务查看该客户首拨和重拨的独立记录。无响应会话时显示暂无通话。",
+          "rule_ids": [
+            "BR-046",
+            "BR-047",
+            "BR-049"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-025",
+          "name": "手动导入客户",
+          "entrypoint": "呼叫名单 → 手动导入",
+          "source_function_ids": [
+            "FUNC-007"
+          ],
+          "source_scenario_ids": [
+            "SC-013"
+          ],
+          "sequence_ids": [
+            "SEQ-013"
+          ],
+          "permission": "沿用当前任务的名单操作权限",
+          "source_acceptance_ids": [
+            "AC-057",
+            "AC-058",
+            "AC-059"
+          ],
+          "behavior": "校验并提交当前任务名单，显示回执或已结束任务等失败原因。"
+        },
+        {
+          "id": "ACTION-026",
+          "name": "查看导入记录",
+          "entrypoint": "手动导入 → 导入记录",
+          "source_function_ids": [
+            "FUNC-008"
+          ],
+          "source_scenario_ids": [
+            "SC-013"
+          ],
+          "sequence_ids": [
+            "SEQ-013"
+          ],
+          "permission": "沿用当前租户可见的业务场景与外呼结果权限",
+          "source_acceptance_ids": [
+            "AC-060"
+          ],
+          "behavior": "按当前任务查看已有导入批次、接收与失败原因。"
+        },
+        {
+          "id": "ACTION-027",
+          "name": "同步结果",
+          "entrypoint": "任务详情中的同步结果操作",
+          "source_function_ids": [
+            "FUNC-011"
+          ],
+          "source_scenario_ids": [
+            "SC-015"
+          ],
+          "sequence_ids": [
+            "SEQ-015"
+          ],
+          "permission": "沿用当前租户可见的业务场景与外呼结果权限",
+          "source_acceptance_ids": [
+            "AC-065",
+            "AC-066",
+            "AC-067"
+          ],
+          "behavior": "按发起时的关联读取各模拟页，结果归入同一任务，失败时反馈并可再同步。"
+        },
+        {
+          "id": "ACTION-028",
+          "name": "查看当前客户通话结果",
+          "entrypoint": "当前任务的呼叫名单",
+          "source_function_ids": [
+            "FUNC-012"
+          ],
+          "source_scenario_ids": [
+            "SC-016"
+          ],
+          "sequence_ids": [
+            "SEQ-016"
+          ],
+          "permission": "沿用当前租户可见的业务场景与外呼结果权限",
+          "source_acceptance_ids": [
+            "AC-068",
+            "AC-069"
+          ],
+          "behavior": "查看该任务内会话及最近结果，按任务保留独立记录。"
+        }
+      ],
+      "acceptance_points": [
+        "AC-057 至 AC-060 支持批次拆分、部分接收、重复及已结束任务的反馈。",
+        "AC-061 任务运行状态随模拟事件在任务详情呈现。",
+        "AC-065 至 AC-067 同步补入漏收的重拨，失败保留已入账通话，再同步不重复。",
+        "AC-069 名单以一位客户展示最新结果，通话历史保留该轮首拨和重拨。"
+      ]
+    },
+    {
+      "id": "PAGE-010",
+      "name": "通话记录按场景回看",
+      "menu_path": [
+        "外呼结果",
+        "通话记录"
+      ],
+      "entrypoint": "通话记录列表的场景筛选和既有通话详情",
+      "source_refs": [
+        "inputs/source-index.json#SRC-034",
+        "scenarios/SC-016.json",
+        "sequences/SEQ-016.json"
+      ],
+      "roles": [
+        "运营人员"
+      ],
+      "function_ids": [
+        "FUNC-012"
+      ],
+      "scenario_ids": [
+        "SC-016"
+      ],
+      "sequence_ids": [
+        "SEQ-016"
+      ],
+      "states": [
+        "有记录",
+        "场景筛选生效",
+        "暂无通话"
+      ],
+      "fields": [
+        {
+          "id": "FLD-089",
+          "key": "filters.sceneName",
+          "name": "场景名称",
+          "description": "沿用场景名称筛选，使用本轮关联确定结果范围。",
+          "rule_ids": [
+            "BR-039",
+            "BR-049"
+          ]
+        },
+        {
+          "id": "FLD-090",
+          "key": "record.jdJobId",
+          "name": "京东任务 ID",
+          "description": "从通话记录及其既有详情可追溯该通会话对应的任务和场景。",
+          "rule_ids": [
+            "BR-046",
+            "BR-049"
+          ]
+        },
+        {
+          "id": "FLD-091",
+          "key": "record.callTime",
+          "name": "拨打时间",
+          "description": "展示已归一的拨打时间。",
+          "rule_ids": [
+            "BR-047",
+            "BR-049"
+          ]
+        },
+        {
+          "id": "FLD-092",
+          "key": "record.callStatus",
+          "name": "接听状态",
+          "description": "从回调或查询的状态归一得到，按通话逐条显示。",
+          "rule_ids": [
+            "BR-046",
+            "BR-049"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-029",
+          "name": "按场景查看通话记录",
+          "entrypoint": "通话记录列表的场景筛选",
+          "source_function_ids": [
+            "FUNC-012"
+          ],
+          "source_scenario_ids": [
+            "SC-016"
+          ],
+          "sequence_ids": [
+            "SEQ-016"
+          ],
+          "permission": "沿用当前租户可见的业务场景与外呼结果权限",
+          "source_acceptance_ids": [
+            "AC-068",
+            "AC-069",
+            "AC-070"
+          ],
+          "behavior": "切换两轮场景，显示各自通话记录。筛选无结果时显示当前范围空态。"
+        }
+      ],
+      "acceptance_points": [
+        "AC-068 选择 81001 对应场景有两通，选择 81002 对应场景有一通。",
+        "AC-069 每通可以根据任务 ID、场景、拨打时间和状态追溯。",
+        "AC-070 列表取已经归并的本地数据，同一演示客户按两轮分别展示。"
+      ]
+    }
+  ]
+}

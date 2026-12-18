@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "stories-flows-interfaces-sequences-pages-features@1",
+  "engine": {
+    "name": "requirement-analysis-loop",
+    "version": "0.14.0"
+  },
+  "project": {
+    "name": "使用情况记录展示调整",
+    "version": "0.3.0"
+  },
+  "run": {
+    "mode": "first_run",
+    "status": "active",
+    "current_stage": "S0",
+    "started_at": "2026-09-08T18:20:28+08:00",
+    "updated_at": "2026-09-08T18:20:28+08:00"
+  },
+  "stages": {
+    "S0": {
+      "name": "输入接收",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S1": {
+      "name": "用户故事规范化",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S2": {
+      "name": "业务场景清单",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S3": {
+      "name": "业务流程与场景泳道图",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S4": {
+      "name": "外部接口核验",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S5": {
+      "name": "交互时序分析",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S6": {
+      "name": "页面结构图与页面规划",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S7": {
+      "name": "功能清单与确认基线",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S8": {
+      "name": "全局一致性核验",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    },
+    "S9": {
+      "name": "冻结交付",
+      "status": "pending",
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "issues": []
+    }
+  },
+  "gates": {
+    "G1": {
+      "name": "场景范围确认",
+      "after_stage": "S2",
+      "status": "pending",
+      "approved_by": null,
+      "approved_at": null,
+      "note": null
+    },
+    "G2": {
+      "name": "业务与接口冲突确认",
+      "after_stage": "S4",
+      "status": "pending",
+      "approved_by": null,
+      "approved_at": null,
+      "note": null
+    },
+    "G3": {
+      "name": "最终基线冻结",
+      "after_stage": "S8",
+      "status": "pending",
+      "approved_by": null,
+      "approved_at": null,
+      "note": null
+    }
+  },
+  "history": [
+    {
+      "at": "2026-09-08T18:20:28+08:00",
+      "event": "initialized"
+    }
+  ]
+}

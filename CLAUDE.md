@@ -9,22 +9,16 @@
 
 ## 本地运行
 
-在项目根目录执行以下命令启动本地 HTTP 服务：
+本项目沿用当前智能外呼中台的本地 HTTP 入口。启动后访问 `http://localhost:8080/`。菜单仍由 `config/nav.json` 和现有导航脚本提供。
 
 ```bash
 python3 -m http.server 8080
 ```
 
-然后在浏览器中打开 http://localhost:8080
-
-> 注意：本项目通过 fetch 加载 `config/nav.json`，必须通过 HTTP 服务器访问。
-> 直接双击 `index.html`（file:// 协议）会导致导航菜单无法加载。
-
 ## 语法校验
 
 ```bash
-# 校验所有 JS 文件语法
-find . -path './tools/prototype-loop-orchestrator' -prune -o -name '*.js' -print -exec node --check {} \;
+rg --files --null -g '*.js' js mock annotations | xargs -0 -n1 node --check
 ```
 
 ## Loop 阶段预检
@@ -65,14 +59,22 @@ python3 tools/loop_run.py check . --preflight-stage final
 - LLM Wiki 只由需求分析 Loop 消费。原型不查询知识库、不读取 query/loop-context 正文；新 Wiki 材料先回上游分析。包内原始证据仅供脚本校验完整性，来源元数据只用于追溯。
 - 如果启动规划、资料和项目记忆之间冲突，先回到需求确认或记录 open item，不直接实现。
 
+## 京东言犀演示范围
+
+- 本轮基线为 `ra-智能外呼中台京东言犀演示-51fe15cfddd449ec`，入口与校验摘要见 `config/requirement-analysis.json` 和 `memory/requirement-analysis-import.md`。
+- 改动承载在现有业务场景、外呼任务详情和通话记录。沿用当前后台布局、导航、已有供应商表单和原有租户业务。
+- 京东任务查询、名单追加回执、状态及结果回调、滚动明细查询统一使用本地模拟数据。页面允许选择当前演示的虚构账号，并用任务和会话归属约束记录。
+- 结果核对覆盖 `AC-054` 至 `AC-070`，包含 `81001` 首拨与重拨、`81002` 的独立结果、重复回数与补查失败重试。
+- 原目录旧充值轮的记录与资料可通过 `.loop-history/iterations/20261210-173158-recharge-s9-before-jd-yanxi` 查看。新的验证和功能记录使用本轮基线和实际交互证据。
+
 ## 修改约束
 
 - 本项目是无构建步骤的静态前端原型，入口为 `index.html`。
 - 可复用 B 端公共组件放入 `js/components/`，页面逻辑放入 `js/pages/`。
-- 修改业务规则后同步更新 `memory/business-rules.md`（该文件已被 CLAUDE.md 自动加载）。
+- 冻结业务规则通过导入工具物化到项目记忆。原型展示或技术决策写入 `docs/decisions.md`。
 - 功能范围和说明必须与 `memory/feature-list.md` 中的 `FUNC-*` 一致；原型页和操作保留上游 ID。
-- 新增或使用外部资料后同步更新 `memory/source-materials.md`。
-- 涉及 API 字段、参考项目字段、枚举、表格列、筛选项或详情字段时，同步更新 `memory/field-map.md`。
+- 资料定位使用 `memory/source-materials.md` 及冻结交接入口。
+- API 字段、枚举及页面字段对照已物化的 `memory/field-map.md`。发现业务事实缺口时记录并回需求分析核对。
 - 未确认的问题写入 `memory/open-items.md`（该文件已被 CLAUDE.md 自动加载）。
 - JS 修改后执行语法检查；资源路径修改后进行浏览器验证。
 - 进入实现、全局验证、标注和交付前必须通过对应 `tools/loop_run.py check` 阶段预检。
@@ -81,16 +83,5 @@ python3 tools/loop_run.py check . --preflight-stage final
 
 ## 安全规则 (Safety Rules)
 
-- **数据与逻辑分离**：所有大型 B 端数据集和 Mock 表格必须存放在 `mock/data.js` 中。严禁在 `js/pages/` 内部硬编码原始数据表。
+- **数据与逻辑分离**：演示数据使用 `mock/` 内的文件。页面脚本处理状态与交互。
 - **配置文件架构分离**：CLAUDE.md 严格限定于本地开发/校验命令（运行、测试、语法检查等），而 `.clauderules` 专门用于页面标注系统的安装、维护和运行时规则。
-
-## 本轮执行约束：充值业务评审调整-v0.2.0
-
-- 只读消费 `inputs/requirement-analysis/ra---1f8d50570fd1f220/prototype-handoff.json`，基线 ID 为 `ra-智能外呼充值业务评审调整-1f8d50570fd1f220`；验真与物化使用项目内 `tools/import_analysis.py`，不手改导入事实。
-- 本轮启动规划由用户“开始执行”批准；保持当前项目、技术栈和桌面管理后台风格。新旧时间、字段和权限冲突以已冻结 0.2.0 事实为准，不读取上游原始材料另造规则。
-- 按 S6 拆分逐步修改，每步使用 prototype-verifier 记录实际检查证据；不以图页可打开代替业务交互验收。
-- 业务改动限已冻结的 5 项 FUNC 和 7 个 PAGE；禁止重写无关外呼模块，Mock 与页面代码分离。
-- 保留完整旧说明文档与计算逻辑文档，采取增量修订；不得重复运行 begin-iteration 或破坏性底座重置。旧控制记录留在 `.loop-history/`，不作为本期验收证据。
-- 通过 `python3 tools/import_analysis.py publish-diagrams .` 复用需求分析图集，不重算几何。保留原型导航定制与原说明文档入口。
-- 本轮要求交互文档和人工标注提示词/覆盖清单，保留已有标注及无关锚点；不自动生成或合并正式 `annotations/annotations.js`。旧标注不当作本期新规则验证完成。
-- 未经新授权不提交或推送 GitHub、不部署、不调用生产充值或身份接口；验证受环境限制时如实记录，不绕过安全策略。

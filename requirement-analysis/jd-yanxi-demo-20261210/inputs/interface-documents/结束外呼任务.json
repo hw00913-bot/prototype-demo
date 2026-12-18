@@ -1,0 +1,198 @@
+{
+  "name": "结束job",
+  "url": "/api/voice_call/job_stopJob",
+  "method": [
+    "POST"
+  ],
+  "contentType": "object",
+  "header": [],
+  "reqParam": [
+    {
+      "name": "caller",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "调用时的开发者账号（通常为租户主账号userpin）",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "sign",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "签名值，对请求参数进行签名，如果请求体为空，则对空串\"\"进行签名",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "\t开发者账号caller授权的租户ID",
+      "sort": null,
+      "children": [],
+      "cobj": false
+    },
+    {
+      "name": "params",
+      "type": "string",
+      "required": true,
+      "example": "",
+      "desc": "",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "jobId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "任务id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "userPin",
+          "type": "string",
+          "required": true,
+          "example": null,
+          "desc": "有该机器人权限的言犀用户名",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "botId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "应用id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    }
+  ],
+  "respParam": [
+    {
+      "name": "code",
+      "type": "string",
+      "required": false,
+      "example": "",
+      "desc": "",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "required": false,
+      "example": "",
+      "desc": "",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "required": false,
+      "example": "",
+      "desc": "",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "data",
+      "type": "boolean",
+      "required": false,
+      "example": null,
+      "desc": "返回结果",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    }
+  ],
+  "statusCode": [
+    {
+      "code": "D1800",
+      "desc": "结束任务未知异常"
+    },
+    {
+      "code": "D1801",
+      "desc": "结束任务,任务id不能为空"
+    },
+    {
+      "code": "D1802",
+      "desc": "权限验证失败,请检查tenantId/userPin/jobId是否正确"
+    },
+    {
+      "code": "D1803",
+      "desc": "任务未在队列中或暂停中，不能结束任务"
+    }
+  ],
+  "summary": {
+    "contentType": "RICH_TEXT",
+    "desc": "<p><strong>功能说明</strong>：外呼任务创建后，支持对“队列中”和“暂停中”和“已完成”的任务执行结束操作，结束后任务无法再次追加或启动。<br/><strong>接口限流</strong>：200 TPS</p>"
+  },
+  "exampleShapes": {
+    "request": {
+      "sign": "str",
+      "params": "str",
+      "caller": "str",
+      "tenantId": "str"
+    },
+    "decoded_params": {
+      "jobId": "int",
+      "tenantId": "int",
+      "userPin": "str",
+      "botId": "int"
+    },
+    "success": {
+      "code": "str",
+      "data": "bool",
+      "message": "str",
+      "state": "int"
+    },
+    "failure": {
+      "code": "str",
+      "message": "str",
+      "state": "int"
+    },
+    "request_complete_json": true
+  },
+  "publicExampleOutcomes": {
+    "success": {
+      "code": "10000",
+      "state": 1,
+      "data": true
+    },
+    "failure": {
+      "code": "D1801",
+      "state": 0
+    }
+  },
+  "source": {
+    "title": "结束job",
+    "public_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/81ec440f8e6ee80a",
+    "data_url": "https://open-doc-yanxi-aicall.jd.com/api/doc/interface/81ec440f8e6ee80a",
+    "bytes": 3794,
+    "sha256": "10f317423c33f1a880588ad8a14fd9f425f527d4a90b6f962549f887801f56ec",
+    "snapshot_filename": "结束外呼任务.json",
+    "publication_times": {
+      "createTime": "2023-07-07T05:48:19.000+00:00",
+      "modifyTime": "2023-07-07T05:48:19.000+00:00"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "workflow": "prototype-loop",
+  "version": 1,
+  "projectId": "prototype-df4127ec",
+  "entry": "index.html",
+  "stage": "none",
+  "currentIteration": {
+    "name": "充值功能迭代",
+    "status": "active",
+    "planConfirmed": true,
+    "projectRulesWritten": true,
+    "memoryInitialized": true,
+    "confirmedAt": "2026-09-04T19:21:25",
+    "pmApprovedAt": "2026-09-04T19:21:25",
+    "pmApprovedBy": "用户",
+    "pmApprovalEvidence": "用户在查看 S1 启动规划摘要后明确回复“是”，确认按该规划进入后续阶段",
+    "approvedStartupPlanSha256": "e1d704b284b90c35982eb1e7ec8f9b7ba367a06a198ed23e98f92eacb6e7e906",
+    "approvedClaudeSha256": "b2cc60f96a26e5c80b4efdb1b340be51fabb07aa6edff13015615a79fc5f9865",
+    "planApprovalVersion": "plan-approval-v1",
+    "planApprovalId": "4faf021e5d80cbdd",
+    "startupPlanFrozenAt": "2026-09-04T19:21:25"
+  },
+  "artifacts": {
+    "decisions": "docs/decisions.md",
+    "projectMemory": "memory/project.md",
+    "businessRules": "memory/business-rules.md",
+    "fieldMap": "memory/field-map.md",
+    "taskPlan": "memory/task-plan.md",
+    "executionSteps": "memory/execution-steps.md",
+    "acceptanceMap": "memory/acceptance-map.md",
+    "verificationLog": "memory/verification-log.md",
+    "loopStatus": "memory/loop-status.md",
+    "circuitState": "memory/circuit-state.json",
+    "annotationCoverage": "memory/annotation-coverage.md",
+    "openItems": "memory/open-items.md",
+    "changeLog": "memory/change-log.md",
+    "navigation": "config/nav.json",
+    "annotations": "annotations/annotations.js",
+    "interactionDoc": "docs/interaction.html",
+    "businessProcess": "flowcharts/business-process.html",
+    "sequenceInteraction": "flowcharts/sequence-interaction.html",
+    "relatedSystems": "related-systems/index.html"
+  },
+  "verification": {
+    "serveOverHttp": true,
+    "checkJavaScriptSyntax": true,
+    "checkLocalResourcePaths": true,
+    "checkConsoleErrors": true,
+    "checkNavigation": true,
+    "checkCoreFlows": true,
+    "checkResponsive": true,
+    "checkAnnotations": true
+  },
+  "gates": {
+    "requirePreflight": true,
+    "requirePlanBeforeImplementation": true,
+    "requireStepVerification": true,
+    "requireVerificationLog": true,
+    "requireLocalEvidence": true,
+    "requireArtifactReconciliation": true,
+    "requireGlobalVerificationBeforeAnnotations": true,
+    "requireAnnotationCoverage": true,
+    "requireValidationBeforeHandoff": true
+  },
+  "stages": {
+    "s0": "completed",
+    "s1": "completed",
+    "s2": "completed",
+    "s3": "completed",
+    "s4": "completed",
+    "s5": "completed",
+    "s6": "completed",
+    "s7": "completed",
+    "s8": "completed",
+    "s9": "completed"
+  },
+  "frozenArtifacts": {
+    "memory/project-startup-plan.md": {
+      "sha256": "e1d704b284b90c35982eb1e7ec8f9b7ba367a06a198ed23e98f92eacb6e7e906",
+      "frozenAtStage": "S2",
+      "frozenAt": "2026-09-04T19:21:25"
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.1",
+  "analysis_engine": {
+    "name": "requirement-analysis-loop",
+    "version": "0.16.0"
+  },
+  "handoff_contract": {
+    "name": "requirement-analysis-to-prototype",
+    "version": "1.0"
+  },
+  "project": {
+    "name": "智能外呼中台京东言犀演示",
+    "version": "0.4.0"
+  },
+  "frozen_at": "2026-12-10T17:21:14+08:00",
+  "verification_status": "pass",
+  "baseline_id": "ra-智能外呼中台京东言犀演示-51fe15cfddd449ec",
+  "baseline_fingerprint": "51fe15cfddd449ec4d5a71f1100f06b2f3600c6e6902024b418beab3a2ee2de6",
+  "package_file": "deliverables/智能外呼中台京东言犀演示-prototype-input-v0.4.0-20261210-172114-169828.zip",
+  "files": [
+    {
+      "path": "inputs/current-prototype-evidence.md",
+      "bytes": 1745,
+      "sha256": "b66ec4f6bb184edd8a809c39fd070095abe080829e23de6a55afafda4d25d583"
+    },
+    {
+      "path": "inputs/demo-plan.md",
+      "bytes": 1514,
+      "sha256": "e57787ff8c6491099aeb6c041ad7454e8fcb1c297c40435d5538d65598034dff"
+    },
+    {
+      "path": "inputs/glossary.md",
+      "bytes": 1293,
+      "sha256": "abd7b09c1b97e1a71fb74f898a3b8bf67754a818c6f0c4b582070a767cddaa28"
+    },
+    {
+      "path": "inputs/interface-documents/任务客户名单追加.json",
+      "bytes": 14672,
+      "sha256": "2b8382bd934ef0f212b01fe638659eb76331a74e73c58e31d3b9c92fa4d7b848"
+    },
+    {
+      "path": "inputs/interface-documents/任务状态变更回调.html",
+      "bytes": 7606,
+      "sha256": "058e1f7f9cdf4dd201d0d48c97d8532b9bf7a493bb2ebf8cba35adedc487ff66"
+    },
+    {
+      "path": "inputs/interface-documents/外呼任务列表查询.json",
+      "bytes": 19615,
+      "sha256": "e85b835b0c04c8662c6026d4623ebc7e664a95bf6f93a68400922eca41e9ad8f"
+    },
+    {
+      "path": "inputs/interface-documents/明细滚动查询.json",
+      "bytes": 16876,
+      "sha256": "6d5713cb24d2b8b306523d0069c3c22a327accd6048ac7843f256954d1ee1e5e"
+    },
+    {
+      "path": "inputs/interface-documents/结束外呼任务.json",
+      "bytes": 4663,
+      "sha256": "62ef084591c4830447e68a0f6c002a9030984f6341bb4dc310fcd80eb83205a3"
+    },
+    {
+      "path": "inputs/interface-documents/结果明细回调.html",
+      "bytes": 9638,
+      "sha256": "5d60845d86e94146c20cb980730060c51782928387fac51c01d3cc4cba1e3632"
+    },
+    {
+      "path": "inputs/interface-documents/通话状态枚举.json",
+      "bytes": 9248,
+      "sha256": "8997f464c07a562ebb3e3041c614c7c909a83d9a4c361771b83ae197dde3cefc"
+    },
+    {
+      "path": "inputs/source-index.json",
+      "bytes": 7767,
+      "sha256": "e3b412e46f189f1b0f3f9c61fc3ec65d7e338dcdd37e948ac601ecc6a32b910b"
+    },
+    {
+      "path": "inputs/user-stories.md",
+      "bytes": 764,
+      "sha256": "2834b562d288c3f795a789afa32c29025cf94c3d178e3c03c139a5350e82ff8d"
+    },
+    {
+      "path": "inputs/wiki-context/jd-yanxi-task-and-result-excerpt.md",
+      "bytes": 23566,
+      "sha256": "cf798be04020ecdf33fb1492dbf45f5c137a7b9cd59c6ac791279dac1d893d36"
+    },
+    {
+      "path": "interfaces/interface-index.json",
+      "bytes": 34361,
+      "sha256": "b91d214a0c56351308c67601b35359257b38ff53e6f59c0b5974bdff5190da4d"
+    },
+    {
+      "path": "memory/business-rules.json",
+      "bytes": 7801,
+      "sha256": "7e3cd10a8d63b4d2ad4ba46b4e87c595cd4cd3a004c97f17ab0bdbd12c632aa5"
+    },
+    {
+      "path": "memory/diagram-deliverables.json",
+      "bytes": 139,
+      "sha256": "f778c8cf0b0d9b4b6c1e5ab3b4e6a94034810c6d955fa1d611701ccea5ca63eb"
+    },
+    {
+      "path": "memory/feature-list.json",
+      "bytes": 19844,
+      "sha256": "b56a6e8fbc48c938bdd307c503f539082a16c368785ab59f0db5fe91b40a4fae"
+    },
+    {
+      "path": "memory/normalized-user-stories.json",
+      "bytes": 7259,
+      "sha256": "23dd1e18af2d0b58e093e8333caebae0af2c620ec0dacb6b73557bec5a51d91c"
+    },
+    {
+      "path": "memory/project-facts.json",
+      "bytes": 4280,
+      "sha256": "75d52a7f5a6c599ff9d5aae8459d931e3298d6bef50db8a51d20629a03a8f362"
+    },
+    {
+      "path": "outputs/business-scenario-list.md",
+      "bytes": 879,
+      "sha256": "ec21583c4991899bcc210d7218064e161e7f00795f9959b513f8ae24293e05ac"
+    },
+    {
+      "path": "outputs/feature-list.md",
+      "bytes": 18666,
+      "sha256": "8642eddd5b2fd0d4c1f38fe826fb18334823781030b1c192a2f73c83a9209025"
+    },
+    {
+      "path": "outputs/g1-scope-review.md",
+      "bytes": 2627,
+      "sha256": "3dc6d553181ec05f8190a80f750498e07e8f97e4b40a4940ffc94cd033956d22"
+    },
+    {
+      "path": "outputs/g2-business-interface-review.md",
+      "bytes": 2831,
+      "sha256": "96105eb607490553c352dc19947de042ce88c9fe8809cc677bc36757fcfbe949"
+    },
+    {
+      "path": "outputs/g3-final-baseline-review.md",
+      "bytes": 2360,
+      "sha256": "22d852a2112b165a2eb3ae22c21fbd72a327c5940ab92f852158df7e05ea20fe"
+    },
+    {
+      "path": "outputs/menu-and-page-planning-reference.md",
+      "bytes": 5474,
+      "sha256": "d1c3c096e80b84d89bb64f1995a20beaf275d47a4c0ad09f139acc34a47a930c"
+    },
+    {
+      "path": "outputs/page-structure-atlas.html",
+      "bytes": 16278,
+      "sha256": "20ceba21f784d02729114689362e20c46f3df0b0549fa135599033f2e9a08d0e"
+    },
+    {
+      "path": "outputs/product-structure-and-business-process-baseline.md",
+      "bytes": 10960,
+      "sha256": "1e49c4824fa4c6d366fa7945925a2ec143c82eaabc30a39694d3c3620f85592b"
+    },
+    {
+      "path": "outputs/system-sequence-interface-verification-matrix.md",
+      "bytes": 5480,
+      "sha256": "6790253f6f789add21b7918ace9475c5f13d70f6acac700c3bf10d5b9ae531de"
+    },
+    {
+      "path": "planning/page-index.json",
+      "bytes": 13162,
+      "sha256": "08ee2764aa67f24a6c53f8fb78a967bfd460aacfe08da90bfa542ac9c2080c50"
+    },
+    {
+      "path": "runtime/open-items.json",
+      "bytes": 1088,
+      "sha256": "741546f1801967eb1201771b9a12ad1dcf78e10f37e396744b7e4b3c96829a96"
+    },
+    {
+      "path": "runtime/traceability.json",
+      "bytes": 14405,
+      "sha256": "f9ab95b598dae5e0aade5f1e58991f58848de1f52aa5381eb07389afc9bb49b8"
+    },
+    {
+      "path": "runtime/verification-report.json",
+      "bytes": 10636,
+      "sha256": "d3fd8ca59c50fc33bf44496195955d5b4a868708727335b1520c9eaac22a100f"
+    },
+    {
+      "path": "scenarios/SC-012.json",
+      "bytes": 7009,
+      "sha256": "efe53c884c845caaa040156eef08954b8958a2ea05ecf35b53336717c1890142"
+    },
+    {
+      "path": "scenarios/SC-013.json",
+      "bytes": 7012,
+      "sha256": "d004a545b9d2d48a07e7ee1826da4e3e63cb665af2b4670ed17c102d3ccfffba"
+    },
+    {
+      "path": "scenarios/SC-014.json",
+      "bytes": 7266,
+      "sha256": "2b8f73cd57aa2ff856937ddeb1779c2726f50720cd1a488b21f04b97501bfc3c"
+    },
+    {
+      "path": "scenarios/SC-015.json",
+      "bytes": 6381,
+      "sha256": "98aceb6d695fcebcb19850eaa2a00cc34fcb0201e91766edad3858d63a95133e"
+    },
+    {
+      "path": "scenarios/SC-016.json",
+      "bytes": 5196,
+      "sha256": "0bfe7eb38e99c3aa841563b9bc5803b16bf5d8dfb6bba1a24edbe33be589b9c1"
+    },
+    {
+      "path": "scenarios/SC-017.json",
+      "bytes": 658,
+      "sha256": "1c1bdcfc06dc420d880d90b1b2315da478a959c622359dce64ff638f2206d9d4"
+    },
+    {
+      "path": "scenarios/scenario-index.json",
+      "bytes": 4608,
+      "sha256": "7b3fce7f1f7fd44069114a5eba77934a8b27ca0ab546510a3eabaa305056d4ec"
+    },
+    {
+      "path": "sequences/SEQ-012.json",
+      "bytes": 3994,
+      "sha256": "c449eabadae2a5d204d9492f28a4767456d516804f8e392332f8c99a1c625534"
+    },
+    {
+      "path": "sequences/SEQ-013.json",
+      "bytes": 4070,
+      "sha256": "b4c16faee053af43bed43f7d6ed0e5678c0a66a27929063e3df8bde023e0f50d"
+    },
+    {
+      "path": "sequences/SEQ-014.json",
+      "bytes": 3679,
+      "sha256": "a162058d54fe00d0e4cf94d0d350debc15bddde47e98a6c8dfc149de813a63a7"
+    },
+    {
+      "path": "sequences/SEQ-015.json",
+      "bytes": 3814,
+      "sha256": "3ce69a8d4d1eef1719f3c461eb822c8715af196a7b26cef75b36215ff09d80b5"
+    },
+    {
+      "path": "sequences/SEQ-016.json",
+      "bytes": 3242,
+      "sha256": "fbd291ecbb3ee4c823c895d1b0c6d0543d11eedd8dbe2bca5082e6d600d4a86a"
+    },
+    {
+      "path": "sequences/sequence-index.json",
+      "bytes": 992,
+      "sha256": "2faaa5e2cf29d2efa68aa5fc564ba30f8d0e5e0b01fff2211f2769db8da33501"
+    },
+    {
+      "path": "prototype-handoff.json",
+      "bytes": 19477,
+      "sha256": "8b00d50379dd3001bc6bda95ffd8e96050b823c16865194eb2f0bed034ccc9e0"
+    }
+  ]
+}

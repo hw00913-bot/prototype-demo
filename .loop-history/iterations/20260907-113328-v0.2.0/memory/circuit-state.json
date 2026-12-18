@@ -1,0 +1,5 @@
+{
+  "threshold": 3,
+  "failures": [],
+  "lastPassed": {"step":"global","checkpoint":"zero-duration-final","at":"2026-09-05 15:18:14","consecutiveFailures":0}
+}

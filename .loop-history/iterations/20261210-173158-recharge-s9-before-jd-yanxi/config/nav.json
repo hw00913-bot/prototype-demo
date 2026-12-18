@@ -1,0 +1,16 @@
+{
+  "menu": [
+    {
+      "key": "index",
+      "label": "首页",
+      "icon": "🏠"
+    },
+    {
+      "key": "usage",
+      "label": "使用情况",
+      "entry": "account-dropdown",
+      "roles": ["tenant_user"],
+      "tenantScope": "current"
+    }
+  ]
+}

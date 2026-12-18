@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-014",
+  "scenario_id": "SC-014",
+  "name": "接收任务状态和通话结果",
+  "source_refs": [
+    "scenarios/SC-014.json",
+    "memory/business-rules.json",
+    "interfaces/interface-index.json#API-006",
+    "interfaces/interface-index.json#API-007"
+  ],
+  "acceptance_ids": [
+    "AC-061",
+    "AC-062",
+    "AC-063",
+    "AC-064"
+  ],
+  "participants": [
+    {
+      "id": "yanxi",
+      "name": "京东言犀本地模拟侧",
+      "kind": "external_system"
+    },
+    {
+      "id": "service",
+      "name": "中台本地业务逻辑",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "中台本地演示数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "yanxi",
+      "to": "service",
+      "message": "发送任务状态变更，载荷有租户、机器人、任务及状态",
+      "type": "external_call",
+      "api_id": "API-006",
+      "condition": "模拟状态事件"
+    },
+    {
+      "step": 2,
+      "from": "service",
+      "to": "data",
+      "message": "校验本地来源与载荷归属，核对任务关联",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "data",
+      "message": "更新该任务的运行状态",
+      "type": "request",
+      "api_id": null,
+      "condition": "状态事件有效且匹配关联"
+    },
+    {
+      "step": 4,
+      "from": "service",
+      "to": "yanxi",
+      "message": "模拟应答 code=10000",
+      "type": "response",
+      "api_id": "API-006",
+      "condition": "状态接收成功"
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "yanxi",
+      "message": "拒收，无效事件不写入场景数据",
+      "type": "error",
+      "api_id": "API-006",
+      "condition": "状态事件失败或归属不符"
+    },
+    {
+      "step": 6,
+      "from": "yanxi",
+      "to": "service",
+      "message": "投递通话结果，以 sid 表示一通电话，同时提供本地来源上下文",
+      "type": "external_call",
+      "api_id": "API-007",
+      "condition": "通话结束事件"
+    },
+    {
+      "step": 7,
+      "from": "service",
+      "to": "data",
+      "message": "从本地上下文取租户，核对机器人、任务和场景，定位相应会话",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "service",
+      "to": "data",
+      "message": "按会话归并。新增仅在会话未入账时增加一通",
+      "type": "request",
+      "api_id": null,
+      "condition": "结果有效且匹配关联"
+    },
+    {
+      "step": 9,
+      "from": "service",
+      "to": "data",
+      "message": "按模拟拨打次序更新客户最近结果，较早的迟到通话归历史",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "yanxi",
+      "message": "模拟应答 code=10000，重复有效消息也确认",
+      "type": "response",
+      "api_id": "API-007",
+      "condition": "会话写入或归并成功"
+    },
+    {
+      "step": 11,
+      "from": "service",
+      "to": "yanxi",
+      "message": "拒收，已有进度和结果保持原值",
+      "type": "error",
+      "api_id": "API-007",
+      "condition": "缺少会话、来源无法归属或结果本身失败"
+    }
+  ],
+  "notes": [
+    "状态回调与通话回调各自触发。任务已完成仍接受该关联下迟到的通话。",
+    "首拨和重拨使用不同会话 ID。仅本地事件提供结果回调的租户上下文。"
+  ]
+}

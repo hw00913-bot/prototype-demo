@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "stage": "S8",
+  "status": "pass",
+  "checked_at": "2026-12-10T17:10:10+08:00",
+  "reviewed_fingerprint": "f675f19447fd64fd5770ae6e4f572734589b62fed9ce43c82042a2d0db6cbc00",
+  "scenario_coverage": "5/5",
+  "acceptance_coverage": "17/17",
+  "ui_coverage": "4/4",
+  "trace_links": 157,
+  "g2_disposition": [
+    "ISSUE-024"
+  ],
+  "checks": [
+    "故事、场景、时序、功能、页面、操作和验收逐项对账通过。",
+    "功能拆分与界面、后台处理的归属经过语义复核。",
+    "TLC 模型的来源摘要和本轮事实一致，6 条约束均通过。",
+    "工作稿评审视图的相对文件链接有效，现有原型取证摘要一致。"
+  ],
+  "visual_review": {
+    "path": "outputs/page-structure-atlas.html",
+    "viewport": [
+      1440,
+      900
+    ],
+    "status": "pass",
+    "page_ids": [
+      "PAGE-008",
+      "PAGE-009",
+      "PAGE-010"
+    ],
+    "findings": "Chrome 离线检查时三个入口和层级连线完整，节点未重叠，页面内容可读。",
+    "screenshot": "/private/tmp/jd-demo-statechart.icUwwg/page-structure.png",
+    "sha256": "4711d65c01ca7dec283626d34b7438f70cc071181c170e1d08041002bc690129"
+  }
+}

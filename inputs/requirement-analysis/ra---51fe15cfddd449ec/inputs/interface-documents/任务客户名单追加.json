@@ -1,0 +1,512 @@
+{
+  "name": "任务客户名单追加",
+  "method": [
+    "POST"
+  ],
+  "url": "/api/voice_call/customer_appendCustomer",
+  "contentType": "JSONObject",
+  "header": [],
+  "reqParam": [
+    {
+      "name": "caller",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "调用时的开发者账号",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "sign",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "签名值，对请求参数进行签名，如果请求体为空，则对空串\"\"进行签名",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "开发者账号对应的租户ID",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "params",
+      "type": "object",
+      "required": true,
+      "example": "",
+      "desc": "业务参数",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "userPin",
+          "type": "string",
+          "required": true,
+          "example": null,
+          "desc": "有该机器人权限的言犀用户名",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "jobId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "Job任务id",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "customers",
+          "type": "array",
+          "required": true,
+          "example": null,
+          "desc": "客户列表,单次请求最大值为500,超过需要拆分",
+          "sort": null,
+          "children": [
+            {
+              "userPin": null,
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "客户名称",
+              "sort": null,
+              "children": [],
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "phone",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "客户号码，同一个任务名单中的客户号码不能重复",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "variable",
+              "type": "object",
+              "required": false,
+              "example": null,
+              "desc": "客户变量，调用方自定义参数，用于描述客户相关属性，可以在话术模板中充当播报变量，在查询接口及回调接口客户数据中会原样回传",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            }
+          ],
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "appendAction",
+          "type": "integer",
+          "required": false,
+          "example": null,
+          "desc": "名单追加后任务的处理逻辑设置，默认值0\n0-任务侧按平台方式控制任务状态\n1-追加后判断任务的状态是否为暂停，如果不是暂停，则启动任务\n2-追加后强制启动任务",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "async",
+          "type": "boolean",
+          "required": false,
+          "example": null,
+          "desc": "是否进行异步追加，如果为true则异步追加名单，false或为空则同步处理，高于100QPS建议使用异步模式",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "callbackUrl",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "回调地址，启用异步处理时生效，将名单追加的结果异步回调给追加功能使用方",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    }
+  ],
+  "respParam": [
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "example": null,
+      "desc": "返回报文状态码-10000表示成功，其它为失败",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "data",
+      "type": "object",
+      "required": true,
+      "example": null,
+      "desc": "返回结果数据\nduplicateList：重复名单列表\ninvalidList:异常名单，包含重复名单和其他格式异常的名单",
+      "sort": null,
+      "children": [
+        {
+          "userPin": null,
+          "name": "jobId",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "追加名单的任务ID",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "total",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "追加的名单总数",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "successfulCount",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "追加名单成功数量",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "invalidCount",
+          "type": "integer",
+          "required": true,
+          "example": null,
+          "desc": "追加名单失败数量",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "invalidFile",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "错误数据对应的下载文件地址",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "invalidList",
+          "type": "array",
+          "required": false,
+          "example": null,
+          "desc": "错误的名单列表",
+          "sort": null,
+          "children": [
+            {
+              "userPin": null,
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "异常客户名称，和传入数据一致",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "phone",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "追加的异常客户的电话号码，和传入数据一致",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "errorMsg",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "错误提示信息，duplicateList中仅会提示联系方式已存在的重复数据",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            }
+          ],
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "duplicateList",
+          "type": "array",
+          "required": false,
+          "example": null,
+          "desc": "重复名单列表",
+          "sort": null,
+          "children": [
+            {
+              "userPin": null,
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "异常客户名称，和传入数据一致",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "phone",
+              "type": "string",
+              "required": true,
+              "example": null,
+              "desc": "追加的异常客户的电话号码，和传入数据一致",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            },
+            {
+              "userPin": null,
+              "name": "errorMsg",
+              "type": "string",
+              "required": false,
+              "example": null,
+              "desc": "错误提示信息，duplicateList中仅会提示联系方式已存在的重复数据",
+              "sort": null,
+              "children": null,
+              "cobj": false
+            }
+          ],
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "errorMsg",
+          "type": "string",
+          "required": false,
+          "example": null,
+          "desc": "错误提示信息",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        },
+        {
+          "userPin": null,
+          "name": "callbackUrl",
+          "type": "string",
+          "required": true,
+          "example": null,
+          "desc": "追加名单的回调url地址",
+          "sort": null,
+          "children": null,
+          "cobj": false
+        }
+      ],
+      "cobj": false
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "required": false,
+      "example": null,
+      "desc": "返回结果描述信息追加导入客户异常",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    },
+    {
+      "name": "state",
+      "type": "integer",
+      "required": true,
+      "example": null,
+      "desc": "业务处理状态： 1-有效的业务处理成功，0-业务处理失败",
+      "sort": null,
+      "children": null,
+      "cobj": false
+    }
+  ],
+  "statusCode": [
+    {
+      "code": "D3300",
+      "desc": "追加导入客户存在异常，invalidList里会给出详细错误列表：目前有多种errorMSG：\n客户姓名或者联系方式不能为空。\n联系方式已存在。 \n单次追加不能超过500"
+    },
+    {
+      "code": "D3302",
+      "desc": "customers字段不能为空"
+    },
+    {
+      "code": "D3303",
+      "desc": "userPin字段不能为空"
+    },
+    {
+      "code": "D3305",
+      "desc": "jobId字段不能为空"
+    },
+    {
+      "code": "D3306",
+      "desc": "权限验证失败，请检查tenantId/userPin/jobId是否匹配合法"
+    },
+    {
+      "code": "D3307",
+      "desc": "追加导入客户系统错误，请联系言犀平台"
+    },
+    {
+      "code": "D3308",
+      "desc": "名单追加后任务启动模式[appendAction]指定错误，目前仅支持三种模式，对应的值分别为0、1、2"
+    },
+    {
+      "code": "D0000",
+      "desc": "接口限流拦截错误码标识;\n返回信息示例:\n你的动作太快了......请放慢节奏!"
+    }
+  ],
+  "summary": {
+    "contentType": "RICH_TEXT",
+    "desc": "<p>追加客户名单到指定外呼任务（客户名单信息以代码形式直接输入），接受单次最大处理名单数量为500，支持同步或异步处理数据导入。<br/>同步导入：QPS低或基本无并发导入需求，每次导入动作可以等待最大3-5秒处理，或对于获取导入执行结果实时性要求较高，可以选择同步导入。<br/>异步导入: 有较高QPS处理场景，或对于导入请求要求响应延时较低 ，可以接受延时返回导入执行结果。一般场景建议执行异步导入，如果不关注导入结果，可不传入异步导入结果回调地址。<br/>若导入频率较低，单次导入名单较多，建议使用任务名单按文件追加接口。</p>"
+  },
+  "source": {
+    "title": "任务客户名单追加",
+    "web_url": "https://open-doc-yanxi-aicall.jd.com/docs/public/saas/v1.0/interface/f99abd63656a848b",
+    "data_url": "https://open-doc-yanxi-aicall.jd.com/api/doc/interface/f99abd63656a848b",
+    "bytes": 11557,
+    "sha256": "47af416499574f2afd9105c7b53d701608f6f7f30476dcf2372076cd26791761",
+    "published_metadata": {
+      "createTime": "2024-09-24T08:43:40.000+00:00",
+      "modifyTime": "2024-09-24T08:43:40.000+00:00"
+    }
+  },
+  "exampleShapes": {
+    "request": {
+      "sign": "str",
+      "params": {
+        "userPin": "str",
+        "jobId": "int",
+        "customers": [
+          {
+            "phone": "str",
+            "name": "str",
+            "variable": {
+              "gender": "str",
+              "age": "str"
+            }
+          },
+          {
+            "phone": "str",
+            "name": "str",
+            "variable": {
+              "gender": "str",
+              "age": "str"
+            }
+          }
+        ]
+      },
+      "caller": "str",
+      "tenantId": "str"
+    },
+    "success": {
+      "code": "str",
+      "data": {
+        "total": "int",
+        "successfulCount": "int",
+        "invalidCount": "int",
+        "invalidList": [],
+        "duplicaList": []
+      },
+      "message": "str",
+      "state": "int"
+    },
+    "failure": {
+      "code": "str",
+      "data": {
+        "total": "int",
+        "successfulCount": "int",
+        "invalidCount": "int",
+        "invalidList": [
+          {
+            "phone": "str",
+            "name": "str",
+            "errorMsg": "str"
+          },
+          {
+            "phone": "str",
+            "name": "str",
+            "errorMsg": "str"
+          }
+        ],
+        "dumplicateList": [
+          {
+            "phone": "str",
+            "name": "str",
+            "errorMsg": "str"
+          },
+          {
+            "phone": "str",
+            "name": "str",
+            "errorMsg": "str"
+          }
+        ]
+      },
+      "message": "str",
+      "state": "int"
+    }
+  },
+  "embeddedBusinessParamsExampleShape": {
+    "userPin": "str",
+    "jobId": "int",
+    "customers": [
+      {
+        "phone": "str",
+        "name": "str",
+        "variable": {
+          "gender": "str",
+          "age": "str"
+        }
+      },
+      {
+        "phone": "str",
+        "name": "str",
+        "variable": {
+          "gender": "str",
+          "age": "str"
+        }
+      }
+    ]
+  },
+  "publicExampleResponseCodes": [
+    "10000",
+    "D3300"
+  ]
+}

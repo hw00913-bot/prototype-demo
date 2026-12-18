@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-016",
+  "scenario_id": "SC-016",
+  "name": "分别查看两轮营销的通话结果",
+  "source_refs": [
+    "scenarios/SC-016.json",
+    "memory/business-rules.json"
+  ],
+  "acceptance_ids": [
+    "AC-068",
+    "AC-069",
+    "AC-070"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "运营人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台原型界面",
+      "kind": "system"
+    },
+    {
+      "id": "data",
+      "name": "中台本地演示数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "在通话记录选择第一轮的业务场景",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "data",
+      "message": "按场景取得关联的 81001 和该任务已归并的会话",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "data",
+      "to": "ui",
+      "message": "返回首拨未接和重拨接通两通；本任务的最近结果为接通",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "ui",
+      "to": "operator",
+      "message": "展示场景、京东任务 ID、拨打时间和通话状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "有结果"
+    },
+    {
+      "step": 5,
+      "from": "ui",
+      "to": "operator",
+      "message": "展示所选场景的空态，记录数 0",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前场景或筛选无记录"
+    },
+    {
+      "step": 6,
+      "from": "operator",
+      "to": "ui",
+      "message": "改选第二轮场景查看同一客户的结果",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "ui",
+      "to": "data",
+      "message": "读取第二轮关联的 81002 和该轮记录",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "data",
+      "to": "ui",
+      "message": "返回第二轮独立的一通",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "operator",
+      "to": "ui",
+      "message": "切回第一轮核对历史与名单最近结论",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 10,
+      "from": "ui",
+      "to": "data",
+      "message": "读取第一轮对应的两通及客户最近一次拨打",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "operator",
+      "message": "外呼名单只列该任务中的一位客户，通话记录列两次拨打",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "回看读取已经归并的本地数据。两轮复用相同虚构号码，以场景和任务关联定位结果。",
+    "所有京东接口的数据实例由本地模拟提供。"
+  ]
+}

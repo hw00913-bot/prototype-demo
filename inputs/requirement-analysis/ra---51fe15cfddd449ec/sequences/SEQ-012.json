@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-012",
+  "scenario_id": "SC-012",
+  "name": "查询并保存京东任务关联",
+  "source_refs": [
+    "scenarios/SC-012.json",
+    "memory/business-rules.json",
+    "interfaces/interface-index.json#API-004"
+  ],
+  "acceptance_ids": [
+    "AC-054",
+    "AC-055",
+    "AC-056"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "运营人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台原型界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台本地业务逻辑",
+      "kind": "system"
+    },
+    {
+      "id": "yanxi",
+      "name": "京东言犀本地模拟侧",
+      "kind": "external_system"
+    },
+    {
+      "id": "data",
+      "name": "中台本地演示数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "选择京东言犀账号及机器人，输入任务 ID，点击查询",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "提交当前账号、机器人和任务 ID，固定本次查询范围",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "yanxi",
+      "message": "按租户、botId 和 jobIds 查询预置任务",
+      "type": "external_call",
+      "api_id": "API-004",
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "yanxi",
+      "to": "service",
+      "message": "返回 data.result 与业务结果码",
+      "type": "response",
+      "api_id": "API-004",
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "data",
+      "message": "按京东租户、机器人、任务 ID 检查现有场景占用",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "service",
+      "to": "ui",
+      "message": "返回查不到任务、归属不符、查询失败或已被关联的原因",
+      "type": "error",
+      "api_id": null,
+      "condition": "缺少有效匹配任务或该任务已占用"
+    },
+    {
+      "step": 7,
+      "from": "service",
+      "to": "ui",
+      "message": "回显任务名称、机器人和任务状态，允许确认绑定",
+      "type": "response",
+      "api_id": null,
+      "condition": "任务存在、归属匹配且可关联"
+    },
+    {
+      "step": 8,
+      "from": "operator",
+      "to": "ui",
+      "message": "核对回显并保存当前业务场景",
+      "type": "request",
+      "api_id": null,
+      "condition": "查询结果仍对应当前输入"
+    },
+    {
+      "step": 9,
+      "from": "ui",
+      "to": "service",
+      "message": "按当前输入与查验结果提交保存",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "data",
+      "message": "复核场景任务唯一性，保存本轮的场景和京东任务关系",
+      "type": "request",
+      "api_id": null,
+      "condition": "查询有效且保存时未占用"
+    },
+    {
+      "step": 11,
+      "from": "service",
+      "to": "ui",
+      "message": "反馈占用或输入已变化，保留其他场景已有结果",
+      "type": "error",
+      "api_id": null,
+      "condition": "复核失败"
+    },
+    {
+      "step": 12,
+      "from": "service",
+      "to": "ui",
+      "message": "显示关联成功并给出本轮任务入口",
+      "type": "response",
+      "api_id": null,
+      "condition": "关联写入成功"
+    }
+  ],
+  "notes": [
+    "查询后改动账号、机器人或任务 ID 时废弃旧查询结果，运营按新输入重查。取消不会产生关联。",
+    "第二轮另建业务场景后以新的京东任务重复此时序。第一轮原关联和结果继续保留。"
+  ]
+}

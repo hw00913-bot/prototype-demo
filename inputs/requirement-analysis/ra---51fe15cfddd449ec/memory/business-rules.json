@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0",
+  "business_rules": [
+    {
+      "id": "BR-038",
+      "name": "京东侧控制任务执行",
+      "statement": "京东侧负责创建任务、配置话术和拨打策略以及控制起停。中台以已建任务为输入，任务查询、回执、状态和通话回调、结果查询均由本地模拟数据驱动。",
+      "source_scenario_ids": [
+        "SC-012",
+        "SC-013",
+        "SC-014",
+        "SC-015",
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-033"
+      ]
+    },
+    {
+      "id": "BR-039",
+      "name": "任务关联与轮次隔离",
+      "statement": "场景保存中台场景 ID 与已核验的京东租户、机器人及任务 ID。一个场景关联一项任务，同一京东租户和机器人下的任务只可关联一个场景。任务缺失、归属不符或已占用时保留原关联。新一轮另建场景和绑定，首轮历史随原场景保存。",
+      "source_scenario_ids": [
+        "SC-012",
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-034",
+        "inputs/source-index.json#SRC-036"
+      ]
+    },
+    {
+      "id": "BR-040",
+      "name": "同步分批追加",
+      "statement": "手动导入核对姓名和手机号，把通过校验的行按当前关联任务拆成每请求最多 500 人。运用同步回执，名单接收后进入该任务的待拨名单。",
+      "source_scenario_ids": [
+        "SC-013"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-037"
+      ]
+    },
+    {
+      "id": "BR-041",
+      "name": "同任务号码去重",
+      "statement": "手机号仅在同一京东租户、机器人和任务组合内判断重复。同一号码在当前任务已接收时再次提交计为重复，换到另一任务时按该新任务的名单判断。",
+      "source_scenario_ids": [
+        "SC-013",
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-037"
+      ]
+    },
+    {
+      "id": "BR-042",
+      "name": "导入回执计数",
+      "statement": "按导入记录汇总输入行。总行数等于成功行、重复行和其他失败行之和。回执同时在异常列表和重复列表提到同一失败行时只计一次，重复行计入异常总数。汇总同时保留批次、原因与已接收客户。",
+      "source_scenario_ids": [
+        "SC-013"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-037"
+      ]
+    },
+    {
+      "id": "BR-043",
+      "name": "已结束任务追加失败",
+      "statement": "京东任务为 stopped 时追加失败，提示任务已结束。历史名单和导入记录继续可查。已完成 finished 与已结束 stopped 分开显示。",
+      "source_scenario_ids": [
+        "SC-013"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-038",
+        "inputs/source-index.json#SRC-042"
+      ]
+    },
+    {
+      "id": "BR-044",
+      "name": "任务进度由状态回调更新",
+      "statement": "状态事件按任务更新进度。主样例按队列中、执行中、已完成推进。任务状态和每位客户的拨打结果独立记录，接收名单后拨打状态为待拨。",
+      "source_scenario_ids": [
+        "SC-013",
+        "SC-014"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-038"
+      ]
+    },
+    {
+      "id": "BR-045",
+      "name": "结果事件必须匹配关联",
+      "statement": "根据本地模拟事件的租户上下文、机器人和任务对应已保存的场景。未匹配到关联或归属不符的事件拒绝入账。通话结束消息迟于已完成状态到达时仍按原关联处理。",
+      "source_scenario_ids": [
+        "SC-014",
+        "SC-015"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-038",
+        "inputs/source-index.json#SRC-039",
+        "inputs/source-index.json#SRC-040"
+      ]
+    },
+    {
+      "id": "BR-046",
+      "name": "回调和查询按会话归并",
+      "statement": "模拟回调的 sid 与查询的 sessionId 指向同一次拨打。以租户、机器人、任务与统一会话标识合并结果，同一通话的重复消息只计一条。相同会话的模拟结果一致，缺省字段保留已有值。",
+      "source_scenario_ids": [
+        "SC-014",
+        "SC-015",
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-039",
+        "inputs/source-index.json#SRC-040"
+      ]
+    },
+    {
+      "id": "BR-047",
+      "name": "首拨和重拨各留一条",
+      "statement": "首拨和策略重拨使用同一任务的不同会话。在虚构客户的同一任务内，模拟重拨次数与拨打次序一致。客户最近一次结果按拨打次序更新，送达较晚的早期通话仍入历史明细。通话次数与名单中的客户数分别计算。",
+      "source_scenario_ids": [
+        "SC-014",
+        "SC-015",
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-039",
+        "inputs/source-index.json#SRC-040"
+      ]
+    },
+    {
+      "id": "BR-048",
+      "name": "补查保留已入账记录",
+      "statement": "同步结果按发起时的关联任务查询已呼明细，每页最多 100 条。将各有效页归并到现有通话，再续查。查询失败时显示失败并保留已入账会话，再次发起时重复会话仍只计一条。",
+      "source_scenario_ids": [
+        "SC-015"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-040"
+      ]
+    },
+    {
+      "id": "BR-049",
+      "name": "按场景分别回看",
+      "statement": "外呼名单与通话记录按关联场景和任务显示。主样例中同一个客户的第一轮有两通、第二轮有一通。客户名单显示当前任务内该客户的最近结果，通话记录每次实际拨打一条。",
+      "source_scenario_ids": [
+        "SC-016"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-034"
+      ]
+    }
+  ],
+  "business_flows": [
+    {
+      "id": "FLOW-008",
+      "name": "京东任务关联到两轮营销结果回看",
+      "scenario_ids": [
+        "SC-012",
+        "SC-013",
+        "SC-014",
+        "SC-015",
+        "SC-016"
+      ],
+      "steps": [
+        "京东模拟侧预置第一轮和第二轮的任务。运营在中台先关联第一轮任务 81001。",
+        "运营在 81001 的呼叫名单中导入演示客户，按当前任务核对同步回执。",
+        "京东模拟侧更新任务进度，送达首拨未接的结果。策略重拨接通仍归 81001。",
+        "运营发起同步结果，补查到未随回调到达的重拨通话。首拨在查询结果中再次出现时与已有记录归并。",
+        "运营另建场景并关联 81002，可提交同一位客户。第二轮的模拟事件归该轮关联。",
+        "运营分别查看 81001 的两次拨打和 81002 的一次拨打，查看第一轮名单中的最近结果。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-032",
+        "inputs/source-index.json#SRC-033",
+        "inputs/source-index.json#SRC-034"
+      ]
+    }
+  ]
+}

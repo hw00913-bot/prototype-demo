@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-013",
+  "scenario_id": "SC-013",
+  "name": "同步下发名单和读取导入回执",
+  "source_refs": [
+    "scenarios/SC-013.json",
+    "memory/business-rules.json",
+    "interfaces/interface-index.json#API-005"
+  ],
+  "acceptance_ids": [
+    "AC-057",
+    "AC-058",
+    "AC-059",
+    "AC-060"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "运营人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台原型界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台本地业务逻辑",
+      "kind": "system"
+    },
+    {
+      "id": "yanxi",
+      "name": "京东言犀本地模拟侧",
+      "kind": "external_system"
+    },
+    {
+      "id": "data",
+      "name": "中台本地演示数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "在已关联任务的呼叫名单中手动导入姓名和手机号",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "将本文件绑定到发起时的京东任务，提交待校验行",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "service",
+      "message": "检查任务能否追加、校验姓名和号码，将待发送行按最多 500 人拆批",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "service",
+      "to": "ui",
+      "message": "显示已结束任务、缺列或名单不可提交的原因",
+      "type": "error",
+      "api_id": null,
+      "condition": "任务为 stopped 或文件不可提交"
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "yanxi",
+      "message": "用当前 jobId 和账号同步追加一批，async=false、appendAction=0",
+      "type": "external_call",
+      "api_id": "API-005",
+      "condition": "合法行可提交；每批一次"
+    },
+    {
+      "step": 6,
+      "from": "yanxi",
+      "to": "service",
+      "message": "返回本批接收数、异常数、重复行和失败原因",
+      "type": "response",
+      "api_id": "API-005",
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "service",
+      "to": "data",
+      "message": "核对回执任务归属和数量，写入接收行及批次结果",
+      "type": "request",
+      "api_id": null,
+      "condition": "收到可核对的同步回执"
+    },
+    {
+      "step": 8,
+      "from": "service",
+      "to": "data",
+      "message": "记录系统失败或无法核对的原因，保留此前已接收行",
+      "type": "request",
+      "api_id": null,
+      "condition": "请求失败或回执不一致"
+    },
+    {
+      "step": 9,
+      "from": "service",
+      "to": "service",
+      "message": "如有下一批，继续从当前关联按批追加",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次仍有可提交的批次"
+    },
+    {
+      "step": 10,
+      "from": "service",
+      "to": "ui",
+      "message": "展示总行数、成功数、重复数、其他失败数和批次",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次批次处理完毕"
+    },
+    {
+      "step": 11,
+      "from": "operator",
+      "to": "ui",
+      "message": "打开导入记录查看历史批次和错误原因",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 12,
+      "from": "ui",
+      "to": "data",
+      "message": "读取当前任务的导入记录并呈现",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "重复行包含在异常数内。模拟 D3300 的部分接收只有在计数自洽时使用，异常行只计一次。",
+    "已接收客户进入待拨名单，后续任务进度由模拟京东事件独立更新。"
+  ]
+}

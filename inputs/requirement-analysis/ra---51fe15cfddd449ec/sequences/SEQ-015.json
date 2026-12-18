@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-015",
+  "scenario_id": "SC-015",
+  "name": "从当前京东任务补查漏收的会话",
+  "source_refs": [
+    "scenarios/SC-015.json",
+    "memory/business-rules.json",
+    "interfaces/interface-index.json#API-008"
+  ],
+  "acceptance_ids": [
+    "AC-065",
+    "AC-066",
+    "AC-067"
+  ],
+  "participants": [
+    {
+      "id": "operator",
+      "name": "运营人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "中台原型界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "中台本地业务逻辑",
+      "kind": "system"
+    },
+    {
+      "id": "yanxi",
+      "name": "京东言犀本地模拟侧",
+      "kind": "external_system"
+    },
+    {
+      "id": "data",
+      "name": "中台本地演示数据",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "operator",
+      "to": "ui",
+      "message": "在外呼任务详情点击同步结果",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "service",
+      "message": "以发起时的关联任务和租户、机器人为操作范围",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "service",
+      "to": "yanxi",
+      "message": "查询该任务已呼明细，startIndex 初始为 0，limit 不超过 100",
+      "type": "external_call",
+      "api_id": "API-008",
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "yanxi",
+      "to": "service",
+      "message": "返回当前页会话及 nextStartIndex，或返回模拟失败",
+      "type": "response",
+      "api_id": "API-008",
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "service",
+      "to": "service",
+      "message": "校验返回码、归属、会话字段和非空页游标",
+      "type": "request",
+      "api_id": null,
+      "condition": "收到本地查询回包"
+    },
+    {
+      "step": 6,
+      "from": "service",
+      "to": "data",
+      "message": "以和回调相同的任务和会话键归并，并累计本次补入条数",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前页通过校验且有明细"
+    },
+    {
+      "step": 7,
+      "from": "service",
+      "to": "yanxi",
+      "message": "以响应游标读取下一页，即使当前页少于 limit",
+      "type": "external_call",
+      "api_id": "API-008",
+      "condition": "通过校验且仍有明细；按页重复"
+    },
+    {
+      "step": 8,
+      "from": "service",
+      "to": "ui",
+      "message": "结束同步并展示本次新增数量",
+      "type": "response",
+      "api_id": null,
+      "condition": "成功返回的 jobDetails 为空数组"
+    },
+    {
+      "step": 9,
+      "from": "service",
+      "to": "ui",
+      "message": "展示失败及已补入数量，保留前序已入账会话",
+      "type": "error",
+      "api_id": null,
+      "condition": "回包失败、不能续查或归属异常"
+    },
+    {
+      "step": 10,
+      "from": "operator",
+      "to": "ui",
+      "message": "按需要再次点击同步结果",
+      "type": "request",
+      "api_id": null,
+      "condition": "前次同步报告失败"
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "service",
+      "message": "按所选关联从 0 重查，已入账的会话仍只计一条",
+      "type": "request",
+      "api_id": null,
+      "condition": "运营重试"
+    }
+  ],
+  "notes": [
+    "主样例查询 0 → 101 → 102。首个非空页复用首拨会话，下一非空页补到重拨会话，成功的空页结束。",
+    "中途切换界面时仍以本次发起时的关联写回，界面显示对应任务结果。"
+  ]
+}

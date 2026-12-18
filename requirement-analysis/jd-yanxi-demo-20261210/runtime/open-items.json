@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "id": "ISSUE-024",
+      "title": "京东真实接口契约待联调",
+      "description": "存档表和示例在任务列表分页外层、名单重复字段的拼写、查询数据类型和回调载荷上存在差异。生产网关、验签、回调归属、游标终止和跨来源会话标识一致性需要生产联调。",
+      "severity": "low",
+      "status": "accepted_risk",
+      "owner": "后续京东生产联调负责人",
+      "resolution_scope": "interface_contract_disposition",
+      "related_ids": [
+        "SRC-035",
+        "SRC-036",
+        "SRC-037",
+        "SRC-038",
+        "SRC-039",
+        "SRC-040",
+        "API-004",
+        "API-005",
+        "API-006",
+        "API-007",
+        "API-008"
+      ],
+      "resolution": "2026-12-10 用户回复「确认 g2」。本轮演示采用 G2 核对的本地模拟契约，文档差异与待核项作为真实接入的联调事项保留。批准依据见 outputs/g2-business-interface-review.md 和 runtime/loop-state.json 的 G2 记录。"
+    }
+  ]
+}

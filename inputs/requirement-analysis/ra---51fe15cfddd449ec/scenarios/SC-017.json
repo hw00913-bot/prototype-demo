@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-017",
+  "name": "在中台维护京东任务",
+  "scope": "out_of_scope",
+  "summary": "京东侧持有任务创建、话术、拨打策略与启停操作。中台演示覆盖任务关联、客户下发及结果接收。",
+  "actors": [
+    "京东侧运营人员"
+  ],
+  "trigger": "配置本轮任务、话术和拨打策略，或操作任务起停",
+  "preconditions": [],
+  "main_flow": [],
+  "alternate_flows": [],
+  "postconditions": [],
+  "acceptance_points": [],
+  "source_story_ids": [
+    "US-011"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033"
+  ]
+}

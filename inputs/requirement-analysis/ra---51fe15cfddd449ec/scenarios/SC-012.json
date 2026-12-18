@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-012",
+  "name": "关联京东已建任务",
+  "scope": "in_scope",
+  "summary": "在业务场景里查询并保存唯一关联，新一轮独立关联，旧场景结果可继续回看。",
+  "actors": [
+    "运营人员",
+    "外呼中台",
+    "京东言犀（本地模拟）"
+  ],
+  "trigger": "准备一轮营销，京东已有任务",
+  "preconditions": [
+    "本地已配置当前场景可用的虚构京东租户、账号和机器人。",
+    "京东模拟侧已预置独立任务 81001、81002。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "运营人员",
+      "action": "在新建业务场景中选择京东言犀、演示账号和机器人，输入任务 ID 并查询。",
+      "system_response": "中台收到当前选择范围内的任务查询。",
+      "rule_ids": [
+        "BR-038",
+        "BR-039"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "限定租户、机器人和任务 ID，向京东模拟侧查询。",
+      "system_response": "以本次输入为准查找已建任务。",
+      "rule_ids": [
+        "BR-039"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "京东言犀（本地模拟）",
+      "action": "返回匹配的任务名称、机器人和状态。",
+      "system_response": "结果对应本次模拟查询的范围。",
+      "rule_ids": [
+        "BR-038"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "核对任务归属与占用状态，展示可关联的任务。",
+      "system_response": "只有当前查询仍对应表单的账号、机器人及任务输入时可确认。",
+      "rule_ids": [
+        "BR-039"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "运营人员",
+      "action": "核对任务回显并保存场景。",
+      "system_response": "提交当前查验通过的场景关联。",
+      "rule_ids": [
+        "BR-039"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "外呼中台",
+      "action": "保存前复核占用，写入场景与京东任务的关联。",
+      "system_response": "从业务场景及外呼列表可找到刚绑定的任务。",
+      "rule_ids": [
+        "BR-039"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-101",
+      "condition": "任务不存在、归属不匹配或未能查到可信的匹配结果",
+      "steps": [
+        "提示任务未查到或归属有误，保留表单输入，等待运营核对后发起新查询。"
+      ]
+    },
+    {
+      "id": "ALT-102",
+      "condition": "查询或保存时发现同一任务已被其他场景关联",
+      "steps": [
+        "提示重复关联，之前的场景、名单和结果仍归其原关联。"
+      ]
+    },
+    {
+      "id": "ALT-103",
+      "condition": "运营取消保存或改动影响归属的输入",
+      "steps": [
+        "取消本次保存。更换账号、机器人或任务 ID 后须按新输入重新查询。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "保存一条可用于后续名单和结果归属的场景关联。",
+    "新一轮另建场景并命中 81002 时，81001 的关联与历史结果仍可回看。"
+  ],
+  "acceptance_points": [
+    "AC-054",
+    "AC-055",
+    "AC-056"
+  ],
+  "source_story_ids": [
+    "US-011"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033",
+    "inputs/source-index.json#SRC-034",
+    "inputs/source-index.json#SRC-036"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "运营人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "外呼中台",
+        "kind": "system"
+      },
+      {
+        "id": "yanxi",
+        "name": "京东言犀（本地模拟）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "准备关联一轮营销"
+      },
+      {
+        "id": "enter",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "选择账号与机器人，输入任务 ID",
+        "step_ref": 1
+      },
+      {
+        "id": "lookup",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "按当前输入范围查任务",
+        "step_ref": 2
+      },
+      {
+        "id": "task",
+        "lane_id": "yanxi",
+        "type": "action",
+        "order": 4,
+        "label": "提供本地已建任务数据",
+        "step_ref": 3
+      },
+      {
+        "id": "verify",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 5,
+        "label": "任务归属正确且可关联？",
+        "step_ref": 4
+      },
+      {
+        "id": "missing",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 6,
+        "label": "看到任务和归属核对提示"
+      },
+      {
+        "id": "occupied",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 7,
+        "label": "看到该任务已关联提示"
+      },
+      {
+        "id": "confirm",
+        "lane_id": "operator",
+        "type": "decision",
+        "order": 8,
+        "label": "核对回显后是否保存？",
+        "step_ref": 5
+      },
+      {
+        "id": "cancel",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 9,
+        "label": "取消保存或重新查询"
+      },
+      {
+        "id": "commit",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "复核占用并保存关联",
+        "step_ref": 6
+      },
+      {
+        "id": "saved",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 11,
+        "label": "查看已关联任务"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "enter"
+      },
+      {
+        "from": "enter",
+        "to": "lookup"
+      },
+      {
+        "from": "lookup",
+        "to": "task"
+      },
+      {
+        "from": "task",
+        "to": "verify"
+      },
+      {
+        "from": "verify",
+        "to": "missing",
+        "label": "查不到或归属不符",
+        "path_id": "ALT-101"
+      },
+      {
+        "from": "verify",
+        "to": "occupied",
+        "label": "已关联其他场景",
+        "path_id": "ALT-102"
+      },
+      {
+        "from": "verify",
+        "to": "confirm",
+        "label": "归属正确且可关联"
+      },
+      {
+        "from": "confirm",
+        "to": "cancel",
+        "label": "取消或输入已变化",
+        "path_id": "ALT-103"
+      },
+      {
+        "from": "confirm",
+        "to": "commit",
+        "label": "确认保存"
+      },
+      {
+        "from": "commit",
+        "to": "occupied",
+        "label": "保存前发现关联占用",
+        "path_id": "ALT-102"
+      },
+      {
+        "from": "commit",
+        "to": "saved",
+        "label": "保存成功"
+      }
+    ]
+  }
+}

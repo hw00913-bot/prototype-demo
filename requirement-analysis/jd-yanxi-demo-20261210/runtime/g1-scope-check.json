@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-12-10T16:03:24+08:00",
+  "stage": "S2",
+  "status": "pass",
+  "gate": "G1",
+  "scenario_fingerprint": "2185abf080367555f0d5c4e52e167c7a223ed283f97be21f12f860e1237bac28",
+  "counts": {
+    "sources": 11,
+    "user_stories": 5,
+    "acceptance_criteria": 17,
+    "in_scope_scenarios": 5,
+    "out_of_scope_scenarios": 1
+  },
+  "checks": [
+    "来源索引、存档摘要与未决项引用核对通过",
+    "场景和本期用户故事及验收条件逐项对照通过",
+    "评审稿包含全部本期场景与两轮演示任务",
+    "原型取证时的七个文件与当前内容摘要一致"
+  ]
+}

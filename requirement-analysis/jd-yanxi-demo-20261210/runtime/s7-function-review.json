@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "stage": "S7",
+  "status": "pass",
+  "feature_count": 7,
+  "acceptance_count": 17,
+  "ui_action_count": 7,
+  "feature_granularity": "business-operation@2",
+  "semantic_review": [
+    {
+      "scenario": "SC-012",
+      "operations": [
+        "FUNC-006"
+      ],
+      "rationale": "查询与保存共同完成任务关联，复用给第二轮。"
+    },
+    {
+      "scenario": "SC-013",
+      "operations": [
+        "FUNC-007",
+        "FUNC-008"
+      ],
+      "rationale": "提交名单和重开历史回执有独立触发和结果；批次、去重、失败反馈随名单提交。"
+    },
+    {
+      "scenario": "SC-014",
+      "operations": [
+        "FUNC-009",
+        "FUNC-010"
+      ],
+      "rationale": "状态变更和每通结果是不同事件，分别更新任务进度及会话记录。"
+    },
+    {
+      "scenario": "SC-015",
+      "operations": [
+        "FUNC-011"
+      ],
+      "rationale": "独立发起的补查用于补齐漏收通话，分页、失败重试与同会话合并随此操作。"
+    },
+    {
+      "scenario": "SC-016",
+      "operations": [
+        "FUNC-012"
+      ],
+      "rationale": "外呼名单与通话记录复用查看本轮结果的能力，汇总和逐通详情来自同一读操作。"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "threshold": 3,
+  "failures": [
+    { "stepId": "global", "checkpoint": "tenant-create-submit-length", "consecutiveFailures": 1, "lastError": "专项浏览器边界测试：正常键盘限50字，但自动化fill填入51字名称后提交成功；submitTenantFormModal缺少提交长度复核。未修改业务代码，不回滚既有阶段。", "updatedAt": "2026-09-08" },
+    { "stepId": "step-02", "checkpoint": "pack-datetime-readonly", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "global", "checkpoint": "old-annotations-removal", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-02", "checkpoint": "submit-feedback-visible", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "final", "checkpoint": "historical-annotations", "consecutiveFailures": 2, "lastError": "原正式标注与本轮来源、字段和目标冲突；仅允许人工独立生成审核后明确回写。新提示词/文档/52锚点合同已通过，保持S9，不重复无变化检查。", "resolutionNote": "D-022已授权暂时删除旧红点，删除专项验证通过；本条保留历史终检结果，新版正式数据尚未回写，不以空数据重跑或宣称final通过。", "updatedAt": "2026-09-07" },
+    { "stepId": "s9-documents", "checkpoint": "document-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-02", "checkpoint": "drawer-layout", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "global", "checkpoint": "global-extra", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "s8-preflight", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "navigation", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-07", "checkpoint": "step-verification", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-06", "checkpoint": "browser-evidence", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    { "stepId": "step-05", "checkpoint": "step-verification", "consecutiveFailures": 0, "lastError": "", "updatedAt": "2026-09-07" },
+    {
+      "stepId": "step-04",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07"
+    },
+    {
+      "stepId": "step-01",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:00:00+08:00"
+    },
+    {
+      "stepId": "step-02",
+      "checkpoint": "step-verification",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:10:00+08:00"
+    },
+    {
+      "stepId": "step-03",
+      "checkpoint": "layout",
+      "consecutiveFailures": 0,
+      "lastError": "",
+      "updatedAt": "2026-09-07T12:18:00+08:00"
+    }
+  ]
+}

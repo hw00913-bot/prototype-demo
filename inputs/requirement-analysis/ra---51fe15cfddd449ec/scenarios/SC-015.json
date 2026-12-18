@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-015",
+  "name": "查询补齐漏收的通话结果",
+  "scope": "in_scope",
+  "summary": "同步后找回漏收会话，并按会话归并已收到的记录。",
+  "actors": [
+    "运营人员",
+    "外呼中台",
+    "京东言犀（本地模拟）"
+  ],
+  "trigger": "当前任务有未回传的通话结果",
+  "preconditions": [
+    "已打开有京东关联的任务详情。",
+    "模拟查询提供已呼明细，包含一条漏收的重拨会话。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "运营人员",
+      "action": "在当前任务详情点击同步结果。",
+      "system_response": "确认要补查当前查看的关联任务。",
+      "rule_ids": [
+        "BR-039",
+        "BR-048"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼中台",
+      "action": "按发起时的任务范围请求一页已呼明细。",
+      "system_response": "同一次同步保持任务范围一致。",
+      "rule_ids": [
+        "BR-045",
+        "BR-048"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "京东言犀（本地模拟）",
+      "action": "返回当前游标下的明细和续查信息，或返回模拟失败。",
+      "system_response": "查询完毕后给出本地约定的末页反馈。",
+      "rule_ids": [
+        "BR-038",
+        "BR-048"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外呼中台",
+      "action": "校验回包，归并有效页的明细并继续下一页。",
+      "system_response": "已有会话合并，本轮初次收到的会话计入补入数。",
+      "rule_ids": [
+        "BR-045",
+        "BR-046",
+        "BR-047",
+        "BR-048"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "外呼中台",
+      "action": "读完后汇报本次同步结果与新增数量。",
+      "system_response": "在该任务的通话记录中可核对补查后的结果。",
+      "rule_ids": [
+        "BR-048",
+        "BR-049"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-110",
+      "condition": "查询失败或回包无法安全推进游标",
+      "steps": [
+        "提示同步失败及本次已补入的数量，保留此前已入账记录。"
+      ]
+    },
+    {
+      "id": "ALT-111",
+      "condition": "运营在失败后再次发起同步",
+      "steps": [
+        "仍按所选关联重查，已有会话按同一规则合并，仅统计首次补入的会话。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "成功时保存此次补入会话的结果。相同会话的回调和查询在列表中只占一条。",
+    "失败时可重试，已收到的回调及已经入账的页继续可查。"
+  ],
+  "acceptance_points": [
+    "AC-065",
+    "AC-066",
+    "AC-067"
+  ],
+  "source_story_ids": [
+    "US-014"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-032",
+    "inputs/source-index.json#SRC-033",
+    "inputs/source-index.json#SRC-039",
+    "inputs/source-index.json#SRC-040"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "运营人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "外呼中台",
+        "kind": "system"
+      },
+      {
+        "id": "yanxi",
+        "name": "京东言犀（本地模拟）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "待核对任务通话"
+      },
+      {
+        "id": "sync",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "同步结果",
+        "step_ref": 1
+      },
+      {
+        "id": "query",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "按本次关联范围请求一页",
+        "step_ref": 2
+      },
+      {
+        "id": "page",
+        "lane_id": "yanxi",
+        "type": "action",
+        "order": 4,
+        "label": "返回模拟查询结果",
+        "step_ref": 3
+      },
+      {
+        "id": "route",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 5,
+        "label": "查询状态及明细是否有效？"
+      },
+      {
+        "id": "ingest",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "合并该页有效会话",
+        "step_ref": 4
+      },
+      {
+        "id": "fail",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 7,
+        "label": "反馈失败并保留已入账的结果"
+      },
+      {
+        "id": "retry",
+        "lane_id": "operator",
+        "type": "decision",
+        "order": 8,
+        "label": "是否再同步一次？"
+      },
+      {
+        "id": "abort",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 9,
+        "label": "查看已收到的通话"
+      },
+      {
+        "id": "report",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "显示同步结果和补入数量",
+        "step_ref": 5
+      },
+      {
+        "id": "end",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 11,
+        "label": "可回看补齐的记录"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "sync"
+      },
+      {
+        "from": "sync",
+        "to": "query"
+      },
+      {
+        "from": "query",
+        "to": "page"
+      },
+      {
+        "from": "page",
+        "to": "route"
+      },
+      {
+        "from": "route",
+        "to": "ingest",
+        "label": "有有效明细且可续查"
+      },
+      {
+        "from": "route",
+        "to": "report",
+        "label": "读到约定的结束页"
+      },
+      {
+        "from": "route",
+        "to": "fail",
+        "label": "响应失败或本页无效",
+        "path_id": "ALT-110"
+      },
+      {
+        "from": "ingest",
+        "to": "query",
+        "label": "按响应游标继续"
+      },
+      {
+        "from": "fail",
+        "to": "retry"
+      },
+      {
+        "from": "retry",
+        "to": "sync",
+        "label": "再次点击同步结果",
+        "path_id": "ALT-111"
+      },
+      {
+        "from": "retry",
+        "to": "abort",
+        "label": "暂时结束"
+      },
+      {
+        "from": "report",
+        "to": "end"
+      }
+    ]
+  }
+}

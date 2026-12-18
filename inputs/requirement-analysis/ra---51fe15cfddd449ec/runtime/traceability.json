@@ -1,0 +1,801 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T17:08:16+08:00",
+  "generated_from": [
+    "memory/normalized-user-stories.json",
+    "scenarios/scenario-index.json",
+    "sequences/sequence-index.json",
+    "interfaces/interface-index.json",
+    "memory/business-rules.json",
+    "memory/feature-list.json",
+    "planning/page-index.json",
+    "runtime/open-items.json"
+  ],
+  "links": [
+    {
+      "from": "AC-054",
+      "to": "FUNC-006",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-055",
+      "to": "FUNC-006",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-056",
+      "to": "FUNC-006",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-057",
+      "to": "FUNC-007",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-058",
+      "to": "FUNC-007",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-059",
+      "to": "FUNC-007",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-060",
+      "to": "FUNC-007",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-060",
+      "to": "FUNC-008",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-061",
+      "to": "FUNC-009",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-062",
+      "to": "FUNC-010",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-063",
+      "to": "FUNC-010",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-064",
+      "to": "FUNC-009",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-064",
+      "to": "FUNC-010",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-065",
+      "to": "FUNC-011",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-066",
+      "to": "FUNC-011",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-067",
+      "to": "FUNC-011",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-068",
+      "to": "FUNC-012",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-069",
+      "to": "FUNC-012",
+      "type": "verifies"
+    },
+    {
+      "from": "AC-070",
+      "to": "FUNC-012",
+      "type": "verifies"
+    },
+    {
+      "from": "API-004",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "API-004",
+      "to": "SEQ-012",
+      "type": "constrains_sequence"
+    },
+    {
+      "from": "API-005",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "API-005",
+      "to": "SEQ-013",
+      "type": "constrains_sequence"
+    },
+    {
+      "from": "API-006",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "API-006",
+      "to": "SEQ-014",
+      "type": "constrains_sequence"
+    },
+    {
+      "from": "API-007",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "API-007",
+      "to": "SEQ-014",
+      "type": "constrains_sequence"
+    },
+    {
+      "from": "API-008",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "API-008",
+      "to": "SEQ-015",
+      "type": "constrains_sequence"
+    },
+    {
+      "from": "FUNC-006",
+      "to": "ACTION-023",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-006",
+      "to": "ACTION-024",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-006",
+      "to": "PAGE-008",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "FUNC-007",
+      "to": "ACTION-025",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-007",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "FUNC-008",
+      "to": "ACTION-026",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-008",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "FUNC-011",
+      "to": "ACTION-027",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-011",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "FUNC-012",
+      "to": "ACTION-028",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-012",
+      "to": "ACTION-029",
+      "type": "operated_by"
+    },
+    {
+      "from": "FUNC-012",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "FUNC-012",
+      "to": "PAGE-010",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "PAGE-008",
+      "to": "ACTION-023",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-008",
+      "to": "ACTION-024",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-009",
+      "to": "ACTION-025",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-009",
+      "to": "ACTION-026",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-009",
+      "to": "ACTION-027",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-009",
+      "to": "ACTION-028",
+      "type": "contains"
+    },
+    {
+      "from": "PAGE-010",
+      "to": "ACTION-029",
+      "type": "contains"
+    },
+    {
+      "from": "SC-012",
+      "to": "ACTION-023",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "ACTION-024",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "API-004",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-012",
+      "to": "BR-038",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "BR-039",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "FLOW-008",
+      "type": "part_of_flow"
+    },
+    {
+      "from": "SC-012",
+      "to": "FUNC-006",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "PAGE-008",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-012",
+      "to": "SEQ-012",
+      "type": "sequenced_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "ACTION-025",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "ACTION-026",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "API-005",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-039",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-040",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-041",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-042",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-043",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "BR-044",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "FLOW-008",
+      "type": "part_of_flow"
+    },
+    {
+      "from": "SC-013",
+      "to": "FUNC-007",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "FUNC-008",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-013",
+      "to": "SEQ-013",
+      "type": "sequenced_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "API-006",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-014",
+      "to": "API-007",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-014",
+      "to": "BR-038",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "BR-044",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "BR-045",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "BR-046",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "BR-047",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "FLOW-008",
+      "type": "part_of_flow"
+    },
+    {
+      "from": "SC-014",
+      "to": "FUNC-009",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "FUNC-010",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-014",
+      "to": "SEQ-014",
+      "type": "sequenced_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "ACTION-027",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "API-008",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-038",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-039",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-045",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-046",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-047",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-048",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "BR-049",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "FLOW-008",
+      "type": "part_of_flow"
+    },
+    {
+      "from": "SC-015",
+      "to": "FUNC-011",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-015",
+      "to": "SEQ-015",
+      "type": "sequenced_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "ACTION-028",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "ACTION-029",
+      "type": "performed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "API-009",
+      "type": "requires_interface"
+    },
+    {
+      "from": "SC-016",
+      "to": "BR-039",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "BR-041",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "BR-046",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "BR-047",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "BR-049",
+      "type": "governed_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "FLOW-008",
+      "type": "part_of_flow"
+    },
+    {
+      "from": "SC-016",
+      "to": "FUNC-012",
+      "type": "realized_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "PAGE-009",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "PAGE-010",
+      "type": "surfaced_by"
+    },
+    {
+      "from": "SC-016",
+      "to": "SEQ-016",
+      "type": "sequenced_by"
+    },
+    {
+      "from": "SEQ-012",
+      "to": "API-004",
+      "type": "calls"
+    },
+    {
+      "from": "SEQ-012",
+      "to": "PAGE-008",
+      "type": "informs_page"
+    },
+    {
+      "from": "SEQ-013",
+      "to": "API-005",
+      "type": "calls"
+    },
+    {
+      "from": "SEQ-013",
+      "to": "PAGE-009",
+      "type": "informs_page"
+    },
+    {
+      "from": "SEQ-014",
+      "to": "API-006",
+      "type": "calls"
+    },
+    {
+      "from": "SEQ-014",
+      "to": "API-007",
+      "type": "calls"
+    },
+    {
+      "from": "SEQ-014",
+      "to": "PAGE-009",
+      "type": "informs_page"
+    },
+    {
+      "from": "SEQ-015",
+      "to": "API-008",
+      "type": "calls"
+    },
+    {
+      "from": "SEQ-015",
+      "to": "PAGE-009",
+      "type": "informs_page"
+    },
+    {
+      "from": "SEQ-016",
+      "to": "PAGE-009",
+      "type": "informs_page"
+    },
+    {
+      "from": "SEQ-016",
+      "to": "PAGE-010",
+      "type": "informs_page"
+    },
+    {
+      "from": "SRC-035",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "SRC-036",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "SRC-037",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "SRC-038",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "SRC-039",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "SRC-040",
+      "to": "ISSUE-024",
+      "type": "has_issue"
+    },
+    {
+      "from": "US-011",
+      "to": "AC-054",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-011",
+      "to": "AC-055",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-011",
+      "to": "AC-056",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-011",
+      "to": "FUNC-006",
+      "type": "specifies"
+    },
+    {
+      "from": "US-011",
+      "to": "SC-012",
+      "type": "decomposes_to"
+    },
+    {
+      "from": "US-011",
+      "to": "SC-017",
+      "type": "decomposes_to"
+    },
+    {
+      "from": "US-012",
+      "to": "AC-057",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-012",
+      "to": "AC-058",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-012",
+      "to": "AC-059",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-012",
+      "to": "AC-060",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-012",
+      "to": "FUNC-007",
+      "type": "specifies"
+    },
+    {
+      "from": "US-012",
+      "to": "FUNC-008",
+      "type": "specifies"
+    },
+    {
+      "from": "US-012",
+      "to": "SC-013",
+      "type": "decomposes_to"
+    },
+    {
+      "from": "US-013",
+      "to": "AC-061",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-013",
+      "to": "AC-062",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-013",
+      "to": "AC-063",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-013",
+      "to": "AC-064",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-013",
+      "to": "FUNC-009",
+      "type": "specifies"
+    },
+    {
+      "from": "US-013",
+      "to": "FUNC-010",
+      "type": "specifies"
+    },
+    {
+      "from": "US-013",
+      "to": "SC-014",
+      "type": "decomposes_to"
+    },
+    {
+      "from": "US-014",
+      "to": "AC-065",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-014",
+      "to": "AC-066",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-014",
+      "to": "AC-067",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-014",
+      "to": "FUNC-011",
+      "type": "specifies"
+    },
+    {
+      "from": "US-014",
+      "to": "SC-015",
+      "type": "decomposes_to"
+    },
+    {
+      "from": "US-015",
+      "to": "AC-068",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-015",
+      "to": "AC-069",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-015",
+      "to": "AC-070",
+      "type": "has_acceptance"
+    },
+    {
+      "from": "US-015",
+      "to": "FUNC-012",
+      "type": "specifies"
+    },
+    {
+      "from": "US-015",
+      "to": "SC-016",
+      "type": "decomposes_to"
+    }
+  ]
+}

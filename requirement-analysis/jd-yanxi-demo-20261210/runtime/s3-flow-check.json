@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-12-10T16:52:25+08:00",
+  "stage": "S3",
+  "status": "pass",
+  "scope_fingerprint": "2185abf080367555f0d5c4e52e167c7a223ed283f97be21f12f860e1237bac28",
+  "checked_flows": [
+    "FLOW-008"
+  ],
+  "checked_scenarios": [
+    "SC-012",
+    "SC-013",
+    "SC-014",
+    "SC-015",
+    "SC-016"
+  ],
+  "acceptance_count": 17,
+  "business_rule_count": 12,
+  "alternate_path_count": 12,
+  "checks": [
+    "G1 场景快照与当前清单一致",
+    "五个场景的流程节点可达，主步骤与异常路径均有对应连线",
+    "场景与 17 条验收、故事、规则和来源引用一致",
+    "业务流程和时序 HTML 维持当前未勾选的交付选择"
+  ]
+}

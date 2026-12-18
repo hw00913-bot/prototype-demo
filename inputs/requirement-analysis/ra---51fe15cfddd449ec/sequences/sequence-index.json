@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "sequences": [
+    {
+      "id": "SEQ-012",
+      "scenario_id": "SC-012",
+      "name": "查询并保存京东任务关联",
+      "file": "sequences/SEQ-012.json",
+      "status": "defined"
+    },
+    {
+      "id": "SEQ-013",
+      "scenario_id": "SC-013",
+      "name": "同步下发名单和读取导入回执",
+      "file": "sequences/SEQ-013.json",
+      "status": "defined"
+    },
+    {
+      "id": "SEQ-014",
+      "scenario_id": "SC-014",
+      "name": "接收任务状态和通话结果",
+      "file": "sequences/SEQ-014.json",
+      "status": "defined"
+    },
+    {
+      "id": "SEQ-015",
+      "scenario_id": "SC-015",
+      "name": "从当前京东任务补查漏收的会话",
+      "file": "sequences/SEQ-015.json",
+      "status": "defined"
+    },
+    {
+      "id": "SEQ-016",
+      "scenario_id": "SC-016",
+      "name": "分别查看两轮营销的通话结果",
+      "file": "sequences/SEQ-016.json",
+      "status": "defined"
+    }
+  ]
+}

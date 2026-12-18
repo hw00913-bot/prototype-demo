@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "scenarios": [
+    {
+      "id": "SC-012",
+      "name": "关联京东已建任务",
+      "file": "scenarios/SC-012.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "defined",
+      "source_story_ids": ["US-011"],
+      "acceptance_ids": ["AC-054", "AC-055", "AC-056"],
+      "ui_surface": "required",
+      "primary_actor": "运营人员",
+      "trigger": "准备一轮营销，京东已有任务",
+      "expected_outcome": "在业务场景里查询并保存唯一关联，新一轮独立关联，旧场景结果可继续回看。",
+      "scope_notes": ["本地预置演示账号和任务，任务、机器人和租户使用对应的模拟身份。", "一轮使用一个业务场景和一个京东任务。新一轮复用同一关联入口。"]
+    },
+    {
+      "id": "SC-013",
+      "name": "下发本轮客户名单",
+      "file": "scenarios/SC-013.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "defined",
+      "source_story_ids": ["US-012"],
+      "acceptance_ids": ["AC-057", "AC-058", "AC-059", "AC-060"],
+      "ui_surface": "required",
+      "primary_actor": "运营人员",
+      "trigger": "已关联任务，需要开始下发这一轮的客户名单",
+      "expected_outcome": "姓名和手机号模拟分批追加，接收数、重复数和其他失败可按任务查看。",
+      "scope_notes": ["沿用手动导入和导入记录，采用同步回执。", "同任务手机号去重。任务已结束、名单有异常行或部分成功时可看具体原因。"]
+    },
+    {
+      "id": "SC-014",
+      "name": "接收任务进度和通话结果",
+      "file": "scenarios/SC-014.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "defined",
+      "source_story_ids": ["US-013"],
+      "acceptance_ids": ["AC-061", "AC-062", "AC-063", "AC-064"],
+      "ui_surface": "none",
+      "primary_actor": "外呼中台",
+      "trigger": "模拟京东送达状态或通话回调",
+      "expected_outcome": "状态和通话归到正确场景。首拨和重拨各保留一通，重放同一次会话只入账一通。",
+      "scope_notes": ["模拟事件触发状态更新，页面只呈现更新结果。", "按实际拨打顺序计算客户最近结果，避免首拨迟到覆盖已收到的重拨。"]
+    },
+    {
+      "id": "SC-015",
+      "name": "查询补齐漏收的通话结果",
+      "file": "scenarios/SC-015.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "defined",
+      "source_story_ids": ["US-014"],
+      "acceptance_ids": ["AC-065", "AC-066", "AC-067"],
+      "ui_surface": "required",
+      "primary_actor": "运营人员",
+      "trigger": "当前任务有未回传的通话结果",
+      "expected_outcome": "同步后找回漏收会话，并按会话归并已收到的记录。",
+      "scope_notes": ["建议复用任务详情并增加「同步结果」操作，模拟分页、失败和再次查询。"]
+    },
+    {
+      "id": "SC-016",
+      "name": "按场景回看两轮营销结果",
+      "file": "scenarios/SC-016.json",
+      "priority": "P0",
+      "scope": "in_scope",
+      "status": "defined",
+      "source_story_ids": ["US-015"],
+      "acceptance_ids": ["AC-068", "AC-069", "AC-070"],
+      "ui_surface": "required",
+      "primary_actor": "运营人员",
+      "trigger": "同一演示客户完成了两个任务的外呼",
+      "expected_outcome": "按场景查看同一客户，81001 有首拨和重拨两通，81002 有一通，均可追溯到各自任务。",
+      "scope_notes": [
+        "任务查询、名单回执、状态和通话回调、明细查询均用本地模拟数据。账号和客户样例使用虚构数据。",
+        "样例沿用外呼列表和通话记录。未外呼专项回调、录音/转写、京东线索联动、报表和计费暂列后续范围。"
+      ]
+    },
+    {
+      "id": "SC-017",
+      "name": "在中台维护京东任务",
+      "file": "scenarios/SC-017.json",
+      "priority": null,
+      "scope": "out_of_scope",
+      "status": "excluded",
+      "source_story_ids": ["US-011"],
+      "acceptance_ids": [],
+      "ui_surface": "none",
+      "primary_actor": "京东侧运营人员",
+      "trigger": "配置本轮任务、话术和拨打策略，或操作任务起停",
+      "expected_outcome": "任务由京东侧创建和管理，演示将已建任务和状态设为中台输入。",
+      "exclusion_reason": "京东侧持有任务创建、话术、拨打策略与启停操作。中台演示覆盖任务关联、客户下发及结果接收。"
+    }
+  ]
+}
