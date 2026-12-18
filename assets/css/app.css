@@ -5319,3 +5319,8 @@ body.has-delivery-nav .iteration-adjustment-modal { max-height: calc(100vh - var
 .ali-footer { padding: 14px 24px; border-top: 1px solid #eee; }
 .ali-footer [data-close] { margin-right: auto; }
 .ali-footer button:disabled { opacity: .52; cursor: not-allowed; }
+
+/* ===== 通话统计：修复内容链断链导致表格被裁剪、整页无法上下滚动 =====
+   页签与筛选条固定，表格在 .report-table-scroll 内部滚动（与计费/通话记录页一致） */
+.report-call-page #reportCallContent { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.report-call-page .report-table-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
