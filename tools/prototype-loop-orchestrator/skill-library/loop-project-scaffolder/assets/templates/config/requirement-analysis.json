@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "mode": "none",
+  "diagramDeliveryContract": "optional-explicit-v1",
   "status": "not-imported",
   "baselineId": null,
   "baselineRoot": null,

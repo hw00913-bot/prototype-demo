@@ -1,0 +1,21 @@
+{
+  "menu": [
+    {
+      "key": "index",
+      "label": "工作台"
+    },
+    {
+      "key": "catalog",
+      "label": "配置管理",
+      "children": [
+        {"key": "admin-list", "label": "业务分类"},
+        {"key": "admin-edit", "label": "新建分类"}
+      ]
+    },
+    {
+      "key": "versions",
+      "label": "版本与变更",
+      "href": "version-history.html"
+    }
+  ]
+}

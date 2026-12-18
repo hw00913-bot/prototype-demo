@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -11,7 +12,9 @@ import re
 import shutil
 import subprocess
 import sys
+from html import escape as html_escape
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -42,28 +45,36 @@ ANNOTATION_COPY_ASSETS = [
 
 SCRIPT_COPY_ASSETS = [
     ("import_analysis.py", "tools/import_analysis.py"),
+    ("project_versions.py", "tools/project_versions.py"),
     ("loop_preflight.py", "tools/loop_preflight.py"),
     ("loop_run.py", "tools/loop_run.py"),
+    ("startup_paths.py", "tools/startup_paths.py"),
 ]
 
 RUNTIME_PACKAGE_ROOT = "tools/prototype-loop-orchestrator"
 RUNTIME_PACKAGE_COPY_PATHS = [
     "SKILL.md",
+    "VERSION_WORKFLOW.md",
     "docs/design-principles.md",
     "docs/loop-overview.md",
     "docs/pm-guide.md",
+    "docs/single-version-view.md",
+    "scripts/export_version_view.py",
     "orchestrator/workflow.yaml",
     "orchestrator/artifacts.yaml",
     "orchestrator/gates.yaml",
     "orchestrator/scripts/loop_preflight.py",
     "orchestrator/scripts/loop_run.py",
     "orchestrator/scripts/import_analysis.py",
+    "orchestrator/scripts/project_versions.py",
+    "orchestrator/scripts/startup_paths.py",
     "skill-library/annotation-generator/SKILL.md",
     "skill-library/loop-project-scaffolder/SKILL.md",
     "skill-library/memory-generator/SKILL.md",
     "skill-library/playwright-cli/SKILL.md",
     "skill-library/project-decomposer/SKILL.md",
     "skill-library/prototype-builder/SKILL.md",
+    "skill-library/prototype-design-style/SKILL.md",
     "skill-library/prototype-verifier/SKILL.md",
     "skill-library/structure-reader/SKILL.md",
     "skill-library/superpowers-pm-prototype/skills/brainstorming/SKILL.md",
@@ -71,6 +82,11 @@ RUNTIME_PACKAGE_COPY_PATHS = [
     "skill-library/superpowers-pm-prototype/skills/verification-before-completion/SKILL.md",
     "skill-library/loop-project-scaffolder/scripts/create_project.py",
 ]
+
+ADMIN_PROFILE_TEMPLATE = TEMPLATES_DIR / "admin-profile"
+OFFLINE_NAV_MARKER = '<script id="prototype-navigation-data" type="application/json">'
+LEGACY_NAV_SHA256 = "06c1e5548f40c435263ca26796c5d4f74b4b74f7257134a19dc7ea56011fa093"
+EMBEDDED_NAV_V1_SHA256 = "8021b8493875af6262b4843a28ceb71d4ca04aab9f3fafeb62208dcce6c79f64"
 RUNTIME_PACKAGE_COPY_GLOBS = [
     "orchestrator/agent-contracts/*.yaml",
     "skill-library/loop-project-scaffolder/assets/annotation-kit/*",
@@ -98,6 +114,14 @@ OPTIONAL_OUTPUT_TEMPLATE_PATHS = {
     "memory/annotation-prompt.md",
 }
 
+# These source templates remain available for an explicit legacy command, but
+# never belong to modern generated projects or their installed runtime package.
+RETIRED_TEMPLATE_PATHS = frozenset({
+    "flowcharts/index.html",
+    "flowcharts/processon-links.txt",
+})
+TEMPLATE_SOURCE_PREFIX = "skill-library/loop-project-scaffolder/assets/templates/"
+
 # Files/directories that must never be copied from an iteration base into a
 # fresh generated project. They belong to local tooling, dependencies, or VCS
 # state rather than the prototype itself.
@@ -114,6 +138,8 @@ BASE_COPY_EXCLUDED_NAMES = {
 
 BASE_COPY_EXCLUDED_RELATIVE_PREFIXES = {
     RUNTIME_PACKAGE_ROOT,
+    "runtime/startup-path-approval.json",
+    "runtime/.startup-initialization.json",
 }
 
 DATA_ANNO_SOURCE_SUFFIXES = {".html", ".js", ".mjs", ".jsx", ".ts", ".tsx"}
@@ -180,11 +206,14 @@ DELIVERY_CONTENT_TEMPLATE_PATHS = {
     "flowcharts/business-process.html",
     "flowcharts/sequence-interaction.html",
     "related-systems/index.html",
+    "version-history.html",
 }
 
 DELIVERY_SHELL_TEMPLATE_PATHS = {
     "assets/css/delivery-diagrams.css",
     "js/delivery-nav.js",
+    "js/version-nav.js",
+    "assets/css/version-history.css",
 }
 
 RUNTIME_SUPPORT_TEMPLATE_PATHS = {
@@ -192,10 +221,7 @@ RUNTIME_SUPPORT_TEMPLATE_PATHS = {
     "memory/feature-list.md",
 }
 
-LEGACY_DELIVERY_PATHS = {
-    "flowcharts/index.html",
-    "flowcharts/processon-links.txt",
-}
+LEGACY_DELIVERY_PATHS = RETIRED_TEMPLATE_PATHS
 
 SEED_COPY_PATHS = [
     "CLAUDE.md",
@@ -242,19 +268,89 @@ def project_id(name: str, target: Path) -> str:
     return _compute_project_id(name, target)
 
 
-def load_templates(name: str, target: Path) -> dict[str, str]:
+def version_projection_binding(target: Path) -> tuple[Path, str] | None:
+    """Use an explicit ancestor ledger binding; never guess from directory names.
+
+    Inspect the lexical project nodes before resolve can hide a symlink. Global
+    ancestors (for example macOS /tmp) are outside this project's boundary.
+    """
+    target = Path(os.path.abspath(target.expanduser()))
+    binding_path = target / "project-version.json"
+    if binding_path.is_symlink() or not binding_path.is_file():
+        return None
+    try:
+        binding = json.loads(binding_path.read_text(encoding="utf-8"))
+        if not isinstance(binding, dict) or not all(
+            isinstance(binding.get(key), str) and binding[key].strip()
+            for key in ("registry", "project_id", "version_id")
+        ):
+            return None
+        registry = Path(binding["registry"]).expanduser()
+        registry = Path(os.path.abspath(registry if registry.is_absolute() else target / registry))
+        if registry.name != "project-versions.json" or registry.parent.name != "memory":
+            return None
+        project_root = registry.parent.parent
+        target.relative_to(project_root)
+        nodes = [registry, registry.parent, project_root, target]
+        nodes.extend(parent for parent in target.parents if parent.is_relative_to(project_root))
+        if any(node.is_symlink() for node in nodes):
+            return None
+        return project_root.resolve(), binding["version_id"].strip()
+    except (json.JSONDecodeError, OSError, TypeError, ValueError):
+        return None
+
+
+def public_projection_directory(project_root: Path) -> Path:
+    """Keep an explicitly registered project support layout during runtime refresh."""
+    root=project_root.resolve()
+    marker=root / "memory/path-relocations.json"
+    if marker.is_symlink():raise ValueError("Support layout metadata must not be a symlink")
+    if not marker.exists():return root
+    settings=json.loads(marker.read_text(encoding="utf-8")).get("support_layout")
+    if settings is None:return root
+    if not isinstance(settings,dict) or settings!={"schema":"project-support-layout@1","public_directory":"memory/public","tools_directory":"memory/tools"}:
+        raise ValueError("Unsupported project support layout")
+    output=root / "memory/public"
+    if any(node.is_symlink() for node in [output,*output.parents]):
+        raise ValueError("Support layout output must not be a symlink")
+    return output
+
+
+def version_index_script_ref(target: Path) -> str:
+    """Generate the fixed projection path from a validated explicit binding."""
+    bound = version_projection_binding(target)
+    if bound:
+        relative = os.path.relpath(public_projection_directory(bound[0]) / "版本清单.js", target.resolve()).replace(os.sep, "/")
+        return relative if relative.startswith("../") else "./" + relative
+    return "./版本清单.js"
+
+
+def interaction_doc_requested(target: Path) -> bool:
+    """Project UI uses a generation-time projection of the explicit option."""
+    try:
+        workflow = json.loads((target / "config/workflow.json").read_text(encoding="utf-8"))
+        return workflow.get("currentIteration", {}).get("requestedDeliverables", {}).get("interactionDoc") is True
+    except (json.JSONDecodeError, OSError, AttributeError, TypeError):
+        return False
+
+
+def load_templates(name: str, target: Path, *, ui_profile: str | None = None) -> dict[str, str]:
     """Load all template files from TEMPLATES_DIR and substitute placeholders.
 
-    Only known placeholders ({name}, {today}, {annotation_project_id}) are
+    Only known placeholders (including the static version/data-option mounts) are
     replaced; all other curly-brace pairs (JS object literals, JSON, CSS
     blocks, etc.) are left untouched.
     """
     annotation_project_id = project_id(name, target)
     today = date.today().isoformat()
+    navigation_template = ADMIN_PROFILE_TEMPLATE if ui_profile == "ant-admin" else TEMPLATES_DIR
     variables = {
         "name": name,
         "today": today,
         "annotation_project_id": annotation_project_id,
+        "version_index_script": version_index_script_ref(target),
+        "include_interaction_doc": "true" if interaction_doc_requested(target) else "false",
+        "navigation_json": offline_navigation_json(navigation_template / "config/nav.json"),
     }
     placeholder_re = re.compile(
         r"\{(" + "|".join(re.escape(k) for k in variables) + r")\}"
@@ -264,26 +360,61 @@ def load_templates(name: str, target: Path) -> dict[str, str]:
         return placeholder_re.sub(lambda m: variables.get(m.group(1), m.group(0)), content)
 
     result: dict[str, str] = {}
-    for template_file in TEMPLATES_DIR.rglob("*"):
-        if template_file.is_dir():
+    sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
+    from loop_preflight import diagram_enabled
+    templates = {
+        path.relative_to(TEMPLATES_DIR).as_posix(): path for path in TEMPLATES_DIR.rglob("*")
+        if path.is_file() and not path.is_relative_to(ADMIN_PROFILE_TEMPLATE)
+    }
+    if ui_profile == "ant-admin":
+        templates.update({
+            path.relative_to(ADMIN_PROFILE_TEMPLATE).as_posix(): path
+            for path in ADMIN_PROFILE_TEMPLATE.rglob("*") if path.is_file()
+        })
+    for relative, template_file in templates.items():
+        if not diagram_enabled(target, relative):
             continue
-        relative = template_file.relative_to(TEMPLATES_DIR).as_posix()
-        if relative in OPTIONAL_OUTPUT_TEMPLATE_PATHS:
+        if relative in OPTIONAL_OUTPUT_TEMPLATE_PATHS or relative in RETIRED_TEMPLATE_PATHS:
             continue
         content = template_file.read_text(encoding="utf-8")
+        if (relative == 'config/requirement-analysis.json'
+                and (target / 'config/workflow.json').is_file()
+                and not (target / relative).exists()):
+            # Syncing a pre-existing project must not silently turn off its
+            # original two-diagram contract when the old config was absent.
+            content = content.replace('"optional-explicit-v1"', '"legacy-required-v1"')
         if relative.endswith("/.gitkeep"):
             result[relative] = content
             continue
+        if relative == 'js/delivery-nav.js':
+            for flag, path in [('includeBusinessFlow', 'flowcharts/business-process.html'), ('includeSequenceFlow', 'flowcharts/sequence-interaction.html')]:
+                content = content.replace('var ' + flag + ' = false;', 'var ' + flag + ' = ' + str(diagram_enabled(target, path)).lower() + ';')
         result[relative] = _substitute(content)
     return result
 
 
-def _persist_project_config(target: Path, annotation_project_id: str, today: str) -> None:
+def _persist_project_config(
+    target: Path, annotation_project_id: str, today: str, *,
+    ui_profile: str | None = None, offline_navigation: bool = False,
+) -> None:
     """Write config/project.json so the project id survives folder moves."""
     config_dir = target / "config"
     config_dir.mkdir(parents=True, exist_ok=True)
     config_file = config_dir / "project.json"
-    if not config_file.exists():
+    if offline_navigation or ui_profile:
+        if config_dir.is_symlink() or config_file.is_symlink():
+            raise ValueError("项目配置不能是符号链接")
+        config = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {
+            "projectId": annotation_project_id, "created": today,
+        }
+        if not isinstance(config, dict):
+            raise ValueError("config/project.json 必须是 JSON 对象")
+        if offline_navigation:
+            config["navigationProfile"] = "embedded@1"
+        if ui_profile == "ant-admin":
+            config["uiProfile"] = "ant-admin@1"
+        _write_json_file(config_file, config)
+    elif not config_file.exists():
         config_file.write_text(
             json.dumps(
                 {"projectId": annotation_project_id, "created": today},
@@ -292,6 +423,53 @@ def _persist_project_config(target: Path, annotation_project_id: str, today: str
             ),
             encoding="utf-8",
         )
+
+
+def offline_navigation_json(config_path: Path) -> str:
+    if config_path.is_symlink():
+        raise ValueError("config/nav.json 不能是符号链接")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or not isinstance(config.get("menu"), list):
+        raise ValueError("config/nav.json 必须包含 menu 数组")
+    return json.dumps(config, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def refresh_offline_navigation(target: Path, *, enable: bool = False) -> bool:
+    """Regenerate the inert JSON copy in the actual double-click entry."""
+    entry = target / "index.html"
+    if entry.is_symlink():
+        raise ValueError("index.html 不能是符号链接")
+    source = entry.read_text(encoding="utf-8")
+    if OFFLINE_NAV_MARKER not in source and not enable:
+        return False
+    if any((target / item).is_symlink() for item in ("js", "config")):
+        raise ValueError("离线导航目录不能是符号链接")
+    nav_runtime = target / "js/nav.js"
+    if nav_runtime.is_symlink():
+        raise ValueError("js/nav.js 不能是符号链接")
+    loader = nav_runtime.read_bytes()
+    prior_standard = hashlib.sha256(loader).hexdigest() in {LEGACY_NAV_SHA256, EMBEDDED_NAV_V1_SHA256}
+    if b"prototype-navigation-data" not in loader and not (enable and prior_standard):
+        raise ValueError("此项目自定义 js/nav.js 暂不支持离线投影，请先迁移其原有导航行为")
+    payload = offline_navigation_json(target / "config/nav.json")
+    if OFFLINE_NAV_MARKER in source:
+        if source.count(OFFLINE_NAV_MARKER) != 1:
+            raise ValueError("index.html 只能包含一个离线导航投影")
+        before, section = source.split(OFFLINE_NAV_MARKER, 1)
+        _, closing, after = section.partition("</script>")
+        if not closing:
+            raise ValueError("index.html 的离线导航投影未闭合")
+        rendered = before + OFFLINE_NAV_MARKER + payload + closing + after
+    else:
+        tag = '<script src="js/nav.js"></script>'
+        if source.count(tag) != 1:
+            raise ValueError("无法定位 index.html 的原导航脚本，请先校对自定义入口")
+        rendered = source.replace(tag, OFFLINE_NAV_MARKER + payload + "</script>\n  " + tag, 1)
+    if enable and prior_standard:
+        shutil.copy2(TEMPLATES_DIR / "js/nav.js", nav_runtime)
+    if rendered != source:
+        entry.write_text(rendered, encoding="utf-8")
+    return True
 
 
 def copy_asset(source_name: str, target: Path, relative_path: str, merge: bool) -> str:
@@ -328,6 +506,16 @@ def _is_excluded_base_path(path: Path, base_dir: Path) -> bool:
     )
 
 
+def migration_owned_file(path: Path, target: Path) -> bool:
+    relative = path.relative_to(target)
+    return (
+        not path.is_symlink()
+        and not any(part in BASE_COPY_EXCLUDED_NAMES | {"tools", "snapshots", ".source-html"}
+                    for part in relative.parts)
+        and relative.parts[:2] != ("inputs", "requirement-analysis")
+    )
+
+
 def _is_data_anno_source(path: Path, target: Path) -> bool:
     if not path.is_file() or path.suffix.lower() not in DATA_ANNO_SOURCE_SUFFIXES:
         return False
@@ -335,9 +523,7 @@ def _is_data_anno_source(path: Path, target: Path) -> bool:
         relative = path.relative_to(target)
     except ValueError:
         return False
-    if any(part in {".git", "node_modules", "tools", "annotations"} for part in relative.parts):
-        return False
-    return True
+    return "annotations" not in relative.parts and migration_owned_file(path, target)
 
 
 def strip_data_anno_anchors(target: Path) -> tuple[int, int]:
@@ -369,8 +555,6 @@ def copy_base_project(base_dir: Path, target: Path) -> list[str]:
     base_dir = base_dir.expanduser().resolve()
     if not base_dir.is_dir():
         raise FileNotFoundError(f"Base directory does not exist: {base_dir}")
-    if target.exists() and any(target.iterdir()):
-        raise FileExistsError("--from-base requires an empty or non-existing target folder")
     if target == base_dir or base_dir in target.parents:
         raise ValueError("Target cannot be the base directory or a child of the base directory")
 
@@ -381,6 +565,8 @@ def copy_base_project(base_dir: Path, target: Path) -> list[str]:
             continue
         relative = source.relative_to(base_dir)
         destination = target / relative
+        if destination.exists() or destination.is_symlink():
+            continue
         if source.is_dir():
             destination.mkdir(parents=True, exist_ok=True)
             continue
@@ -452,7 +638,10 @@ def runtime_package_paths() -> list[str]:
         for source in REPO_ROOT.glob(pattern):
             if source.is_file():
                 paths.add(source.relative_to(REPO_ROOT).as_posix())
-    return sorted(paths)
+    retired_sources = {
+        TEMPLATE_SOURCE_PREFIX + relative for relative in RETIRED_TEMPLATE_PATHS
+    }
+    return sorted(paths - retired_sources)
 
 
 def sync_runtime_package(target: Path) -> list[str]:
@@ -517,46 +706,193 @@ def _write_json_file(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def remove_legacy_delivery_assets(target: Path) -> list[str]:
-    """Remove the retired ProcessOn viewer and its generated business-nav entry."""
-    changed: list[str] = []
-    for relative in sorted(LEGACY_DELIVERY_PATHS):
-        path = target / relative
-        if path.is_file() or path.is_symlink():
-            path.unlink()
-            changed.append(f"removed:{relative}")
+def preserve_legacy_delivery_assets(target: Path) -> list[str]:
+    """Leave existing legacy content and custom business navigation untouched."""
+    return [
+        relative for relative in sorted(LEGACY_DELIVERY_PATHS)
+        if (target / relative).is_file() or (target / relative).is_symlink()
+    ]
 
+
+def ensure_flowchart_navigation(target: Path) -> tuple[list[str], list[str]]:
+    """Add a legacy viewer entry only for the explicitly requested old command."""
     nav_path = target / "config" / "nav.json"
-    nav_data = _load_json_file(nav_path)
+    if nav_path.is_symlink():
+        return [], ["config/nav.json 是符号链接，保持原导航；旧查看器可直接打开"]
+    if not nav_path.is_file():
+        return [], ["缺少 config/nav.json，旧图集可通过 flowcharts/index.html 直接查看"]
+    try:
+        nav_data = json.loads(nav_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return [], ["config/nav.json 不是有效 JSON，未改写已有导航"]
     menu = nav_data.get("menu")
-    if isinstance(menu, list):
-        filtered = [
-            item
-            for item in menu
-            if not (
-                isinstance(item, dict)
-                and item.get("href") == "flowcharts/index.html"
+    if not isinstance(menu, list):
+        return [], ["config/nav.json.menu 不是数组，未改写已有导航"]
+    if any(isinstance(item, dict) and item.get("href") == "flowcharts/index.html" for item in menu):
+        return [], []
+    if any(isinstance(item, dict) and item.get("label") == "流程图集" for item in menu):
+        return [], ["已有自定义流程图集导航，保持原配置；旧查看器路径为 flowcharts/index.html"]
+    menu.append({"label": "流程图集", "icon": "流", "href": "flowcharts/index.html"})
+    _write_json_file(nav_path, nav_data)
+    return ["config/nav.json"], []
+
+
+def check_legacy_flowchart_links(target: Path) -> list[str]:
+    """Retain the old ProcessOn domain check without making it a modern gate."""
+    path = target / "flowcharts" / "processon-links.txt"
+    if path.is_symlink():
+        return ["旧图集链接清单为符号链接，未读取或修改；请先明确本地链接清单"]
+    if not path.is_file():
+        return []
+    errors: list[str] = []
+    for line_number, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [part.strip() for part in line.split("|")]
+        raw_url = parts[0] if len(parts) == 1 else parts[1] if len(parts) == 2 else "|".join(parts[2:]).strip()
+        parsed = urlsplit(raw_url)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme not in {"http", "https"} or not host or (
+            host != "processon.com" and not host.endswith(".processon.com")
+        ):
+            errors.append(f"旧图集包含无效 ProcessOn 链接：flowcharts/processon-links.txt:{line_number}")
+    return errors
+
+
+def sync_flowchart_assets(target: Path, name: str) -> tuple[list[str], list[str], list[str]]:
+    """Explicit source-only compatibility: install missing viewer, preserve data."""
+    if not target.is_dir():
+        raise FileNotFoundError(f"Target project does not exist: {target}")
+    errors = check_legacy_flowchart_links(target)
+    if errors:
+        raise ValueError("\n".join(errors))
+    missing = [
+        relative for relative in sorted(LEGACY_DELIVERY_PATHS)
+        if not (target / relative).exists() and not (target / relative).is_symlink()
+    ]
+    for relative in missing:
+        if not (TEMPLATES_DIR / relative).is_file():
+            raise FileNotFoundError(
+                "旧图集兼容模板只保留在维护源码；请使用02源码的 --sync-flowcharts，"
+                "个人安装态不会重新携带已退休模板"
             )
-        ]
-        if len(filtered) != len(menu):
-            nav_data["menu"] = filtered
-            _write_json_file(nav_path, nav_data)
-            changed.append("config/nav.json")
-    return changed
+    updated: list[str] = []
+    preserved = preserve_legacy_delivery_assets(target)
+    for relative in missing:
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        content = (TEMPLATES_DIR / relative).read_text(encoding="utf-8")
+        if relative.endswith(".html"):
+            content = content.replace("{name}", name)
+            # The old shared switcher assumes a three-view host. Keep the
+            # recovered viewer standalone so it cannot replace modern navigation.
+            content = content.replace('  <script src="../js/delivery-nav.js"></script>\n', '')
+            content = content.replace(
+                "<body>",
+                '<body>\n<a href="../index.html" style="position:fixed;right:20px;top:12px;z-index:10001">返回原型</a>',
+                1,
+            )
+        destination.write_text(content, encoding="utf-8")
+        updated.append(relative)
+    nav_changed, warnings = ensure_flowchart_navigation(target)
+    updated.extend(nav_changed)
+    modern_pages = (target / "flowcharts/business-process.html").is_file()
+    if modern_pages:
+        delivery_changed, delivery_warnings = ensure_delivery_navigation(target)
+        updated.extend(delivery_changed)
+        warnings.extend(delivery_warnings)
+    warnings.append("旧图集兼容命令不推进阶段或签署审批；现代交付仍使用冻结本地图集")
+    return updated, preserved, warnings
+
+
+def mount_version_projection(text: str, script_ref: str, working_version_id: str | None = None) -> str:
+    """Patch real HTML tag ranges only; scripts/styles/comments remain opaque."""
+    tag = f'<script src="{script_ref}" data-project-version-index></script>'
+    offsets = [0]
+    offsets.extend(match.end() for match in re.finditer(r'\n', text))
+
+    class MountParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.patches: list[tuple[int, int, str]] = []
+            self.marked: list[tuple[int, int]] = []
+            self.anchor: int | None = None
+            self.body_end: int | None = None
+            self.open_script: tuple[int, int] | None = None
+
+        def position(self) -> int:
+            line, column = self.getpos()
+            return offsets[line - 1] + column
+
+        def handle_starttag(self, name, attributes):
+            start = self.position()
+            raw = self.get_starttag_text()
+            end = start + len(raw)
+            attrs = dict(attributes)
+            updated = raw
+            if name == "body":
+                updated = re.sub(r'\s+data-version-index-url\s*=\s*(?:"[^"]*"|\'[^\']*\')', '', updated, flags=re.IGNORECASE)
+                if working_version_id:
+                    updated = re.sub(r'\s+data-working-version-id(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?', '', updated, flags=re.IGNORECASE)
+                    updated = updated[:-1] + ' data-working-version-id="' + html_escape(working_version_id, quote=True) + '">'
+            if ("data-version-history" in attrs or "data-version-nav" in attrs or
+                    attrs.get("data-delivery-open") == "versions" or attrs.get("data-delivery-switch") == "versions"):
+                updated = re.sub(r'\s+data-index-url\s*=\s*(?:"[^"]*"|\'[^\']*\')', '', updated, flags=re.IGNORECASE)
+            if updated != raw:
+                self.patches.append((start, end, updated))
+            if name == "script":
+                self.open_script = (start, end) if "data-project-version-index" in attrs else None
+                src = attrs.get("src") or ""
+                if self.anchor is None and re.search(r'(?:^|/)(?:version-nav|delivery-nav)\.js$', urlsplit(src).path):
+                    self.anchor = start
+
+        def handle_endtag(self, name):
+            start = self.position()
+            if name == "body" and self.body_end is None:
+                self.body_end = start
+            if name == "script" and self.open_script:
+                opening, content_start = self.open_script
+                closing = re.match(r'</script\s*>', text[start:], flags=re.IGNORECASE)
+                if closing and not text[content_start:start].strip():
+                    self.marked.append((opening, start + len(closing.group(0))))
+                self.open_script = None
+
+    parser = MountParser()
+    parser.feed(text)
+    parser.close()
+    if parser.marked:
+        for number, (start, end) in enumerate(parser.marked):
+            parser.patches.append((start, end, tag if number == 0 else ''))
+    else:
+        point = parser.anchor if parser.anchor is not None else parser.body_end
+        if point is not None:
+            parser.patches.append((point, point, tag + '\n  '))
+    for start, end, replacement in sorted(parser.patches, reverse=True):
+        text = text[:start] + replacement + text[end:]
+    return text
 
 
 def ensure_delivery_navigation(target: Path) -> tuple[list[str], list[str]]:
     """Attach four core views plus the explicitly requested optional document view."""
+    if str(ORCHESTRATOR_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
+    from loop_preflight import diagram_enabled
     changed: list[str] = []
     warnings: list[str] = []
     pages = {
         "index.html": "js/delivery-nav.js",
+        "version-history.html": "js/delivery-nav.js",
         "docs/interaction.html": "../js/delivery-nav.js",
         "flowcharts/business-process.html": "../js/delivery-nav.js",
         "flowcharts/sequence-interaction.html": "../js/delivery-nav.js",
         "related-systems/index.html": "../js/delivery-nav.js",
     }
     for relative, script_ref in pages.items():
+        if relative == 'docs/interaction.html' and not interaction_doc_requested(target):
+            continue
+        if not diagram_enabled(target, relative):
+            continue
         page_path = target / relative
         if not page_path.exists():
             if relative == "docs/interaction.html":
@@ -565,6 +901,14 @@ def ensure_delivery_navigation(target: Path) -> tuple[list[str], list[str]]:
             continue
 
         text = page_path.read_text(encoding="utf-8", errors="ignore")
+        if relative in {"index.html", "version-history.html"}:
+            binding = version_projection_binding(target)
+            if binding:
+                mounted = mount_version_projection(text, version_index_script_ref(target), binding[1])
+                if mounted != text:
+                    page_path.write_text(mounted, encoding="utf-8")
+                    changed.append(relative)
+                    text = mounted
         if script_ref in text:
             continue
         if not re.search(r"</body\s*>", text, flags=re.IGNORECASE):
@@ -591,11 +935,10 @@ def sync_delivery_assets(target: Path, name: str) -> tuple[list[str], list[str],
     templates = load_templates(name, target)
     updated: list[str] = []
     preserved: list[str] = []
-    updated.extend(remove_legacy_delivery_assets(target))
+    preserved.extend(preserve_legacy_delivery_assets(target))
     obsolete_docs_index = target / "docs" / "index.html"
     if obsolete_docs_index.exists():
-        obsolete_docs_index.unlink()
-        updated.append("removed:docs/index.html")
+        preserved.append("docs/index.html")
     for relative in sorted(DELIVERY_SHELL_TEMPLATE_PATHS):
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -605,6 +948,8 @@ def sync_delivery_assets(target: Path, name: str) -> tuple[list[str], list[str],
         destination.write_text(content, encoding="utf-8")
         updated.append(relative)
     for relative in sorted(DELIVERY_CONTENT_TEMPLATE_PATHS):
+        if relative not in templates:
+            continue
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists():
@@ -709,15 +1054,78 @@ def rewrite_html(
     return REFERENCE_PATTERN.sub(replace, content)
 
 
-def local_reference_errors(target: Path) -> list[str]:
+def pending_projection_tag_ranges(target: Path, html: Path, content: str) -> list[tuple[int, int]]:
+    """S0 may precede a first public projection; all established assets stay required."""
+    if html.relative_to(target).as_posix() not in {"index.html", "version-history.html"}:
+        return []
+    try:
+        workflow = json.loads((target / "config/workflow.json").read_text(encoding="utf-8"))
+        if not isinstance(workflow, dict) or workflow.get("stage") != "s0":
+            return []
+        script_ref = version_index_script_ref(target)
+        project_root = target.resolve()
+        marker = target / "project-version.json"
+        if marker.is_symlink():
+            return []
+        if marker.exists():
+            binding = version_projection_binding(target)
+            if binding:
+                project_root = binding[0]
+            else:
+                # An external shared ledger can be attached before any public
+                # index is exported. Accept only the normal local placeholder,
+                # and only if the version link itself is still valid.
+                from project_versions import VersionError, reference, validate_reference
+
+                try:
+                    validate_reference(reference(target), "product", approved=False, anchor=target)
+                except (VersionError, OSError, ValueError, TypeError, AttributeError, KeyError):
+                    return []
+        raw_expected = target / script_ref
+        # Inspect the actual display path before resolve can hide a dangling
+        # link. Check only its project nodes, not global macOS /tmp aliases.
+        project_nodes = [target]
+        project_nodes.extend(parent for parent in target.parents if parent.is_relative_to(project_root))
+        if raw_expected.is_symlink() or any(node.is_symlink() for node in project_nodes):
+            return []
+        expected = raw_expected.resolve()
+        projection_root=public_projection_directory(project_root)
+        if expected.parent != projection_root or expected.exists() or expected.is_symlink():
+            return []
+        json_projection = projection_root / "版本清单.json"
+        if json_projection.exists() or json_projection.is_symlink():
+            return []
+    except (json.JSONDecodeError, OSError, TypeError, ValueError):
+        return []
+
+    offsets = [0] + [match.end() for match in re.finditer(r'\n', content)]
+    ranges: list[tuple[int, int]] = []
+
+    class ProjectionTagParser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            names = [key for key, _ in attrs]
+            if tag != "script" or names.count("src") != 1 or names.count("data-project-version-index") != 1:
+                return
+            if dict(attrs).get("src") != script_ref:
+                return
+            line, column = self.getpos()
+            start = offsets[line - 1] + column
+            ranges.append((start, start + len(self.get_starttag_text())))
+
+    parser = ProjectionTagParser(convert_charrefs=False)
+    parser.feed(content)
+    parser.close()
+    return ranges if len(ranges) == 1 else []
+
+
+def local_reference_errors(target: Path, pending: list[str] | None = None) -> list[str]:
     errors = []
     for html in target.rglob("*.html"):
         relative = html.relative_to(target)
-        if any(part in {".git", ".loop-history", "node_modules"} for part in relative.parts):
-            continue
-        if relative.as_posix().startswith(RUNTIME_PACKAGE_ROOT + "/"):
+        if not migration_owned_file(html, target):
             continue
         content = html.read_text(encoding="utf-8", errors="ignore")
+        projection_ranges = pending_projection_tag_ranges(target, html, content)
         for match in REFERENCE_PATTERN.finditer(content):
             raw_url = match.group("url")
             parsed = urlsplit(raw_url)
@@ -727,6 +1135,10 @@ def local_reference_errors(target: Path) -> list[str]:
                 continue
             referenced = (html.parent / parsed.path).resolve()
             if not referenced.exists():
+                if match.group("prefix").lower().lstrip().startswith("src") and any(start <= match.start() < end for start, end in projection_ranges):
+                    if pending is not None:
+                        pending.append(f"{html.relative_to(target)} -> {raw_url}（展示投影待建立；批准状态未知）")
+                    continue
                 errors.append(f"{html.relative_to(target)} -> {raw_url}")
     return errors
 
@@ -738,7 +1150,7 @@ def validate_javascript(target: Path) -> list[str]:
 
     errors = []
     for script in target.rglob("*.js"):
-        if any(part in {".git", "node_modules"} for part in script.parts):
+        if not migration_owned_file(script, target):
             continue
         result = subprocess.run(
             [node, "--check", str(script)],
@@ -800,7 +1212,7 @@ def migrate_project(
     html_sources = [
         path
         for path in target.rglob("*.html")
-        if not any(part in {".git", "node_modules"} for part in path.parts)
+        if migration_owned_file(path, target)
     ]
     moves = migration_moves(target)
     conflicts = migration_conflicts(moves)
@@ -829,7 +1241,8 @@ def migrate_project(
     for source_html, content in html_snapshots.items():
         destination_html = destination_for(source_html, target, moves)
         rewritten = rewrite_html(content, source_html, destination_html, target, moves)
-        destination_html.write_text(rewritten, encoding="utf-8")
+        if rewritten != content:
+            destination_html.write_text(rewritten, encoding="utf-8")
 
     generated = load_templates(name, target)
     created = []
@@ -856,7 +1269,7 @@ def migrate_project(
             copy_script_asset(source_name, target, relative_path, merge=True)
             created.append(relative_path)
 
-    legacy_delivery_changed = remove_legacy_delivery_assets(target)
+    legacy_delivery_preserved = preserve_legacy_delivery_assets(target)
     delivery_nav_changed, delivery_nav_warnings = ensure_delivery_navigation(target)
     runtime_synced = sync_runtime_package(target)
 
@@ -864,13 +1277,16 @@ def migrate_project(
     reset = reset_base_state(target, name) if reset_iteration_state else []
     stripped_data_anno = strip_data_anno_anchors(target) if reset_iteration_state else (0, 0)
 
-    reference_errors = local_reference_errors(target)
+    pending_projections: list[str] = []
+    reference_errors = local_reference_errors(target, pending_projections)
     syntax_errors = validate_javascript(target)
     print("Migration applied.")
     print(f"Moved files: {len(moves)}")
     print(f"Created missing framework files: {len(created)}")
-    if legacy_delivery_changed:
-        print("Legacy delivery assets removed: " + ", ".join(legacy_delivery_changed))
+    for pending_projection in pending_projections:
+        print(f"Pending public version projection: {pending_projection}")
+    if legacy_delivery_preserved:
+        print("Legacy delivery assets preserved: " + ", ".join(legacy_delivery_preserved))
     if delivery_nav_changed:
         print("Delivery pagination updated: " + ", ".join(delivery_nav_changed))
     for warning in delivery_nav_warnings:
@@ -894,9 +1310,16 @@ def migrate_project(
 
 
 def main() -> int:
+    with ExitStack() as resources:
+        return project_command(resources)
+
+
+def project_command(resources: ExitStack) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("target", help="Target project folder")
     parser.add_argument("--name", help="Project display name")
+    parser.add_argument("--s0-record", type=Path, help="Read the user's confirmed S0 startup decision")
+    parser.add_argument("--ui-profile", choices=("static", "ant-admin"), help="Use the confirmed UI template")
     parser.add_argument("--merge", action="store_true", help="Create missing files only")
     parser.add_argument(
         "--migrate",
@@ -938,10 +1361,56 @@ def main() -> int:
         action="store_true",
         help="Install or refresh the five local-HTML delivery pages without replacing existing page content",
     )
+    parser.add_argument(
+        "--sync-navigation", action="store_true",
+        help="Refresh the file:// navigation embedded in index.html from config/nav.json",
+    )
+    parser.add_argument(
+        "--sync-flowcharts",
+        action="store_true",
+        help="Explicit source-only legacy ProcessOn viewer recovery; preserve existing links and navigation",
+    )
     args = parser.parse_args()
 
-    target = Path(args.target).expanduser().resolve()
+    requested_target = Path(args.target).expanduser()
+    target = requested_target.resolve()
     name = (args.name or target.name).strip() or "新原型项目"
+    sync_count = sum((args.sync_flowcharts, args.sync_runtime, args.sync_delivery_pages,
+                      args.sync_tools, args.sync_navigation))
+    if sync_count and (sync_count != 1 or any((args.migrate, args.apply, args.from_base, args.reset_iteration_state))):
+        parser.error("同步命令一次只执行一项，且不能与创建或迁移混用")
+    sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
+    from startup_paths import (
+        PROJECT_RECEIPT, check_project_approval, initialization_pending, load_for_scaffold,
+        persist_approval, prepare_initialization, resume_initialization,
+    )
+
+    pending = initialization_pending(target)
+    if (args.ui_profile == "ant-admin"
+            and (args.migrate or ((target / "index.html").exists() and not pending))):
+        parser.error("--ui-profile ant-admin 用于新建管理端项目或从同版管理端底座创建")
+
+    workflow_path = target / "config/workflow.json"
+    try:
+        if sync_count:
+            if not target.is_dir():
+                raise ValueError("同步命令只用于已有项目")
+            if args.sync_runtime or args.sync_tools:
+                registered = json.loads(workflow_path.read_text(encoding="utf-8"))
+                if not isinstance(registered, dict) or registered.get("workflow") != "prototype-loop" or not registered.get("projectId"):
+                    raise ValueError("运行工具同步需要已初始化的 02 原型项目")
+            elif not (target / "index.html").is_file():
+                raise ValueError("导航和交付页面同步需要已有原型入口 index.html")
+            if pending or workflow_path.exists() or workflow_path.is_symlink():
+                check_project_approval(requested_target)
+            if args.sync_navigation:
+                refresh_offline_navigation(target, enable=True)
+                _persist_project_config(target, project_id(name, target), date.today().isoformat(), offline_navigation=True)
+                print(f"Offline navigation synced: {target / 'index.html'}")
+                return 0
+    except (OSError, ValueError) as error:
+        print(f"同步失败：{error}", file=sys.stderr)
+        return 2
     if args.sync_runtime:
         synced_tools, updated_delivery, preserved, warnings = sync_runtime_assets(target, name)
         print(f"Loop runtime synced at: {target}")
@@ -964,6 +1433,16 @@ def main() -> int:
         for warning in warnings:
             print(f"- warning: {warning}", file=sys.stderr)
         return 0
+    if args.sync_flowcharts:
+        updated, preserved, warnings = sync_flowchart_assets(target, name)
+        print(f"Legacy flowchart viewer synced at: {target}")
+        for item in updated:
+            print(f"- updated: {item}")
+        for item in preserved:
+            print(f"- preserved: {item}")
+        for warning in warnings:
+            print(f"- warning: {warning}", file=sys.stderr)
+        return 0
     if args.sync_tools:
         synced = sync_loop_tools(target)
         print(f"Loop tools synced at: {target}")
@@ -977,22 +1456,72 @@ def main() -> int:
         parser.error("--from-base cannot be combined with --migrate")
     if args.reset_iteration_state and not (args.migrate and args.apply):
         parser.error("--reset-iteration-state must be used with --migrate --apply")
+    if args.migrate and not args.apply:
+        return migrate_project(target, name, False)
+
+    approval = None
+    base = args.from_base.expanduser().resolve() if args.from_base else None
+    seed = args.seed_dir.expanduser().resolve() if args.seed_dir else None
+    request = {
+        "migrate": args.migrate, "reset": args.reset_iteration_state, "merge": args.merge,
+        "name": name, "profile": args.ui_profile or "static",
+        "base": str(base) if base else None, "seed": str(seed) if seed else None,
+    }
+    try:
+        if seed is not None and not seed.is_dir():
+            raise FileNotFoundError(f"Seed directory does not exist: {seed}")
+        if args.migrate and not target.is_dir():
+            raise ValueError(f"Migration target is not a directory: {target}")
+        if pending:
+            approval = resume_initialization(requested_target, request, args.s0_record)
+        else:
+            recognized = False
+            if args.migrate and workflow_path.is_file() and not workflow_path.is_symlink():
+                workflow = json.loads(workflow_path.read_text(encoding="utf-8"))
+                recognized = (isinstance(workflow, dict) and workflow.get("workflow") == "prototype-loop"
+                              and bool(workflow.get("projectId")))
+                if recognized:
+                    existing_approval = check_project_approval(requested_target, workflow)
+                    if args.reset_iteration_state:
+                        approval = existing_approval
+            if not recognized:
+                approval = load_for_scaffold(args.s0_record, requested_target, args.ui_profile)
+                if (target / PROJECT_RECEIPT).exists():
+                    raise ValueError("项目已有启动确认。继续或刷新请沿用现有项目的运行入口。")
+        if base is not None:
+            if not base.is_dir():
+                raise FileNotFoundError(f"Base directory does not exist: {base}")
+            if target == base or base in target.parents:
+                raise ValueError("Target cannot be the base directory or a child of the base directory")
+            if not pending and target.exists() and any(target.iterdir()):
+                raise ValueError("--from-base requires an empty or non-existing target folder")
+            base_config = base / "config/project.json"
+            base_profile = (
+                json.loads(base_config.read_text(encoding="utf-8")).get("uiProfile")
+                if base_config.is_file() else None
+            )
+            if (base_profile == "ant-admin@1") != (args.ui_profile == "ant-admin"):
+                raise ValueError("底座的页面骨架与 S0 选择不一致")
+    except (OSError, ValueError) as error:
+        print(f"项目初始化失败：{error}", file=sys.stderr)
+        return 2
     if args.migrate:
-        return migrate_project(
-            target,
-            name,
-            args.apply,
-            args.seed_dir,
-            reset_iteration_state=args.reset_iteration_state,
-        )
+        try:
+            if approval:
+                resources.enter_context(prepare_initialization(requested_target, approval, request))
+            result = migrate_project(target, name, True, seed, reset_iteration_state=args.reset_iteration_state)
+            if result == 0 and approval:
+                offline_navigation = refresh_offline_navigation(target)
+                ui_profile = "ant-admin" if approval["uiProfile"] == "ant-admin@1" else None
+                _persist_project_config(target, project_id(name, target), date.today().isoformat(),
+                                        ui_profile=ui_profile, offline_navigation=offline_navigation)
+                persist_approval(target, approval)
+            return result
+        except (OSError, ValueError) as error:
+            print(f"项目迁移失败：{error}", file=sys.stderr)
+            return 2
 
-    copied_from_base: list[str] = []
-    if args.from_base:
-        copied_from_base = copy_base_project(args.from_base, target)
-    reset_from_base = reset_base_state(target, name) if args.from_base else []
-    stripped_data_anno_from_base = strip_data_anno_anchors(target) if args.from_base else (0, 0)
-
-    generated = load_templates(name, target)
+    generated = load_templates(name, target, ui_profile=args.ui_profile)
     annotation_project_id = project_id(name, target)
     today = date.today().isoformat()
 
@@ -1004,14 +1533,25 @@ def main() -> int:
             for path in REQUIRED_FRAMEWORK_PATHS
             if (target / path).exists()
         )
-    if conflicts and not args.merge:
+    if conflicts and not args.merge and not pending:
         print("Refusing to overwrite existing files:", file=sys.stderr)
         for path in sorted(set(conflicts)):
             print(f"- {path}", file=sys.stderr)
         print("Inspect the folder and rerun with --merge to create missing files only.", file=sys.stderr)
         return 2
 
-    target.mkdir(parents=True, exist_ok=True)
+    try:
+        resources.enter_context(prepare_initialization(requested_target, approval, request))
+        copied_from_base = copy_base_project(base, target) if base else []
+        reset_from_base = reset_base_state(target, name) if base else []
+        stripped_data_anno_from_base = strip_data_anno_anchors(target) if base else (0, 0)
+    except (OSError, ValueError) as error:
+        print(f"项目初始化失败：{error}", file=sys.stderr)
+        return 2
+    # A clone has its own regenerated workflow; read its identity after reset.
+    if base:
+        generated = load_templates(name, target, ui_profile=args.ui_profile)
+        annotation_project_id = project_id(name, target)
     created: list[str] = []
     skipped: list[str] = []
 
@@ -1038,14 +1578,21 @@ def main() -> int:
         elif status == "skipped":
             skipped.append(relative_path)
 
-    legacy_delivery_changed = remove_legacy_delivery_assets(target)
+    legacy_delivery_preserved = preserve_legacy_delivery_assets(target)
     delivery_nav_changed, delivery_nav_warnings = ensure_delivery_navigation(target)
     runtime_synced = sync_runtime_package(target)
 
-    seeded = apply_seed_files(target, args.seed_dir)
+    seeded = apply_seed_files(target, seed)
 
     # Persist project id so it survives folder moves / renames.
-    _persist_project_config(target, annotation_project_id, today)
+    try:
+        offline_navigation = refresh_offline_navigation(target)
+        _persist_project_config(target, annotation_project_id, today,
+                                ui_profile=args.ui_profile, offline_navigation=offline_navigation)
+        persist_approval(target, approval)
+    except (OSError, ValueError) as error:
+        print(f"项目初始化失败：{error}", file=sys.stderr)
+        return 2
 
     print(f"Project created at: {target}")
     print(f"Annotation projectId: {annotation_project_id}")
@@ -1056,8 +1603,8 @@ def main() -> int:
     if stripped_data_anno_from_base[1]:
         print(f"Removed stale data-anno anchors: {stripped_data_anno_from_base[1]} attrs in {stripped_data_anno_from_base[0]} files")
     print(f"Created files: {len(created)}")
-    if legacy_delivery_changed:
-        print("Legacy delivery assets removed: " + ", ".join(legacy_delivery_changed))
+    if legacy_delivery_preserved:
+        print("Legacy delivery assets preserved: " + ", ".join(legacy_delivery_preserved))
     if delivery_nav_changed:
         print("Delivery pagination updated: " + ", ".join(delivery_nav_changed))
     for warning in delivery_nav_warnings:

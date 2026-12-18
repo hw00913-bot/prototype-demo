@@ -34,7 +34,8 @@ description: PM 原型 loop 的项目记忆生成技能。Use at S3 to materiali
 
 - `memory/project.md` — 当前项目事实（定位、目标、用户、核心页面、核心路径、数据对象、交付方式、已确认假设）
 - `memory/business-rules.md` — 业务对象定义、关键字段含义、状态枚举、权限边界、异常/空状态规则
-- `memory/feature-list.md` — 版本功能事实，包含稳定 `FUNC-*`、模块层级、说明、备注、修改类型与上游引用
+- `memory/feature-list.md` — 版本功能事实，包含稳定 `FUNC-*`、模块层级、说明、备注、修改类型、上游引用、业务过程范围边界、AC 判据与版本差异
+- 同文件的存量操作引用保留上游完整字段和 `draft_key`；无本期 FUNC 时不得补造编号或把存量标为新增。关联证据是否足够由上游 G3 负责。
 - `memory/source-materials.md` — 输入资料的 `SRC-*` 编号记录
 - `memory/field-map.md` — API/参考项目字段级事实的 `FLD-*` 编号记录
 - `memory/open-items.md` — 未确认项
@@ -47,10 +48,11 @@ description: PM 原型 loop 的项目记忆生成技能。Use at S3 to materiali
 
 1. 先运行 `python3 tools/import_analysis.py verify .`，确认基线未漂移且与 S2 计划批准摘要一致。
 2. 运行 `python3 tools/import_analysis.py materialize .`，由确定性适配器生成 `project.md`、`business-rules.md`、`feature-list.md`、`source-materials.md`、`field-map.md`、`open-items.md`、基线元数据和导入决策。
-3. 只可补充原型专属的展示决策；不得覆盖适配器生成的范围、规则、功能、接口或页面事实，不得修改 `inputs/requirement-analysis/`。
+3. 原型专属展示决策写入 `docs/decisions.md`，问题与用户决定写入 `memory/open-items.md`。适配器生成的 project/business-rules/feature-list/source-materials/field-map 五份事实视图保持只读；门禁从冻结包重新生成预期内容比对，不允许在这些文件末尾混写新决策。不得修改 `inputs/requirement-analysis/`。
 4. 上游资料没有字段级结构时，保留适配器生成的 `No field-level source` 声明；不得为通过门禁臆造字段。
 5. 保留 `project-facts` 中的角色职责、系统边界、产品结构和状态模型；在 `project.md` 提供完整冻结入口及 `SC/SEQ` 明细索引，供后续按步骤读取。记忆摘要不得替代或缩减上游事实；假设与接受风险保持原状态。
 6. 新顺序包必须保留 `page_structure_atlas` 入口及页面的 SC/SEQ/FUNC 关联；只消费 S7 已完成最终功能映射且通过 G3 的版本。历史包缺少新增图时保持兼容，不原地补图。
+7. 保留每项功能的 `boundary` 和 `change_detail` 全部字段：不能把范围明细缩减为名称、说明和行数。新版 FUNC 是“业务对象＋单一主操作＋可验收结果”，保留 `business_object/primary_action` 与操作拆分复核；不能因多个 FUNC 属于同一 SC 或页面而合并。条目数不是标准功能点数或报价。历史包缺少明细时标明上游未提供，不推断补齐，不将空缺视为没有限制，也不因规则升级重拆已冻结事实。
 
 ## LLM Wiki 与原始证据边界
 

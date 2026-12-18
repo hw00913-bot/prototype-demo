@@ -39,7 +39,7 @@ description: 面向 PM 原型 loop 的完成前验证门禁。Use before claimin
 - 本地资源没有 404。
 - 核心导航可用。
 - 核心用户路径可走通。
-- 桌面端和移动端布局可接受。
+- 桌面端布局可接受；业务页面的移动端验证按已批准设备要求执行。业务流程／场景泳道和时序图仅按桌面宽屏可读性验收，不要求移动端适配，仍须核对标签完整、缩放、宽图滚动与全屏。
 - 只有 `requestedDeliverables.annotations=true` 时，标注运行时兼容且已请求标注产物通过检查。
 - 只有 `requestedDeliverables.interactionDoc=true` 时，功能说明文档通过检查。
 - `memory/verification-log.md` 已更新。

@@ -9,16 +9,13 @@
 
 ## 本地运行
 
-在项目根目录执行以下命令启动本地 HTTP 服务：
+新建标准模板在项目根目录双击 `index.html`，从实际文件入口验证导航和业务交互。菜单的唯一编辑源为 `config/nav.json`。离线模板修改菜单后运行以下命令，将菜单数据同步到入口的离线导航投影。
 
 ```bash
-python3 -m http.server 8080
+python3 tools/prototype-loop-orchestrator/skill-library/loop-project-scaffolder/scripts/create_project.py "$(pwd -P)" --sync-navigation
 ```
 
-然后在浏览器中打开 http://localhost:8080
-
-> 注意：本项目通过 fetch 加载 `config/nav.json`，必须通过 HTTP 服务器访问。
-> 直接双击 `index.html`（file:// 协议）会导致导航菜单无法加载。
+从既有自定义底座创建的工作区沿用其运行入口和导航约定。需要迁入离线导航时，先核对实际页面和旧导航脚本，再验证双击入口。
 
 ## 语法校验
 

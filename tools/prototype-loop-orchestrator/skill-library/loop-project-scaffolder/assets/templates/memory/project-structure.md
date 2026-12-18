@@ -32,8 +32,7 @@
 
 ## 交付图页面
 
-- 业务流程图：`flowcharts/business-process.html`。
-- 时序交互图：`flowcharts/sequence-interaction.html`。
+- 业务流程图与时序交互图仅在需求分析冻结包明确请求时发布到 `flowcharts/`；未请求不视为项目必需文件。
 - 关联系统展示：`related-systems/index.html`，内容可为空但页面壳必须保留。
 
 ## 不纳入实现/交付的目录

@@ -6,7 +6,7 @@
     {
       "id": "S0",
       "name": "总控启动",
-      "purpose": "判断用户是否要开始计划或继续一个原型项目；有新增业务事实或 LLM Wiki 材料尚未纳入 G3 冻结包时先路由需求分析 Loop，不在原型阶段查询或消费 Wiki；有冻结包时先验真并导入。",
+      "purpose": "判断用户是否要开始计划或继续一个原型项目；有新增业务事实或 LLM Wiki 材料尚未纳入 G3 冻结包时先路由需求分析 Loop，不在原型阶段查询或消费 Wiki；有冻结包时先验真并导入。需要创建项目时，在写入前由 PM 确认真实项目根、入口、已有内容处置与 UI 结构。",
       "primary_worker": "prototype-loop-orchestrator",
       "outputs": [
         "memory/stage-log.md"
@@ -31,7 +31,7 @@
     {
       "id": "S2",
       "name": "计划门禁",
-      "purpose": "写入项目级 CLAUDE.md 后，由产品经理显式确认 S1 启动规划；approve-plan 绑定迭代名、确认人、确认依据、可选交付开关、两份文件摘要和已导入需求分析 manifest SHA-256。S2 后启动规划与上游基线绑定只读。",
+      "purpose": "写入项目级 CLAUDE.md 后，由产品经理显式确认 S1 启动规划；approve-plan 绑定迭代名、确认人、确认依据、可选交付开关、两份文件摘要和已导入需求分析 manifest SHA-256。新项目同时绑定 S0 路径确认回执。S2 后启动规划与上游基线绑定只读。",
       "primary_worker": "prototype-loop-orchestrator",
       "requires_pm_approval": true,
       "outputs": [
@@ -111,13 +111,16 @@
       "purpose": "由 prototype-builder 按冻结基础事实及相关 FLOW/SC/SEQ 实现页面、状态、请求反馈、回调与异常模拟；只模拟已确认交互边界。冻结 HTML 图集复用发布、不重算几何。每步调用 prototype-verifier 验证并记录证据。",
       "primary_worker": "prototype-builder",
       "outputs": [
-        "flowcharts/business-process.html",
-        "flowcharts/sequence-interaction.html",
         "related-systems/index.html",
         "memory/change-log.md",
         "memory/verification-log.md",
         "memory/circuit-state.json"
       ],
+      "conditional_diagram_outputs": {
+        "business_flow": "flowcharts/business-process.html",
+        "interaction_sequence": "flowcharts/sequence-interaction.html",
+        "selection_source": "frozen-handoff.diagram_deliverables; legacy packages require both"
+      },
       "next": [
         "S8"
       ]
@@ -125,7 +128,7 @@
     {
       "id": "S8",
       "name": "全局验证",
-      "purpose": "验证页面与交互符合已确认基础事实、功能和 FLOW/SC/SEQ 约束，覆盖基线要求的同步/异步、成功与异常分支；同时核对上游 ID、冻结完整性与图集来源，图页可打开不能替代行为验收。",
+      "purpose": "验证页面与交互符合已确认基础事实、功能和 FLOW/SC/SEQ 约束，覆盖同步/异步与异常分支。双向复核 FUNC 实现证据与页面业务操作来源，在 verification-log 记录范围和结论，在 open-items 记录细化、拆分或范围差异及用户决定；业务事实变更须回需求分析更新版本并重新 G3，再新一轮导入复验，不覆盖旧基线、不默认扩大原报价。本轮验收缺陷和范围冲突阻断，延期且不影响本轮的新增建议不自动纳入。核对上游 ID、冻结完整性与图集来源，图页可打开不能替代行为验收。带内嵌菜单的项目实际双击等效打开入口；Ant Design 后台项目还核对所有业务菜单页面的布局类型和实际可见区域。",
       "primary_worker": "prototype-verifier",
       "outputs": [
         "memory/verification-log.md",

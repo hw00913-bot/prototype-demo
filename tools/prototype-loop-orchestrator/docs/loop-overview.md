@@ -67,7 +67,7 @@ python3 tools/loop_run.py check . --preflight-stage final
 python3 tools/loop_run.py complete . --stage S6 --output-artifacts "memory/task-plan.md, memory/execution-steps.md, memory/acceptance-map.md"
 ```
 
-S2 的 PM 确认是独立的 approve-plan 动作，不由 complete 自动生成。说明文档和标注通过 approve-plan 的显式参数记录，默认关闭；S2 后新增请求使用 request-deliverables，终态项目会回到 S9。已完成项目开始新一轮时使用 begin-iteration；已明确请求标注且手工回写后使用 approve-annotations。这些动作都会执行确定性状态处理，不能靠手改 workflow.json 代替。
+S2 的 PM 确认是独立的 approve-plan 动作，不由 complete 自动生成。说明文档和标注的初次选择绑定审批摘要，追加请求形成可校验的记录链。S2 后使用 request-deliverables：S7 之后首次补说明文档回 S7 并复验导航及全局结果；首次开启标注回 S6，并使下游完成状态及旧验证证据失效。已完成项目开始新一轮时使用 begin-iteration；已请求标注且手工回写后使用 approve-annotations。不能靠手改 workflow.json 代替。
 
 冻结需求包的入口：
 
@@ -80,6 +80,8 @@ python3 tools/import_analysis.py verify .
 ```
 
 `inspect/import` 在 S2 计划批准前执行，`materialize` 只在 S3 执行，`publish-diagrams` 是 S7 图集步骤，`verify` 可在后续阶段重复运行。
+
+`inspect` 若提示来源为 `unversioned-unverified`，说明无法从包内摘要认证版本与审批身份。仅在用户明确同意后，对无版本工作区的导入命令加 `--allow-unversioned`；已有版本的原型工作区不能导入无版本包。已有无版本基线但缺少确认记录时，在用户同意后用同一包和该参数补录确认，再重新验真；终态快照发生变化时还需重新执行 final。
 
 这些示例只用于帮助维护者理解脚本入口，不替代 `orchestrator/` 中的控制配置。
 

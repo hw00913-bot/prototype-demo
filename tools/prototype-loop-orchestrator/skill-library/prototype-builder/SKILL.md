@@ -5,9 +5,13 @@ description: PM 原型 loop 的 S7 实现 owner。Use at S7 to implement executi
 
 # 原型实现构建器
 
+图集按需：读取冻结 handoff.diagram_deliverables；新包默认无图，旧包无字段时仍需两图。下面业务／时序图的“必选”、生成／发布步骤和四视图约定仅对已请求类型适用。未请求不生成、不显示入口；页面结构和 FLOW/SC/SEQ 交互事实仍消费。补图请求回需求分析登记、核验并重新 G3，不能在此修改冻结选择。发布已请求图集使用 publish-diagrams，同时同步导航开关。
+
 使用本技能，在 S6 拆分完成后，按 `memory/execution-steps.md` 的步骤逐项实现原型页面、样式、mock 数据和交互，并在每一步完成后调用验证能力。
 
 本技能只对 S7 阶段内的实现闭环负责：读当前步骤、改业务原型文件、调用验证支持、记录变更和验证证据。阶段推进由总控脚本完成。
+
+已选 `ant-admin@1` 时按 [后台设计 Skill](../prototype-design-style/SKILL.md) 复用应用壳与页面版式；示例必须替换为经确认的业务页。变化只写入 `config/nav.json`，使用脚手架 `--sync-navigation` 同步内嵌导航后再采集验证证据。
 
 ## 适用阶段
 

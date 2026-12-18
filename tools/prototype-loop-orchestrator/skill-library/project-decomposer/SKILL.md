@@ -5,6 +5,8 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 
 # 项目需求实现拆分
 
+先读取冻结 handoff.diagram_deliverables：仅已请求的业务／泳道图、时序图才拆发布与图形验收步骤；两项未请求时不拆图集任务。下文“两图独立步骤”按此选择生效，无字段的历史包保留两图要求。FLOW/SC/SEQ 结构化事实和页面结构始终约束交互实现，不能因为不出图而遗漏消息、责任、异常和后台能力。缺少已请求图集回需求分析补齐并重新冻结，不在原型侧猜测绘图。
+
 使用本技能，在项目结构已经生成之后，把已确认的原型需求拆成可执行、可验证的实现步骤。
 
 ## 适用阶段
@@ -47,6 +49,10 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 
 新版基线已按“故事 → 流程 → 接口 → 时序 → 页面结构 → 功能清单”完成上游分析。先对照冻结 `page_structure_atlas/page_index` 确定页面层级，再以最终 FUNC 和 PAGE/ACTION 映射拆分实现；页面的 `sequence_ids` 定位交互依据。不得消费上游 S6 尚未确认功能的中间版本，也不从结构图反推新功能。
 
+已选 `ant-admin@1` 时按 [后台设计 Skill](../prototype-design-style/SKILL.md) 为每个页面指定导航 key、版式、脚本落点、共享组件和预期可见区域，写进相关执行步骤与验收映射。保留实际业务交互的独立验收。
+
+若冻结基线没有新增或迭代 FUNC，依据 `memory/feature-list.md` 的存量操作引用及其 PAGE/ACTION、SC 和 AC 拆分；保留原始 `draft_key`，不得虚构 FUNC。仍需覆盖适用的冻结 AC、PAGE 和 ACTION，存量引用不代表生产环境已验证。
+
 如果输入包含 API 文档、字段表、回调文档、参考项目数据结构或截图字段，必须先确认 `memory/field-map.md` 已整理字段级事实。缺少字段级事实时，不要只按页面名粗拆任务。
 
 ## 输出
@@ -62,6 +68,10 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 ## 拆分标准
 
 ### 1. 按需求单元拆
+
+这里拆的是实现任务，不是重新拆业务 FUNC。先读取对应 FUNC 的触发、完成结果、包含／排除范围、规则／异常、AC 与版本差异；一个 FUNC 可以覆盖多个页面、组件、状态和实现步骤，各步骤引用同一稳定 FUNC。不要把下面的页面／区块／字段级任务新增为功能清单行，也不因角色、入口或技术调用数量重复计功能。范围缺口或新增能力返回需求分析确认。
+
+新版 FUNC 处于业务操作级，`boundary.business_object/primary_action` 明确对象与主操作；一个 SC 可以有多个 FUNC。上游已拆开的开通／停用／恢复、查询／导出、配置／发布，不因共用页面或实现组件再合并。历史上游清单过粗时提出回流需求分析的粒度复核，不在原型侧静默拆分、重编号或扩大范围。
 
 每个需求单元应对应一个可观察的原型行为，例如：
 
@@ -126,9 +136,11 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 
 导入需求分析基线时，上述两个步骤必须改为“复用并发布冻结 HTML 图集”：执行 `python3 tools/import_analysis.py publish-diagrams .`，检查来源 meta、语义 data 属性和统一导航；不得重新生成、重新布局或手工修改上游泳道图/时序图几何。
 
+业务图集和时序图集按桌面宽屏验收：保留上游全宽阅读壳、折叠目录、宽图滚动、等比缩放和全屏，不为这两类图增加移动端适配任务或固定窄容器。业务原型页面仍遵循已批准的设备要求。
+
 图集发布之外，还必须消费图中的业务与交互约束：相关实现步骤在“需求来源”引用 `SC-*` / `SEQ-*`，按冻结参与方、消息顺序、同步/异步、回调、超时、失败或补偿分支拆出页面状态、Mock 响应和可观察验收。只拆图页发布任务不代表已覆盖时序。没有出现在本期基线中的分支不得自行新增；`partial/missing/conflict` 接口只采用上游明确允许的模拟边界。
 
-`memory/acceptance-map.md` 每行保留原型内部 `R-*`，同时增加 `Source IDs`。业务验收必须引用对应 `AC-*`、`FUNC-*`、`PAGE-*`、`ACTION-*`，纯框架项可写 `LOCAL`；所有冻结的 AC、FUNC、PAGE、ACTION 至少被一行覆盖。
+`memory/acceptance-map.md` 每行保留原型内部 `R-*`，同时增加 `Source IDs`。业务验收引用适用的 `AC-*`、`FUNC-*`、`PAGE-*`、`ACTION-*`，纯框架项可写 `LOCAL`；所有冻结的 AC、FUNC、PAGE、ACTION 至少被一行覆盖。无 FUNC 的存量场景不补造 FUNC。
 
 如果 `memory/project.md`、`memory/business-rules.md` 或 `memory/source-materials.md` 明确存在外部平台、上下游或依赖系统，再增加 `related-systems/index.html` 内容生成步骤；没有关联系统时保留脚手架空态，不把它伪造为业务步骤。
 
@@ -142,7 +154,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - 数据渲染正确
 - console 无阻塞错误
 - 资源无 404
-- 移动端布局可接受
+- 移动端布局可接受（仅业务页面明确要求时；业务／时序图集不适用）
 
 每一步还必须写明实现后要调用的验证技能和证据工具：
 
@@ -227,7 +239,7 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 输出合格的最低标准：
 
 - 每个核心需求都能在 `acceptance-map.md` 中找到验收标准。
-- 每个实现步骤引用所实现的 `FUNC-*`；页面和操作继续引用对应 `PAGE-*`、`ACTION-*`，导入模式下全量上游 ID 覆盖通过确定性门禁。
+- 每个实现步骤引用所实现的 `FUNC-*`；无 FUNC 时引用存量 `draft_key` 和适用的 AC、PAGE、ACTION。导入模式下全量上游正式 ID 覆盖通过确定性门禁。
 - 每个实现步骤都有真实文件路径。
 - 每个实现步骤都排除了 `tools/prototype-loop-orchestrator/` 等总控工具目录。
 - 每个实现步骤都能独立验证。
@@ -271,3 +283,5 @@ description: 面向 PM 原型循环的需求实现拆分技能。Use after the p
 - 通过冻结入口按当前功能读取基础事实与对应 SC/SEQ，而不是只看图集标题或功能名称；不读取 Wiki/query 正文。
 - 不默认读取全量源码；需要判断具体落点时，只按相关文件路径读取局部文件。
 - 不读取旧标注数据作为拆分依据。
+
+验收表第八列为 `Step IDs`，每行关联实际执行步骤；Requirement ID 与 Step ID 必须唯一。Files 为精确业务文件，必需节不得仅有标题。

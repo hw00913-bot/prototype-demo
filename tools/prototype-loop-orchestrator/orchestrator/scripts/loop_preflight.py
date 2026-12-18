@@ -6,12 +6,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 from datetime import datetime
 from html.parser import HTMLParser
 import sys
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def trusted_control_config_root() -> Path | None:
@@ -445,6 +450,7 @@ def derive_analysis_id_catalog(root: Path, handoff: dict, errors: list[str]) -> 
 
 def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[str]) -> None:
     """Re-verify a frozen analysis package and its prototype-side binding."""
+    initial_error_count = len(errors)
     config_path = target / "config" / "requirement-analysis.json"
     config = load_json(config_path, errors)
     if not config:
@@ -542,7 +548,12 @@ def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[s
     workflow_invalid = workflow_version is not None and workflow_version != "stories-flows-interfaces-sequences-pages-features@1"
     if workflow_invalid:
         errors.append("不支持的需求分析生成顺序版本")
-    required = ANALYSIS_REQUIRED_ENTRYPOINTS | ({"page_structure_atlas"} if workflow_version else set())
+    from import_analysis import required_entries, retained_only_scope, ImportError as AnalysisImportError
+    try:
+        required = required_entries(handoff) | ({"page_structure_atlas"} if workflow_version else set())
+    except AnalysisImportError as exc:
+        errors.append(str(exc))
+        return
     missing = required - set(entrypoints)
     if missing:
         errors.append("需求分析 handoff 缺少必要入口：" + ", ".join(sorted(missing)))
@@ -574,9 +585,13 @@ def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[s
     derived_catalog = derive_analysis_id_catalog(baseline_root, handoff, errors)
     if handoff.get("id_catalog") != derived_catalog:
         errors.append("需求分析 handoff 的 id_catalog 与冻结事实文件不一致")
+    retained_only = False
+    if not derived_catalog['feature_ids']:
+        retained_only = retained_only_scope(*(load_json_silent(safe_analysis_path(baseline_root, entrypoints[name]['path']))
+                                              for name in ('feature_list', 'page_index', 'scenario_index')))
     for key, prefix in (("required_acceptance_ids", "AC"), ("feature_ids", "FUNC"), ("page_ids", "PAGE"), ("action_ids", "ACTION")):
         values = derived_catalog[key]
-        if key in {"required_acceptance_ids", "feature_ids"} and not values:
+        if not values and (key == 'required_acceptance_ids' or (key == 'feature_ids' and not retained_only)):
             errors.append(f"需求分析基线缺少必要 ID：{key}")
         elif any(not re.fullmatch(rf"{prefix}-\d{{3,}}", value) for value in values):
             errors.append(f"需求分析基线包含非法 {prefix} ID")
@@ -593,8 +608,8 @@ def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[s
     iteration = workflow.get("currentIteration") if isinstance(workflow.get("currentIteration"), dict) else {}
     if iteration.get("approvedRequirementAnalysisManifestSha256") != manifest_hash:
         errors.append("S2 PM 计划批准记录未绑定当前需求分析 manifest SHA-256")
-    if iteration.get("planApprovalVersion") != "plan-approval-v2-analysis":
-        errors.append("导入需求分析基线时计划审批版本必须为 plan-approval-v2-analysis")
+    if iteration.get("planApprovalVersion") not in {"plan-approval-v2-analysis", "plan-approval-v3-analysis-deliverables"}:
+        errors.append("导入需求分析基线时计划审批版本不受支持")
     frozen = workflow.get("frozenArtifacts") if isinstance(workflow.get("frozenArtifacts"), dict) else {}
     freeze = frozen.get("requirement-analysis:manifest") if isinstance(frozen.get("requirement-analysis:manifest"), dict) else {}
     if freeze.get("sha256") != manifest_hash:
@@ -637,9 +652,12 @@ def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[s
 
     if stage in {"s8", "s9", "final"}:
         publication = config.get("diagramPublication") if isinstance(config.get("diagramPublication"), dict) else {}
-        if publication.get("manifestSha256") != manifest_hash or publication.get("mode") != "reuse-with-provenance-adapter":
+        any_diagrams = any(diagram_enabled(target, p) for p in ('flowcharts/business-process.html', 'flowcharts/sequence-interaction.html'))
+        if any_diagrams and (publication.get("manifestSha256") != manifest_hash or publication.get("mode") != "reuse-with-provenance-adapter"):
             errors.append("业务流程图和时序图尚未按冻结 HTML 图集完成来源适配发布")
         for relative in ("flowcharts/business-process.html", "flowcharts/sequence-interaction.html"):
+            if not diagram_enabled(target, relative):
+                continue
             path = target / relative
             if path.exists():
                 text = read_text(path)
@@ -647,6 +665,16 @@ def check_requirement_analysis_baseline(target: Path, stage: str, errors: list[s
                     errors.append(f"交付图缺少需求分析 baseline 来源标识：{relative}")
                 if f'name="requirement-analysis-fingerprint" content="{baseline.get("fingerprint")}"' not in text:
                     errors.append(f"交付图缺少需求分析 fingerprint 来源标识：{relative}")
+
+    if len(errors) == initial_error_count:
+        command = [sys.executable, str(Path(__file__).with_name("import_analysis.py")),
+                   "verify-derived", str(target), "--stage", stage]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=30, check=False)
+            if result.returncode:
+                errors.append("冻结派生产物核验失败：" + (result.stderr or result.stdout).strip())
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            errors.append(f"冻结派生产物核验无法完成：{exc}")
 
 
 def project_record_salt(target: Path) -> str:
@@ -667,6 +695,25 @@ def expected_record_id_legacy(stage: str, date_value: str) -> str:
     return hashlib.sha256(f"{stage}:{date_value}".encode()).hexdigest()[:12]
 
 
+def confirmed_path_approval(target: Path, workflow: dict | None = None) -> dict | None:
+    workflow = workflow if workflow is not None else load_json_silent(target / "config/workflow.json")
+    receipt = target / "runtime/startup-path-approval.json"
+    iteration = workflow.get("currentIteration")
+    if (
+        "startupPathApprovalRequired" not in workflow and not receipt.exists() and not receipt.is_symlink()
+        and not (isinstance(iteration, dict) and "approvedStartupPathsSha256" in iteration)
+    ):
+        return None
+    try:
+        from startup_paths import check_project_approval
+    except ImportError as error:
+        raise ValueError("缺少当前 S0 路径确认校验器，请同步本地 Loop 工具") from error
+    approval = check_project_approval(target, workflow)
+    if approval is None:
+        raise ValueError("当前轮次缺少 S0 路径确认记录")
+    return approval
+
+
 def expected_plan_approval_id(target: Path, iteration: dict) -> str:
     startup = target / "memory" / "project-startup-plan.md"
     claude = target / "CLAUDE.md"
@@ -684,6 +731,10 @@ def expected_plan_approval_id(target: Path, iteration: dict) -> str:
     analysis = load_json_silent(target / "config" / "requirement-analysis.json")
     if analysis.get("mode") == "imported" and analysis.get("manifestSha256"):
         parts.extend(["requirement-analysis", str(analysis["manifestSha256"])])
+    if isinstance(iteration.get("approvedDeliverables"), dict):
+        parts.extend(["deliverables", canonical_hash(iteration["approvedDeliverables"])])
+    if iteration.get("approvedStartupPathsSha256"):
+        parts.extend(["startup-paths", iteration["approvedStartupPathsSha256"]])
     payload = ":".join(parts)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
@@ -770,10 +821,52 @@ def strict_bool(value: object) -> bool:
     return value is True
 
 
+def deliverable_request_id(approval_id: str, previous_id: str, record: dict) -> str:
+    fields = {key: record.get(key) for key in
+              ("requestedAt", "requestedBy", "evidence", "deliverables", "restartStage")}
+    return canonical_hash([approval_id, previous_id, fields])[:16]
+
+
+def deliverable_approval_errors(iteration: dict) -> list[str]:
+    approved = iteration.get("approvedDeliverables")
+    keys = ("interactionDoc", "annotations")
+    if not isinstance(approved, dict) or set(approved) != set(keys) or any(type(approved[key]) is not bool for key in keys):
+        return ["审批记录未绑定可选交付选择；请由 PM 确认原选择后使用 approve-plan --reapprove-existing 补录，不得自动关闭交付项。"]
+    effective = dict(approved)
+    requests = iteration.get("optionalDeliverableRequests", [])
+    if not isinstance(requests, list):
+        return ["可选交付追加请求必须是记录数组"]
+    errors = []
+    previous_id = str(iteration.get("planApprovalId") or "")
+    for record in requests:
+        if not isinstance(record, dict):
+            errors.append("可选交付追加请求格式错误")
+            continue
+        flags = record.get("deliverables")
+        if (not isinstance(flags, dict) or set(flags) != set(keys)
+                or any(type(flags[key]) is not bool for key in keys) or not any(flags.values())):
+            errors.append("可选交付追加请求缺少有效的交付选择")
+            continue
+        if (not value_is_iso_timestamp(record.get("requestedAt")) or not str(record.get("requestedBy") or "").strip()
+                or len(str(record.get("evidence") or "").strip()) < 6
+                or record.get("restartStage") not in {None, "s6", "s7", "s9"}):
+            errors.append("可选交付追加请求缺少确认依据或回流阶段无效")
+        expected = deliverable_request_id(str(iteration.get("planApprovalId") or ""), previous_id, record)
+        if record.get("requestId") != expected:
+            errors.append("可选交付追加请求摘要不一致，必须重新记录明确请求")
+        previous_id = expected
+        effective = {key: effective[key] or flags[key] for key in keys}
+    if iteration.get("requestedDeliverables") != effective:
+        errors.append("可选交付开关与 PM 批准及追加请求不一致，不能直接修改或删除 requestedDeliverables")
+    return errors
+
+
 def requested_deliverables(target: Path, errors: list[str] | None = None) -> dict[str, bool]:
     """Read explicit optional-deliverable flags; absent legacy flags default to false."""
     workflow = load_json_silent(target / "config" / "workflow.json")
     iteration = workflow.get("currentIteration")
+    if errors is not None and isinstance(iteration, dict) and iteration.get("planConfirmed") is True:
+        errors.extend(deliverable_approval_errors(iteration))
     raw = iteration.get("requestedDeliverables") if isinstance(iteration, dict) else None
     if raw is None:
         return {"interactionDoc": False, "annotations": False}
@@ -805,8 +898,38 @@ def value_is_iso_timestamp(value: object) -> bool:
     return True
 
 
+def diagram_enabled(target: Path, relative: str) -> bool:
+    from import_analysis import DIAGRAM_OUTPUTS, diagram_selection
+    kind = next((k for k, p in DIAGRAM_OUTPUTS.items() if p == relative), None)
+    if kind is None:
+        return True
+    config_path = target / 'config/requirement-analysis.json'
+    if not config_path.is_file():
+        # A pre-existing project without a selection predates optional diagrams;
+        # preserve its two-diagram obligation even when an expected file is missing.
+        return (target / 'config/workflow.json').is_file()
+    config = json.loads(config_path.read_text(encoding='utf-8'))
+    if config.get('mode') != 'imported':
+        contract = config.get('diagramDeliveryContract')
+        if contract is None or contract == 'legacy-required-v1':
+            return True
+        if contract == 'optional-explicit-v1':
+            return False
+        raise ValueError('未知的图集交付合同')
+    root = (target / config['baselineRoot']).resolve()
+    if not root.is_relative_to(target.resolve()):
+        raise ValueError('冻结图集来源越界')
+    handoff = json.loads((root / 'prototype-handoff.json').read_text(encoding='utf-8'))
+    return diagram_selection(handoff)[kind]
+
+
 def check_required_paths(target: Path, errors: list[str]) -> None:
     for relative in REQUIRED_PATHS:
+        if relative in ('flowcharts/business-process.html', 'flowcharts/sequence-interaction.html'):
+            # Requested diagrams become mandatory at S8, not scaffold/S4.
+            continue
+        if not diagram_enabled(target, relative):
+            continue
         if not (target / relative).exists():
             errors.append(f"缺失标准文件：{relative}")
 
@@ -840,6 +963,8 @@ def check_optional_deliverable_paths(target: Path, stage: str, errors: list[str]
 
 def check_content(target: Path, stage: str, errors: list[str]) -> None:
     for relative in CONTENT_REQUIRED_BY_STAGE.get(stage, []):
+        if not diagram_enabled(target, relative):
+            continue
         path = target / relative
         if is_empty_or_placeholder(path):
             errors.append(f"阶段 {stage} 需要有效内容，但文件为空或仍是占位内容：{relative}")
@@ -857,10 +982,17 @@ def check_workflow_state(target: Path, stage: str, errors: list[str], completing
     workflow = load_json(target / "config" / "workflow.json", errors)
     if not workflow:
         return
+    try:
+        startup_approval = confirmed_path_approval(target, workflow)
+    except (ValueError, OSError) as error:
+        errors.append(str(error))
+        startup_approval = None
     requested_deliverables(target, errors)
     iteration = workflow.get("currentIteration", {})
     gates = workflow.get("gates", {})
     if stage in {"s4", "s6", "s7", "s8", "s9", "final"}:
+        if startup_approval and iteration.get("approvedStartupPathsSha256") != startup_approval["sha256"]:
+            errors.append("计划审批未绑定当前 S0 路径确认回执，请重新执行 approve-plan")
         plan_cfm = iteration.get("planConfirmed")
         if not plan_cfm:
             errors.append("计划未标记为已确认：currentIteration.planConfirmed")
@@ -889,8 +1021,8 @@ def check_workflow_state(target: Path, stage: str, errors: list[str], completing
             manifest_hash = str(analysis.get("manifestSha256") or "")
             if iteration.get("approvedRequirementAnalysisManifestSha256") != manifest_hash:
                 errors.append("计划门禁未绑定需求分析 manifest：currentIteration.approvedRequirementAnalysisManifestSha256")
-            if iteration.get("planApprovalVersion") != "plan-approval-v2-analysis":
-                errors.append("导入需求分析基线时 planApprovalVersion 必须为 plan-approval-v2-analysis")
+            if iteration.get("planApprovalVersion") != "plan-approval-v3-analysis-deliverables":
+                errors.append("导入需求分析基线需补录绑定交付选择的 v3 审批")
         startup = target / "memory" / "project-startup-plan.md"
         claude = target / "CLAUDE.md"
         if startup.exists() and iteration.get("approvedStartupPlanSha256") != hashlib.sha256(startup.read_bytes()).hexdigest():
@@ -927,8 +1059,10 @@ def check_workflow_stage_log_consistency(
     # other stage stays checked, and a standalone preflight run (no
     # --completing-stage) keeps full strictness.
     exempt = (completing_stage or "").strip().upper()
-    records = stage_log_records(target)
-    for record in records:
+    latest = {}
+    for record in stage_log_records(target):
+        latest[record.get("stage", "").strip().upper()] = record
+    for record in latest.values():
         stage_value = record.get("stage", "").strip().upper()
         match = re.search(r"S(?:10|11|0|1|2|3|4|5|6|7|8|9)", stage_value)
         if not match:
@@ -1088,6 +1222,17 @@ def check_feature_list(target: Path, stage: str, errors: list[str]) -> None:
         return
     rows = feature_rows(target)
     if not rows:
+        analysis = load_json_silent(target / 'config' / 'requirement-analysis.json')
+        if analysis.get('mode') == 'imported':
+            from import_analysis import (verify_imported_project, retained_only_scope,
+                                         load_json_bytes, entrypoint_path, ImportError as AnalysisImportError)
+            try:
+                verified = verify_imported_project(target)
+                if retained_only_scope(*(load_json_bytes(verified.payloads[entrypoint_path(verified.handoff, name)], name)
+                                         for name in ('feature_list', 'page_index', 'scenario_index'))):
+                    return
+            except (AnalysisImportError, OSError, ValueError, KeyError, TypeError):
+                pass
         errors.append("功能清单缺少有效 FUNC-* 行：memory/feature-list.md")
         return
     seen: set[str] = set()
@@ -1401,13 +1546,14 @@ def parse_key_value_records(
     path: Path,
     key_map: dict[str, str],
     record_start_key: str,
+    text: str | None = None,
 ) -> list[dict[str, str]]:
     if not path.exists():
         return []
     records: list[dict[str, str]] = []
     current: dict[str, str] = {}
     fence_depth = 0
-    for raw_line in read_text(path).splitlines():
+    for raw_line in (read_text(path) if text is None else text).splitlines():
         stripped = raw_line.strip()
         if stripped.startswith(("```", "~~~")):
             fence_depth = fence_depth - 1 if fence_depth > 0 else 1
@@ -1434,30 +1580,51 @@ def parse_key_value_records(
     return records
 
 
+VERIFICATION_RECORD_KEYS = {
+    "step": "step",
+    "step_id": "step",
+    "scope": "scope",
+    "content_digest": "content_digest",
+    "verification_epoch": "verification_epoch",
+    "result": "result",
+    "date": "date",
+    "timestamp": "date",
+    "local_url_/_file": "local_url_file",
+    "local_url": "local_url_file",
+    "file": "local_url_file",
+    "tool": "tool",
+    "command_/_check": "command_check",
+    "command": "command_check",
+    "check": "command_check",
+    "passed": "passed",
+    "failed": "failed",
+    "evidence": "evidence",
+    "consecutive_failures": "consecutive_failures",
+    "next_action": "next_action",
+    "visible_elements": "visible_elements",
+    "admin_pages": "admin_pages",
+}
+
+
 def parse_verification_records(target: Path) -> list[dict[str, str]]:
+    workflow = load_json_silent(target / "config/workflow.json")
+    iteration = workflow.get("currentIteration", {})
+    requests = iteration.get("optionalDeliverableRequests", []) if isinstance(iteration, dict) else []
+    epochs = [record.get("requestId") for record in requests
+              if isinstance(record, dict) and record.get("restartStage") in {"s6", "s7"}] if isinstance(requests, list) else []
+    path = target / "memory" / "verification-log.md"
+    text = read_text(path) if path.exists() else ""
+    if epochs:
+        marker = f"<!-- verification-epoch: {epochs[-1]} -->"
+        if marker not in text:
+            return []
+    # Reapproval may replace the request chain, but must not revive old evidence.
+    text = re.split(r"<!-- verification-epoch: [0-9a-f]{16} -->", text)[-1]
     return parse_key_value_records(
-        target / "memory" / "verification-log.md",
-        key_map={
-            "step": "step",
-            "step_id": "step",
-            "scope": "scope",
-            "result": "result",
-        "date": "date",
-        "timestamp": "date",
-        "local_url_/_file": "local_url_file",
-        "local_url": "local_url_file",
-        "file": "local_url_file",
-        "tool": "tool",
-        "command_/_check": "command_check",
-        "command": "command_check",
-        "check": "command_check",
-        "passed": "passed",
-        "failed": "failed",
-        "evidence": "evidence",
-        "consecutive_failures": "consecutive_failures",
-        "next_action": "next_action",
-        },
+        path,
+        key_map=VERIFICATION_RECORD_KEYS,
         record_start_key="step",
+        text=text,
     )
 
 
@@ -1502,10 +1669,30 @@ def check_execution_step_format(target: Path, stage: str, errors: list[str]) -> 
             "### Annotation Impact",
             "### 标注影响",
         ]
+    seen_steps = set()
     for step_id, block in blocks:
+        if step_id in seen_steps:
+            errors.append(f"重复执行步骤 ID：{step_id}")
+        seen_steps.add(step_id)
         for label, markers in required_sections.items():
-            if not any(marker.lower() in block.lower() for marker in markers):
+            headings = list(re.finditer(r"^###\s+([^\n]+)\n", block, re.M))
+            contents = [block[m.end():headings[i+1].start() if i+1 < len(headings) else len(block)].strip()
+                        for i, m in enumerate(headings)
+                        if any(m.group(1).strip().lower() == marker[4:].strip().lower() for marker in markers)]
+            if not contents or not any(re.sub(r"[\s*`-]", "", value) for value in contents):
                 errors.append(f"执行步骤 {step_id} 缺少必需字段：{label}")
+        skill = re.search(r"^### (?:Verification Skill|验证技能)\s*\n([^#]+)", block, re.M | re.I)
+        if skill and re.sub(r"[\s*`-]", "", skill.group(1)) != "prototypeverifier":
+            errors.append(f"执行步骤 {step_id} 验证技能必须为 prototype-verifier")
+        files_section = re.search(r"^### (?:Files|文件)\s*\n([^#]+)", block, re.M | re.I)
+        if files_section:
+            candidates = re.findall(r"[\w./*?-]+\.[\w*?/-]+", files_section.group(1))
+            if not candidates:
+                errors.append(f"执行步骤 {step_id} 必须列出精确文件")
+            for name in candidates:
+                parts = PurePosixPath(name).parts
+                if name.startswith("/") or ".." in parts or any(c in name for c in "*?") or parts[0] in {"tools", ".git"}:
+                    errors.append(f"执行步骤 {step_id} 文件超出业务可编辑边界：{name}")
         if not annotations_requested:
             continue
         required_match = re.search(
@@ -1556,6 +1743,7 @@ def acceptance_rows(target: Path) -> list[dict[str, str]]:
                 "status": cells[4],
                 "reason": cells[5] if len(cells) > 5 else "",
                 "source_ids": cells[6] if len(cells) > 6 else "",
+                "step_ids": cells[7] if len(cells) > 7 else "",
             }
         )
     return rows
@@ -1568,13 +1756,25 @@ def check_acceptance_map(target: Path, stage: str, errors: list[str]) -> None:
     if not rows:
         errors.append("验收映射缺少需求行：memory/acceptance-map.md")
         return
+    seen_rows = set()
+    planned = set(extract_step_ids(target))
+    mapped_steps = set()
     for row in rows:
+        if row["id"] in seen_rows:
+            errors.append(f"重复验收 Requirement ID：{row['id']}")
+        seen_rows.add(row["id"])
+        steps = set(re.findall(r"step-\d+", row["step_ids"].lower()))
+        if not steps or steps - planned:
+            errors.append(f"验收映射缺少合法 Step IDs：{row['id']}；追加第八列关联执行任务，不删除旧表")
+        mapped_steps.update(steps)
         if any(value_is_empty(row[key]) for key in ["id", "requirement", "acceptance", "verification", "status"]):
             errors.append(f"验收映射存在空字段：{row.get('id') or 'unknown'}")
         if not re.match(r"^R-\d+$", row["id"]):
             errors.append(f"验收映射 Requirement ID 格式错误：{row['id']}，应使用 R-001")
         if contains_unresolved_placeholder(" | ".join(row.values())):
             errors.append(f"验收映射仍包含占位内容：{row['id']}")
+    if planned - mapped_steps:
+        errors.append("验收映射未承接执行步骤：" + ", ".join(sorted(planned - mapped_steps)))
     analysis = load_json_silent(target / "config" / "requirement-analysis.json")
     if analysis.get("mode") == "imported":
         metadata = imported_analysis_metadata(target)
@@ -1587,6 +1787,15 @@ def check_acceptance_map(target: Path, stage: str, errors: list[str]) -> None:
         for key in ("acceptanceIds", "scenarioIds", "sequenceIds", "interfaceIds"):
             allowed.update(str(value) for value in metadata.get(key, []) if isinstance(value, str) and value)
         covered: set[str] = set()
+        root = safe_analysis_path(target, analysis.get("baselineRoot"))
+        relations = {}
+        if root:
+            handoff = load_json_silent(root / "prototype-handoff.json")
+            entry = handoff.get("entrypoints", {}).get("feature_list", {})
+            feature_path = safe_analysis_path(root, entry.get("path"))
+            if feature_path:
+                for feature in load_json_silent(feature_path).get("features", []):
+                    relations[feature.get("id")] = set(feature.get("source_acceptance_ids", []))
         for row in rows:
             raw_sources = row.get("source_ids", "").strip()
             if value_is_empty(raw_sources):
@@ -1598,6 +1807,13 @@ def check_acceptance_map(target: Path, stage: str, errors: list[str]) -> None:
             unknown = tokens - allowed
             if unknown:
                 errors.append(f"验收映射引用未知上游 ID：{row['id']} -> {', '.join(sorted(unknown))}")
+            funcs = {token for token in tokens if token.startswith("FUNC-")}
+            acs = {token for token in tokens if token.startswith("AC-")}
+            for func in funcs:
+                if relations.get(func) and not (relations[func] & acs):
+                    errors.append(f"验收映射未承接功能的上游 AC：{row['id']} / {func}")
+            if funcs and relations and acs - set().union(*(relations.get(func, set()) for func in funcs)):
+                errors.append(f"验收映射 AC 与同一行 FUNC 来源关系不一致：{row['id']}")
             covered.update(tokens & required)
         missing_sources = sorted(required - covered)
         if missing_sources:
@@ -1619,7 +1835,143 @@ def check_acceptance_map(target: Path, stage: str, errors: list[str]) -> None:
                     )
 
 
-def check_verification_records(target: Path, stage: str, errors: list[str]) -> None:
+VERIFICATION_BASIS_PATHS = (
+    "product-input.json", "project-version.json", "index.html", "assets", "js", "mock", "flowcharts", "related-systems",
+    "inputs", "config/nav.json", "config/project.json", "config/requirement-analysis.json",
+    "memory/execution-steps.md", "memory/acceptance-map.md", "memory/project.md",
+    "memory/business-rules.md", "memory/field-map.md", "memory/feature-list.md",
+)
+
+# S9 separately verifies these optional outputs. The S8 record must remain
+# applicable when an approved S9 deliverable or a manual annotation is added.
+POST_VERIFICATION_OUTPUTS = {"docs/interaction.html", "annotations/annotations.js"}
+
+
+def deliverable_verification_files(target: Path) -> set[Path]:
+    """Include static product assets regardless of their folder names."""
+    from project_versions import (
+        SNAPSHOT_EXCLUDE_FILES, SNAPSHOT_EXCLUDE_PARTS, SNAPSHOT_PRIVATE_FILENAMES, STATIC_SUFFIXES,
+    )
+
+    result = set()
+    for base, directories, filenames in os.walk(target, followlinks=False):
+        directories[:] = [
+            name for name in directories
+            if name not in SNAPSHOT_EXCLUDE_PARTS and not name.startswith((".", "evidence-"))
+        ]
+        for name in filenames:
+            path = Path(base) / name
+            relative = path.relative_to(target).as_posix()
+            if (
+                relative in POST_VERIFICATION_OUTPUTS or relative in SNAPSHOT_EXCLUDE_FILES
+                or name in SNAPSHOT_PRIVATE_FILENAMES or name.startswith(".")
+                or path.suffix.lower() not in STATIC_SUFFIXES
+            ):
+                continue
+            result.add(path)
+    return result
+
+
+def verification_binding(target: Path, *, legacy: bool = False) -> tuple[str, str]:
+    """Bind the actual deliverable, approved plan, and analysis baseline."""
+    workflow = load_json_silent(target / "config/workflow.json")
+    candidates = set()
+    for name in VERIFICATION_BASIS_PATHS:
+        entry = target / name
+        candidates.update(entry.rglob("*") if entry.is_dir() else [entry])
+    if not legacy:
+        candidates.update(deliverable_verification_files(target))
+    files = {
+        path.relative_to(target).as_posix(): "symlink" if path.is_symlink() else sha256_file(path)
+        for path in candidates if path.is_file()
+    }
+    iteration = workflow.get("currentIteration", {})
+    payload = {"files": files, "approval": iteration.get("planApprovalId"),
+               "requests": [r for r in iteration.get("optionalDeliverableRequests", []) if r.get("restartStage") in {"s6", "s7"}]}
+    if not legacy:
+        payload["basis"] = "prototype-deliverable@2"
+    content = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return content, str(workflow.get("verificationEpoch", "initial"))
+
+
+def archived_verification_binding(target: Path, *, completing_stage: str | None) -> tuple[str, str] | None:
+    """Keep old terminal approvals readable only against their full final snapshot."""
+    if load_json_silent(target / "config/workflow.json").get("stage") != "none":
+        return None
+    try:
+        from loop_run import final_dirty_report
+
+        report = final_dirty_report(target)
+    except (OSError, ValueError, TypeError, AttributeError, ImportError):
+        return None
+    if report.get("reason") == "clean":
+        return verification_binding(target, legacy=True)
+
+    # The explicit terminal annotation approval already rechecks this output in final.
+    if (
+        completing_stage == "S9" and requested_deliverables(target)["annotations"]
+        and report.get("reason") == "hash-mismatch"
+        and report.get("changed") == ["modified:annotations/annotations.js"]
+    ):
+        return verification_binding(target, legacy=True)
+    return None
+
+
+def verification_record_errors(record: dict[str, str], planned_steps: set[str]) -> list[str]:
+    """Check the structured assertion before writing it and when reading the log."""
+    errors: list[str] = []
+    result = record.get("result", "").lower()
+    scope = record.get("scope", "").lower()
+    step = normalize_step(record.get("step", ""))
+    if not step or scope not in {"step", "global", "diagram"} or result not in {"pass", "fail"}:
+        errors.append(f"验证日志 {step or 'unknown'} Step/Scope/Result 无效")
+    failed = record.get("failed", "")
+    evidence = record.get("evidence", "")
+    for key in ["local_url_file", "tool", "command_check", "passed", "evidence", "consecutive_failures"]:
+        if value_is_empty(record.get(key, "")):
+            errors.append(f"验证日志 {step or 'unknown'} 缺少有效字段：{key}")
+    if result == "pass" and len(evidence.strip()) < 20:
+        errors.append(f"验证日志 {step or 'unknown'} Evidence 过短，不能支撑通过结论")
+    if result == "pass" and evidence_indicates_failure(evidence):
+        errors.append(f"验证记录矛盾：{step} Result=pass 但 Evidence 中明确标记验收失败")
+    command_check_val = record.get("command_check", "").strip()
+    cc_norm = re.sub(r"\s+", " ", command_check_val.lower()).strip().rstrip(";").strip()
+    if (
+        cc_norm in TRIVIAL_COMMANDS
+        or cc_norm in {"true", ":", "echo"}
+        or cc_norm.startswith(TRIVIAL_COMMAND_LEADERS)
+    ):
+        errors.append(f"验证记录 {step or 'unknown'} Command/Check 是无效占位命令：{command_check_val}")
+    failed_norm = failed.strip()
+    failed_is_clear = value_is_empty(failed_norm) or re.fullmatch(
+        r"0+\s*(?:个|项|error\(s\)?|errors?|failures?)?", failed_norm, re.IGNORECASE
+    ) is not None
+    if result == "pass" and failed_norm and not failed_is_clear:
+        errors.append(f"验证记录矛盾：{step} Result=pass 但 Failed={failed}")
+    if result == "fail" and failed_is_clear:
+        errors.append(f"验证记录矛盾：{step} Result=fail 但 Failed 未记录失败项")
+    if result == "pass":
+        passed_val = record.get("passed", "").strip().lower()
+        if passed_val in {"false", "0", "no", "否", "失败", "fail", "failed"}:
+            errors.append(f"验证记录矛盾：{step} Result=pass 但 Passed={record.get('passed', '')}")
+    cf_raw = record.get("consecutive_failures", "").strip()
+    if cf_raw:
+        try:
+            count = int(cf_raw)
+        except ValueError:
+            count = -1
+        if count < 0:
+            errors.append(f"验证日志 {step or 'unknown'} Consecutive Failures 必须是非负整数")
+        elif result == "pass" and count > 0:
+            errors.append(f"验证记录矛盾：{step} Result=pass 但 Consecutive Failures={cf_raw}")
+    if scope == "step" and result in {"pass", "fail"} and step not in planned_steps:
+        errors.append(f"验证日志包含未在 execution-steps.md 中定义的步骤：{step}")
+    return errors
+
+
+def check_verification_records(
+    target: Path, stage: str, errors: list[str], *, completing_stage: str | None = None,
+) -> None:
     if stage not in {"s8", "s9", "final"}:
         return
     records = parse_verification_records(target)
@@ -1627,92 +1979,52 @@ def check_verification_records(target: Path, stage: str, errors: list[str]) -> N
         errors.append("验证日志缺少机器可读记录；必须包含 Step/Scope/Result 等键值行")
         return
     planned_steps = set(extract_step_ids(target))
-    for record in records:
-        result = record.get("result", "").lower()
+    latest = {}
+    for index, record in enumerate(records):
         scope = record.get("scope", "").lower()
         step = normalize_step(record.get("step", ""))
-        failed = record.get("failed", "")
-        evidence = record.get("evidence", "")
-        for key in ["local_url_file", "tool", "command_check", "passed", "evidence", "consecutive_failures"]:
-            if value_is_empty(record.get(key, "")):
-                errors.append(f"验证日志 {step or 'unknown'} 缺少有效字段：{key}")
-        if result == "pass" and len(evidence.strip()) < 20:
-            errors.append(f"验证日志 {step or 'unknown'} Evidence 过短，不能支撑通过结论")
-        command_check_val = record.get("command_check", "").strip()
-        cc_norm = re.sub(r"\s+", " ", command_check_val.lower()).strip().rstrip(";").strip()
-        if (
-            cc_norm in TRIVIAL_COMMANDS
-            or cc_norm in {"true", ":", "echo"}
-            or cc_norm.startswith(TRIVIAL_COMMAND_LEADERS)
-        ):
-            errors.append(f"验证记录 {step or 'unknown'} Command/Check 是无效占位命令：{command_check_val}")
-        failed_norm = failed.strip()
-        failed_is_clear = value_is_empty(failed_norm) or re.fullmatch(
-            r"0+\s*(?:个|项|error\(s\)?|errors?|failures?)?", failed_norm, re.IGNORECASE
-        ) is not None
-        if result == "pass" and failed_norm and not failed_is_clear:
-            errors.append(f"验证记录矛盾：{step} Result=pass 但 Failed={failed}")
-        if result == "pass" and evidence_indicates_failure(evidence):
-            errors.append(f"验证记录矛盾：{step} Result=pass 但 Evidence 仍显示失败或未完成：{evidence}")
-        if result == "pass":
-            passed_val = record.get("passed", "").strip().lower()
-            if passed_val in {"false", "0", "no", "否", "失败", "fail", "failed"}:
-                errors.append(f"验证记录矛盾：{step} Result=pass 但 Passed={record.get('passed', '')}")
-            cf_raw = record.get("consecutive_failures", "").strip()
-            if cf_raw:
-                try:
-                    if int(cf_raw) > 0:
-                        errors.append(f"验证记录矛盾：{step} Result=pass 但 Consecutive Failures={cf_raw}")
-                except ValueError:
-                    pass
-        if scope == "step" and result in {"pass", "fail"} and step not in planned_steps:
-            errors.append(f"验证日志包含未在 execution-steps.md 中定义的步骤：{step}")
-    passed_steps = {
-        normalize_step(record.get("step", ""))
-        for record in records
-        if record.get("result", "").lower() == "pass"
-        and record.get("scope", "").lower() == "step"
-    }
+        latest[(scope, step if scope != "global" else "global")] = (index, record)
+    current_binding = verification_binding(target)
+    if any((row.get("content_digest"), row.get("verification_epoch")) != current_binding for _, row in latest.values()):
+        archived_binding = archived_verification_binding(target, completing_stage=completing_stage)
+    else:
+        archived_binding = None
+    for (scope, step), (_, record) in latest.items():
+        # Only a newer assertion for the same scope and step supersedes a record.
+        errors.extend(verification_record_errors(record, planned_steps))
+        binding = (record.get("content_digest"), record.get("verification_epoch"))
+        if binding != current_binding and binding != archived_binding:
+            errors.append(f"验证证据已过期或未绑定内容/轮次：{scope}/{step}；重新验证并用 record-verification 记录，不得给旧日志补摘要")
     for step_id in extract_step_ids(target):
-        if step_id not in passed_steps:
-            errors.append(f"验证日志缺少执行步骤 pass 记录：{step_id}")
+        current = latest.get(("step", step_id))
+        if not current or current[1].get("result", "").lower() != "pass":
+            errors.append(f"验证日志缺少执行步骤最新 pass 记录：{step_id}")
     if stage in {"s9", "final"}:
-        has_global_pass = any(
-            record.get("result", "").lower() == "pass"
-            and record.get("scope", "").lower() == "global"
-            for record in records
-        )
-        if not has_global_pass:
-            errors.append("验证日志缺少全局验证 pass 记录")
+        global_record = latest.get(("global", "global"))
+        latest_step = max((index for (scope, _), (index, _) in latest.items() if scope == "step"), default=-1)
+        if not global_record or global_record[1].get("result", "").lower() != "pass":
+            errors.append("验证日志缺少全局验证最新 pass 记录")
+        elif global_record[0] < latest_step:
+            errors.append("全局验证早于最新单步验证，必须重新执行全局验证")
+        for diagram in ("business-flow", "sequence-flow"):
+            relative = 'flowcharts/business-process.html' if diagram == 'business-flow' else 'flowcharts/sequence-interaction.html'
+            if not diagram_enabled(target, relative):
+                continue
+            entry = latest.get(("diagram", diagram))
+            if not entry or entry[0] < latest_step or entry[1].get("result", "").lower() != "pass":
+                errors.append(f"缺少最新图集浏览器可见性验证：{diagram}，Scope: diagram")
+                continue
+            visible = entry[1].get("visible_elements", "")
+            if not visible.isdigit() or int(visible) < 2:
+                errors.append(f"图集 {diagram} 必须记录浏览器实际可见元素数 Visible Elements，不能统计隐藏语义标记")
 
 
 def evidence_indicates_failure(evidence: str) -> bool:
-    lowered = evidence.strip().lower()
-    if not lowered:
-        return True
-    # Neutralize explicit zero-count phrases in BOTH orders ("0 error(s)" and
-    # "error(s): 0") so a clean result is never misread as a failure. Only a
-    # non-zero failure marker that survives neutralization counts.
-    zero = r"(?:0+|no|none|zero|无|零)"
-    errword = r"(?:error\(s\)|errors?|failures?|failure|failed|失败|错误)"
-    neutralized = re.sub(zero + r"\s*个?\s*" + errword, " ", lowered)
-    neutralized = re.sub(errword + r"\s*[:：=]?\s*" + zero + r"\b", " ", neutralized)
-    failure_markers = [
-        "heading toward 0",
-        "reduced from",
-        "errors to",
-        "error(s)",
-        "errors",  # plural only; singular "error" left out so "error handling" is not flagged
-        "failed",
-        "failure",
-        "未通过",
-        "失败",
-        "仍有",
-        "还有",
-    ]
-    # No affirmative pass phrase is required: absence of failure language is not
-    # itself a failure (evidence length/structure is enforced elsewhere).
-    return any(marker in neutralized for marker in failure_markers)
+    """Read explicit verifier status, leaving business observations as prose."""
+    return bool(re.search(
+        r"(?:^|[;；])\s*(?:verification result|验证结论)\s*[:：=]\s*(?:fail(?:ed)?|失败|未通过)(?=$|[\s,，;；。])",
+        evidence, re.IGNORECASE,
+    ))
 
 
 def _scan_balanced_json_literal(text: str, start: int) -> str | None:
@@ -2169,8 +2481,6 @@ def check_interaction_document(target: Path, stage: str, errors: list[str]) -> N
         "对接系统范围",
         "流程名称",
         "跳转地址",
-        "../flowcharts/business-process.html",
-        "../flowcharts/sequence-interaction.html",
         "../related-systems/index.html",
         "1）功能名称：",
         "2）交互说明：",
@@ -2184,6 +2494,18 @@ def check_interaction_document(target: Path, stage: str, errors: list[str]) -> N
     for marker in required_markers:
         if marker not in text:
             errors.append(f"功能说明文档缺少固定结构：{marker}")
+    # The document is optional independently of both diagrams. Check actual
+    # anchor attributes rather than comments or prose mentioning a filename.
+    inspector = inspect_delivery_html(interaction)
+    hrefs = {(attrs.get('href') or '').split('#', 1)[0].split('?', 1)[0]
+             for tag, attrs in inspector.elements if tag == 'a'}
+    for relative in ('flowcharts/business-process.html', 'flowcharts/sequence-interaction.html'):
+        href = '../' + relative
+        enabled = diagram_enabled(target, relative)
+        if enabled and href not in hrefs:
+            errors.append(f"已请求图集，功能说明文档缺少实际跳转：{href}")
+        elif not enabled and href in hrefs:
+            errors.append(f"未请求图集不能在功能说明文档显示跳转：{href}")
     if "processon" in text.lower():
         errors.append("功能说明文档不得引用已停用的 ProcessOn 流程图")
 
@@ -2408,6 +2730,8 @@ def check_delivery_diagrams(target: Path, stage: str, errors: list[str]) -> None
         },
     }
     for relative, contract in diagram_contracts.items():
+        if not diagram_enabled(target, relative):
+            continue
         path = target / relative
         if not path.exists():
             errors.append(f"缺失{contract['label']}：{relative}")
@@ -2468,6 +2792,28 @@ def check_delivery_diagrams(target: Path, stage: str, errors: list[str]) -> None
         errors.append("关联系统展示状态必须为 empty 或 ready：data-related-systems-state")
 
 
+def delivery_javascript_text(text: str) -> tuple[str, str]:
+    """Keep navigation strings, but exclude comments from mechanism checks.
+
+    The second result also masks strings, so quoted examples cannot pretend
+    to declare or invoke the generated interaction-document flag.
+    """
+    tokens = re.compile(
+        r'''(?P<string>"(?:\\[\s\S]|[^"\\])*(?:"|\Z)|'(?:\\[\s\S]|[^'\\])*(?:'|\Z)|`(?:\\[\s\S]|[^`\\])*(?:`|\Z))'''
+        r'''|(?P<comment>//[^\r\n]*|/\*[\s\S]*?(?:\*/|\Z))'''
+    )
+
+    def blank(value: str) -> str:
+        return re.sub(r"[^\r\n]", " ", value)
+
+    without_comments = tokens.sub(
+        lambda match: blank(match.group()) if match.lastgroup == "comment" else match.group(),
+        text,
+    )
+    executable = tokens.sub(lambda match: blank(match.group()), text)
+    return without_comments, executable
+
+
 def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> None:
     if stage not in {"s8", "s9", "final"}:
         return
@@ -2480,6 +2826,10 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
         "related-systems/index.html": "../js/delivery-nav.js",
     }
     for relative, script_ref in page_scripts.items():
+        if relative == 'docs/interaction.html' and not requested_deliverables(target)['interactionDoc']:
+            continue
+        if not diagram_enabled(target, relative):
+            continue
         path = target / relative
         if not path.exists():
             continue
@@ -2504,7 +2854,13 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
     if not nav_script.exists():
         errors.append("缺失统一交付内部切换脚本：js/delivery-nav.js")
         return
-    nav_text = read_text(nav_script)
+    nav_text, executable = delivery_javascript_text(read_text(nav_script))
+    for flag, relative in [('includeBusinessFlow', 'flowcharts/business-process.html'),
+                           ('includeSequenceFlow', 'flowcharts/sequence-interaction.html')]:
+        declarations = re.findall(r'\bvar\s+' + flag + r'\s*=\s*(true|false)\s*;', executable)
+        enabled = diagram_enabled(target, relative)
+        if declarations != [str(enabled).lower()]:
+            errors.append('图集导航开关与冻结请求不一致：' + flag + '；请同步导航并发布已请求图集')
     required_markers = [
         "原型页面",
         "业务流程图",
@@ -2514,22 +2870,63 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
         "flowcharts/business-process.html",
         "flowcharts/sequence-interaction.html",
         "related-systems/index.html",
-        "config/workflow.json",
-        "requestedDeliverables",
-        "interactionDoc",
         "delivery_embed",
         "data-delivery-frame",
+        "allowfullscreen",
         "delivery-switch",
         "data-delivery-switch",
         "postMessage",
         "history.pushState",
-        "#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)",
     ]
+    route_markers = (
+        "#delivery=(prototype|docs|business-flow|sequence-flow|related-systems)",
+        "#delivery=(prototype|versions|docs|business-flow|sequence-flow|related-systems)",
+    )
+    if not any(marker in nav_text for marker in route_markers):
+        errors.append("统一交付内部切换脚本缺少交付视图路由")
+    if (target / "version-history.html").exists():
+        required_markers.extend(["版本与变更", "version-history.html", route_markers[1]])
+        for relative in ("js/version-nav.js", "assets/css/version-history.css"):
+            if not (target / relative).is_file():
+                errors.append(f"版本入口缺少运行资产：{relative}")
     for marker in required_markers:
         if marker not in nav_text:
             errors.append(f"统一交付内部切换脚本缺少机制：js/delivery-nav.js -> {marker}")
 
-    if requested_deliverables(target)["interactionDoc"]:
+    interaction_doc = requested_deliverables(target)["interactionDoc"]
+    flag_declarations = re.findall(
+        r"(?m)^[ \t]*(?:var|let|const)[ \t]+includeInteractionDoc[ \t]*=[ \t]*(true|false)[ \t]*;[ \t]*$",
+        executable,
+    )
+    flag_assignments = re.findall(r"\bincludeInteractionDoc\s*=(?!=)", executable)
+    flag_calls = re.findall(
+        r"(?m)^[ \t]*initialize\s*\(\s*includeInteractionDoc\s*\)\s*;[ \t]*$",
+        executable,
+    )
+    if flag_assignments or flag_declarations or flag_calls:
+        if len(flag_declarations) != 1 or len(flag_assignments) != 1:
+            errors.append("统一交付导航必须声明唯一静态布尔开关：includeInteractionDoc = true/false")
+        elif (flag_declarations[0] == "true") != interaction_doc:
+            errors.append("统一交付导航静态开关与 currentIteration.requestedDeliverables.interactionDoc 不一致；请同步交付导航")
+        if len(flag_calls) != 1:
+            errors.append("统一交付导航缺少唯一实际初始化调用：initialize(includeInteractionDoc)")
+    else:
+        # Existing projects may retain the explicit workflow-fetch chain.
+        # Mere field names, comments, or quoted examples are insufficient.
+        legacy_fetch = re.search(
+            r'''\bfetch\s*\(\s*new\s+URL\s*\(\s*(["'])config/workflow\.json\1\s*,\s*root\s*\)''',
+            nav_text,
+        ) and re.search(r"\bfetch\s*\(\s*new\s+URL\s*\(", executable)
+        legacy_chain = all(re.search(pattern, executable) for pattern in (
+            r"\bvar\s+iteration\s*=\s*workflow\s*&&\s*workflow\.currentIteration\s*;",
+            r"\bvar\s+requested\s*=\s*iteration\s*&&\s*iteration\.requestedDeliverables\s*;",
+            r"\breturn\s+Boolean\s*\(\s*requested\s*&&\s*requested\.interactionDoc\s*===\s*true\s*\)\s*;",
+            r"\.then\s*\(\s*initialize\s*\)\s*;",
+        ))
+        if not legacy_fetch or not legacy_chain:
+            errors.append("统一交付导航缺少静态布尔开关及实际初始化调用：includeInteractionDoc / initialize(includeInteractionDoc)")
+
+    if interaction_doc:
         for marker in ["说明文档", "docs/interaction.html"]:
             if marker not in nav_text:
                 errors.append(f"已请求说明文档，但统一交付导航缺少机制：{marker}")
@@ -2542,7 +2939,202 @@ def check_delivery_navigation(target: Path, stage: str, errors: list[str]) -> No
         errors.append("说明文档仍使用外部分页入口：js/delivery-nav.js 应内部加载 docs/interaction.html")
 
 
-def check_stage_specific(target: Path, stage: str, errors: list[str]) -> None:
+ADMIN_PAGE_REGIONS = {
+    "list": ["page-header", "filters", "toolbar", "table", "pagination"],
+    "edit-detail": ["page-header", "form", "page-actions"],
+    "workbench": ["page-header", "queue", "workspace", "context"],
+}
+
+
+class PrototypeShellInspector(HTMLParser):
+    """Read the shell and its inert menu without running project JavaScript."""
+
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+            "param", "source", "track", "wbr"}
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[tuple[str, dict]] = []
+        self.shell_regions: list[tuple[str, bool, dict]] = []
+        self.menu_blocks: list[tuple[dict, list[str]]] = []
+        self.styles: list[str] = []
+        self.scripts: list[str] = []
+        self.app_hosts: list[bool] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        region = values.get("data-rtl-region")
+        if values.get("id") == "app":
+            self.app_hosts.append(any(node.get("data-rtl-region") == "main-content" for _, node in self.stack))
+        if region:
+            inside_shell = any(node.get("data-rtl-region") == "app-shell" for _, node in self.stack)
+            self.shell_regions.append((region, inside_shell, values))
+        if tag == "link" and values.get("rel") == "stylesheet":
+            self.styles.append(values.get("href") or "")
+        if tag == "script":
+            self.scripts.append(values.get("src") or "")
+            if values.get("id") == "prototype-navigation-data":
+                self.menu_blocks.append((values, []))
+        if tag not in self.VOID:
+            self.stack.append((tag, values))
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if (self.stack and self.stack[-1][0] == "script"
+                and self.stack[-1][1].get("id") == "prototype-navigation-data"):
+            self.menu_blocks[-1][1].append(data)
+
+
+def admin_application_routes(config: dict, errors: list[str]) -> set[str]:
+    routes: set[str] = set()
+
+    def walk(items: object) -> None:
+        if not isinstance(items, list):
+            errors.append("后台导航 menu/children 必须是列表")
+            return
+        for item in items:
+            if not isinstance(item, dict):
+                errors.append("后台导航菜单项必须是对象")
+                continue
+            children = item.get("children")
+            if children:
+                if item.get("href"):
+                    errors.append("后台导航分组不能链接到独立页面")
+                walk(children)
+                continue
+            href = item.get("href")
+            if href == "version-history.html":
+                continue  # 交付工具页不属于业务页面。
+            key = item.get("key")
+            if href or not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", key):
+                errors.append("后台业务菜单必须使用共享布局内的有效页面 key，不能跳出壳")
+            elif key in routes:
+                errors.append(f"后台导航页面 key 重复：{key}")
+            else:
+                routes.add(key)
+
+    walk(config.get("menu"))
+    if "index" not in routes:
+        errors.append("后台导航缺少默认业务页面 index")
+    return routes
+
+
+def check_prototype_shell(target: Path, stage: str, errors: list[str]) -> None:
+    config = load_json_silent(target / "config/project.json")
+    if not isinstance(config, dict):
+        errors.append("config/project.json 必须为 JSON 对象")
+        return
+    admin = config.get("uiProfile") == "ant-admin@1"
+    offline = config.get("navigationProfile") == "embedded@1"
+    index = target / "index.html"
+    if not index.is_file():
+        return
+    source = read_text(index)
+    if not (admin or offline or "prototype-navigation-data" in source):
+        return
+    inspector = PrototypeShellInspector()
+    inspector.feed(source)
+    expected_nav = load_json(target / "config/nav.json", errors)
+    if not isinstance(expected_nav, dict):
+        errors.append("config/nav.json 必须为 JSON 对象")
+        return
+    if "js/nav.js" not in inspector.scripts:
+        errors.append("离线原型入口缺少 js/nav.js")
+    try:
+        if len(inspector.menu_blocks) != 1:
+            raise ValueError("需要恰好一个导航数据块")
+        attributes, parts = inspector.menu_blocks[0]
+        if attributes.get("type") != "application/json" or "src" in attributes:
+            raise ValueError("导航数据块必须是内联 application/json")
+        if json.loads("".join(parts)) != expected_nav or not isinstance(expected_nav.get("menu"), list):
+            raise ValueError("离线导航与 config/nav.json 不一致")
+    except ValueError as exc:
+        errors.append(f"原型离线导航：{exc}；使用脚手架 --sync-navigation 从 config/nav.json 重新生成")
+    if stage in {"s9", "final"}:
+        records = [row for row in parse_verification_records(target) if row.get("scope", "").lower() == "global"]
+        if records:
+            try:
+                url = urlsplit(records[-1].get("local_url_file", ""))
+                if (url.scheme != "file" or url.netloc not in {"", "localhost"} or url.query
+                        or Path(unquote(url.path)) != index):
+                    raise ValueError
+            except ValueError:
+                errors.append("离线全局验收须在 Local URL / File 记录当前项目 index.html 的实际 file: URL")
+    else:
+        records = []
+    if not admin:
+        return
+    shell = inspector.shell_regions
+    if sum(name == "app-shell" and not inside for name, inside, _ in shell) != 1:
+        errors.append("Ant Design 后台结构缺少唯一的 app-shell")
+    for name in ("global-header", "sidebar-navigation", "main-content"):
+        matched = [(inside, attrs) for region, inside, attrs in shell if region == name]
+        if len(matched) != 1 or not matched[0][0]:
+            errors.append(f"Ant Design 后台结构缺少 app-shell 内的唯一 {name}")
+        elif name == "sidebar-navigation" and matched[0][1].get("id") != "main-nav":
+            errors.append("后台 sidebar-navigation 必须保留 #main-nav")
+    if inspector.app_hosts != [True]:
+        errors.append("后台 main-content 内必须有唯一的 #app 页面容器")
+    for asset, references in [
+        ("assets/css/admin.css", inspector.styles),
+        ("js/components/admin-pages.js", inspector.scripts),
+    ]:
+        path = target / asset
+        if asset not in references or path.is_symlink() or not path.is_file():
+            errors.append(f"Ant Design 后台结构缺少共享资源：{asset}")
+    routes = admin_application_routes(expected_nav, errors)
+    if not records:
+        return  # 验证通用门禁另报缺少全局记录。
+    record = records[-1]
+    try:
+        observed = json.loads(record.get("admin_pages", ""))
+    except ValueError:
+        observed = None
+    if not isinstance(observed, dict) or set(observed) != routes:
+        errors.append("Ant Design 后台全局验收：Admin Pages 必须逐一记录实际浏览过的全部业务导航页面")
+        return
+    for key, entry in observed.items():
+        page_type = entry.get("type") if isinstance(entry, dict) else None
+        if (not isinstance(page_type, str) or page_type not in ADMIN_PAGE_REGIONS
+                or entry.get("regions") != ADMIN_PAGE_REGIONS[page_type]):
+            errors.append(f"Ant Design 后台全局验收：{key} 的页面类型或可见区域顺序不符")
+
+
+def check_product_handoff_name(target: Path, stage: str, errors: list[str]) -> None:
+    """Validate the product name consumed by the 05 planning intake."""
+    if stage != "final":
+        return
+    path = target / "product-input.json"
+    if not path.exists():
+        return  # A prototype without a product handoff can still finish on its own.
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        errors.append(f"无法读取正式产品交接的 product-input.json：{error}")
+        return
+
+    project = payload.get("project") if isinstance(payload, dict) else None
+    name = project.get("name") if isinstance(project, dict) else None
+    if not isinstance(name, str) or not name.strip():
+        errors.append("正式产品交接要求 product-input.json 的 project.name 为非空文本")
+
+
+def check_stage_specific(
+    target: Path, stage: str, errors: list[str], *, completing_stage: str | None = None,
+) -> None:
+    check_prototype_shell(target, stage, errors)
+    check_product_handoff_name(target, stage, errors)
     check_requirement_analysis_baseline(target, stage, errors)
     check_project_context_bootstrap(target, stage, errors)
     check_feature_list(target, stage, errors)
@@ -2550,7 +3142,7 @@ def check_stage_specific(target: Path, stage: str, errors: list[str]) -> None:
     check_stage_log(target, stage, errors)
     check_execution_step_format(target, stage, errors)
     check_acceptance_map(target, stage, errors)
-    check_verification_records(target, stage, errors)
+    check_verification_records(target, stage, errors, completing_stage=completing_stage)
     check_source_annotation_anchor_uniqueness(target, stage, errors)
     check_source_annotation_anchor_contracts(target, stage, errors)
     check_annotation_prompt(target, stage, errors)
@@ -2597,7 +3189,7 @@ def main() -> int:
         check_control_tool_boundary(target, errors)
         check_circuit_breaker(target, args.stage, errors)
         check_project_startup_plan(target, args.stage, errors)
-        check_stage_specific(target, args.stage, errors)
+        check_stage_specific(target, args.stage, errors, completing_stage=args.completing_stage)
 
     result = {
         "target": str(target),

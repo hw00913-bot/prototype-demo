@@ -32,21 +32,31 @@ description: 创建、迁移或确认静态原型项目结构。Use from the loo
 
 以下命令只从 Loop 源码或当前安装技能执行，路径必须使用绝对路径。
 
-### 创建空项目
+### 确认路径后创建项目
+
+在 02 源码或本地安装的技能目录下，先只读检查目标。把实际目录、`index.html`、已有内容处置和 UI 结构向用户明确；确认后再使用确认原文写回执。回执先放在目标目录之外。
 
 ```bash
-python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" --name "项目名称"
+python3 orchestrator/scripts/startup_paths.py plan "/absolute/project"
+python3 orchestrator/scripts/startup_paths.py confirm "/absolute/project" \
+  --record "/absolute/s0-路径确认.json" --existing empty --by "PM" --evidence "用户明确确认的原文"
+python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" \
+  --s0-record "/absolute/s0-路径确认.json" --name "项目名称"
 ```
+
+后台项目明确选用 Ant Design 布局时，在三条命令中都加 `--ui-profile ant-admin`，配置记录为 `ant-admin@1`。页面共用布局见 [后台设计 Skill](../prototype-design-style/SKILL.md)。
+
+新项目后续继续使用同一已确认目录。手动移动目录后，运行时会停在路径门禁；回到原目录继续，或经新路径确认后以该目录为底座新建。不能直接修改回执让旧批准继续生效。
 
 已有 S1-S3 草稿时增加 `--seed-dir "/absolute/seed"`。
 
 ### 基于底座创建
 
 ```bash
-python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/new-project" --name "项目名称" --from-base "/absolute/base-project"
+python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/new-project" --name "项目名称" --from-base "/absolute/base-project" --s0-record "/absolute/s0-路径确认.json"
 ```
 
-禁止先整包复制底座再直接实现。脚本会保留业务页面、样式、组件和可复用 Mock 形态，重置当前迭代状态。
+禁止先整包复制底座再直接实现。脚本会保留业务页面、样式、组件和可复用 Mock 形态，重置当前迭代状态。 继承新版后台底座时本轮也选择 `--ui-profile ant-admin`。旧底座有自定义导航时，一并保留其导航行为；若本轮需要双击交付，先迁移自定义菜单及脚本，并在浏览器实际验证。
 
 ### 迁移非标准项目
 
@@ -54,10 +64,10 @@ python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolu
 
 ```bash
 python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" --migrate
-python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" --migrate --apply
+python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" --migrate --apply --s0-record "/absolute/s0-路径确认.json"
 ```
 
-手工复制底座后开始新项目，应用时增加 `--reset-iteration-state`。只补缺失框架文件时使用 `--merge`。
+目标已有内容且已同意保留迁移时，写确认回执用 `--existing preserve`。手工复制底座后开始新项目，应用时增加 `--reset-iteration-state`。只补缺失框架文件时使用 `--merge`。
 
 ### 刷新已有项目
 
@@ -67,12 +77,16 @@ python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolu
 python3 skill-library/loop-project-scaffolder/scripts/create_project.py "/absolute/project" --sync-runtime
 ```
 
-它刷新确定性脚本、项目内阶段技能和“四个核心视图 + 可选说明文档”导航壳，保留业务文件、当前 memory、标注数据、已有说明正文以及已经生成的本地 HTML 业务流程图、时序交互图和关联系统内容。
+它刷新确定性脚本、项目内阶段技能和交付导航壳；图集入口按冻结选择决定，说明文档按明确请求交付。保留业务文件、当前 memory、标注数据、已有说明正文以及已经生成的本地 HTML 图集和关联系统内容。
+
+新独立项目用 `diagramDeliveryContract: optional-explicit-v1` 表示默认不出图；无该标记的既有独立项目保守保留旧两图合同，缺少分析配置时刷新创建 `legacy-required-v1`。只有已验证导入包可覆盖此判断。标记引入前已按默认不出图创建的独立项目也可能无标记，无法自动辨别；必须如实说明，不按图文件是否存在推断旧承诺已取消。
 
 其它定点命令：
 
+- `--sync-navigation`：用 `config/nav.json` 更新入口内嵌的离线菜单，并识别已发行的标准导航脚本进行升级。自定义脚本保留原样；更新后重跑相关浏览器验证。
 - `--sync-tools`：刷新工具脚本和项目内可读运行包。
-- `--sync-delivery-pages`：刷新四个核心视图与可选说明文档导航；不主动创建说明文档，已有内容页只保留、不覆盖。
+- `--sync-delivery-pages`：刷新交付导航和已请求图集入口；不主动创建说明文档，已有内容页只保留、不覆盖。
+- `--sync-flowcharts`：仅维护源码的显式旧图集兼容入口；先核验已有链接，仅补缺失查看器/链接，保留自填内容和自定义菜单。现代安装包不携带退休模板，缺模板时拒绝恢复，不产生部分文件。
 - `--help`：查看完整参数，不在本说明重复脚本参数表。
 
 旧项目越过 S2 后缺少新审批记录时，必须由 PM 重新核对当前启动规划和 `CLAUDE.md`，再使用 `tools/loop_run.py approve-plan ... --reapprove-existing` 显式确认；不得从历史日志自动推定。
@@ -94,7 +108,7 @@ S1 启动规划必须记录底座路径、保留项、重置项和禁止修改�
 - 新项目始终以 `stage: "s0"` 启动。
 - 原型、业务流程图、时序交互图和关联系统展示通过 `js/delivery-nav.js` 在同一宿主页面切换；只有工作流明确请求说明文档时才增加该视图。
 - 新项目不创建 `docs/interaction.html`、`memory/annotation-prompt.md` 或 `memory/annotation-coverage.md` 占位文件；S9 只按显式开关生成。
-- 新建或新迭代会清除旧 `flowcharts/index.html`、`flowcharts/processon-links.txt`，流程图只接受本地 HTML 内容。
+- 新建或从底座创建新迭代不继承旧 `flowcharts/index.html`、`flowcharts/processon-links.txt`，默认流程图采用本地 HTML；刷新已有项目时保留用户旧文件和自定义导航。旧模板只作为源码兼容资产，不进入现代新建、嵌入运行包或个人安装包。
 - Mock 数据与页面逻辑分离；默认不引入前端框架、npm 或构建工具。
 - `annotations/annotations.js` 使用空对象初始化，不生成历史或示例标注。
 - 目标非空时先分析迁移；未经预览不应用破坏性迁移。
@@ -108,3 +122,7 @@ S1 启动规划必须记录底座路径、保留项、重置项和禁止修改�
 - 标注运行时模板：`skill-library/loop-project-scaffolder/assets/annotation-kit/`。
 
 不要在其它技能目录维护这些资源的副本。
+
+## 版本浏览增量
+
+新项目提供 version-history.html、js/version-nav.js 和 assets/css/version-history.css，以版本清单派生视图展示多版本、多变更及确认快照。新增版本与变更视图使用现有 js/delivery-nav.js 导航。清单缺失时明确显示未连接，不能默认批准。已有项目需获准后才调用刷新命令；本轮不批量同步业务项目。刷新时更新版本脚本和样式，并补缺失版本页；已有版本页正文、标题与清单路径保持，现有历史版本和台账不自动迁移或删除。

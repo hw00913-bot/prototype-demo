@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -13,10 +14,11 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 
-LOOP_TOOL_VERSION = "2026-09-06-analysis-generation-order-v1"
+LOOP_TOOL_VERSION = "2026-10-08-chain-integrity-v3"
 
 STAGES = [f"S{i}" for i in range(10)]
 STAGE_NAMES = {
@@ -189,31 +191,16 @@ CLAUDE_REQUIRED_MARKERS = [
     "## 项目执行边界",
 ]
 FINAL_SNAPSHOT_PATH = Path("memory/final-snapshot.json")
-FINAL_SNAPSHOT_PATTERNS = [
-    "annotations/annotations.js",
-    "memory/annotation-prompt.md",
-    "memory/annotation-coverage.md",
-    "memory/acceptance-map.md",
-    "memory/execution-steps.md",
-    "memory/verification-log.md",
-    "memory/source-materials.md",
-    "memory/field-map.md",
-    "memory/feature-list.md",
-    "memory/requirement-analysis-baseline.json",
-    "config/requirement-analysis.json",
-    "inputs/requirement-analysis/**/*",
-    "flowcharts/**/*",
-    "related-systems/**/*.html",
-    "docs/**/*.html",
-    "index.html",
-    "pages/**/*.html",
-    "js/**/*.js",
-    "mock/**/*.js",
-    "assets/css/**/*.css",
-]
-FINAL_SNAPSHOT_EXCLUDED_PARTS = {".git", "node_modules", "tools"}
-PLAN_APPROVAL_VERSION = "plan-approval-v1"
-IMPORTED_PLAN_APPROVAL_VERSION = "plan-approval-v2-analysis"
+FINAL_SNAPSHOT_VERSION = 2
+FINAL_SNAPSHOT_EXCLUDED_PARTS = {
+    ".git", "node_modules", "tools", ".loop-history", "__pycache__", ".claude", ".codex", ".agents",
+}
+FINAL_SNAPSHOT_EXCLUDED_FILES = {
+    "config/workflow.json", "memory/final-snapshot.json", "memory/stage-log.md",
+    "memory/loop-status.md", "memory/circuit-state.json", ".DS_Store",
+}
+PLAN_APPROVAL_VERSION = "plan-approval-v3-deliverables"
+IMPORTED_PLAN_APPROVAL_VERSION = "plan-approval-v3-analysis-deliverables"
 ANALYSIS_CONFIG_PATH = Path("config/requirement-analysis.json")
 ITERATION_ARCHIVE_ROOT = Path(".loop-history/iterations")
 
@@ -300,17 +287,38 @@ def requirement_analysis_binding(project: Path) -> tuple[str | None, list[str]]:
     return manifest_hash or None, errors
 
 
+@lru_cache(maxsize=1)
+def control_preflight():
+    path = Path(__file__).with_name("loop_preflight.py")
+    spec = importlib.util.spec_from_file_location("loop_control_preflight", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def snapshot_policy(project: Path) -> dict:
+    workflow = load_json(project / "config/workflow.json")
+    iteration = workflow.get("currentIteration", {})
+    return {key: iteration.get(key) for key in (
+        "planApprovalId", "approvedDeliverables", "requestedDeliverables", "optionalDeliverableRequests",
+    )}
+
+
+def snapshot_file_hash(path: Path) -> str:
+    if path.is_symlink():
+        return hashlib.sha256(("symlink:" + os.readlink(path)).encode()).hexdigest()
+    return file_sha256(path)
+
+
 def final_snapshot_files(project: Path) -> list[Path]:
     files: set[Path] = set()
-    for pattern in FINAL_SNAPSHOT_PATTERNS:
-        for path in project.glob(pattern):
-            if not path.is_file():
-                continue
-            try:
-                relative = path.relative_to(project)
-            except ValueError:
-                continue
-            if any(part in FINAL_SNAPSHOT_EXCLUDED_PARTS for part in relative.parts):
+    for directory, names, filenames in os.walk(project, followlinks=False):
+        # Prune tool/history trees rather than hashing only selected extensions.
+        names[:] = [name for name in names if name not in FINAL_SNAPSHOT_EXCLUDED_PARTS]
+        for name in filenames + [name for name in names if (Path(directory) / name).is_symlink()]:
+            path = Path(directory) / name
+            relative = path.relative_to(project).as_posix()
+            if relative in FINAL_SNAPSHOT_EXCLUDED_FILES or name == ".DS_Store":
                 continue
             files.add(path)
     return sorted(files, key=lambda item: item.relative_to(project).as_posix())
@@ -320,15 +328,17 @@ def build_final_snapshot(project: Path) -> dict:
     files = []
     for path in final_snapshot_files(project):
         relative = path.relative_to(project).as_posix()
-        stat = path.stat()
+        stat = path.lstat()
         files.append(
             {
                 "path": relative,
-                "sha256": file_sha256(path),
+                "sha256": snapshot_file_hash(path),
                 "mtime": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds"),
             }
         )
     return {
+        "snapshotVersion": FINAL_SNAPSHOT_VERSION,
+        "workflowPolicy": snapshot_policy(project),
         "toolVersion": LOOP_TOOL_VERSION,
         "createdAt": datetime.now().isoformat(timespec="seconds"),
         "gate": "final",
@@ -353,9 +363,14 @@ def final_dirty_report(project: Path) -> dict:
             "message": "项目已进入 none 终态，但缺少 memory/final-snapshot.json；请重新运行 final。",
         }
     snapshot = load_json(snapshot_path)
+    if snapshot.get("snapshotVersion") != FINAL_SNAPSHOT_VERSION:
+        return {"dirty": True, "reason": "snapshot-upgrade-required", "changed": [],
+                "message": "旧版 final 快照覆盖不完整；请重新运行 final，不能自动给当前文件补盖通过。"}
     old_files = {item.get("path"): item for item in snapshot.get("files", []) if isinstance(item, dict)}
-    current = {path.relative_to(project).as_posix(): file_sha256(path) for path in final_snapshot_files(project)}
+    current = {path.relative_to(project).as_posix(): snapshot_file_hash(path) for path in final_snapshot_files(project)}
     changed: list[str] = []
+    if snapshot.get("workflowPolicy") != snapshot_policy(project):
+        changed.append("modified:config/workflow.json#approved-deliverables")
     for relative, old in sorted(old_files.items()):
         if relative not in current:
             changed.append(f"deleted:{relative}")
@@ -536,6 +551,8 @@ def plan_approval_id(
     startup_hash: str,
     claude_hash: str,
     analysis_manifest_hash: str | None = None,
+    approved_deliverables: dict | None = None,
+    startup_paths_hash: str | None = None,
 ) -> str:
     parts = [
         project_record_salt(project),
@@ -548,6 +565,10 @@ def plan_approval_id(
     ]
     if analysis_manifest_hash:
         parts.extend(["requirement-analysis", analysis_manifest_hash])
+    if approved_deliverables is not None:
+        parts.extend(["deliverables", control_preflight().canonical_hash(approved_deliverables)])
+    if startup_paths_hash:
+        parts.extend(["startup-paths", startup_paths_hash])
     payload = ":".join(parts)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
@@ -559,6 +580,12 @@ def validate_plan_approval(project: Path) -> list[str]:
         return ["缺少 currentIteration，必须先执行 approve-plan 记录 PM 确认"]
 
     errors: list[str] = []
+    try:
+        startup_approval = control_preflight().confirmed_path_approval(project, workflow)
+    except (OSError, ValueError) as error:
+        return [str(error)]
+    if startup_approval and iteration.get("approvedStartupPathsSha256") != startup_approval["sha256"]:
+        errors.append("计划审批未绑定当前 S0 路径确认回执，请重新执行 approve-plan")
     required = {
         "name": "迭代名称",
         "pmApprovedAt": "PM 确认时间",
@@ -575,6 +602,7 @@ def validate_plan_approval(project: Path) -> list[str]:
     if errors:
         return errors
 
+    errors.extend(control_preflight().deliverable_approval_errors(iteration))
     requested = iteration.get("requestedDeliverables")
     if requested is not None:
         if not isinstance(requested, dict):
@@ -605,7 +633,7 @@ def validate_plan_approval(project: Path) -> list[str]:
         if iteration.get("approvedRequirementAnalysisManifestSha256") != analysis_hash:
             errors.append("需求分析冻结基线未被当前 PM 计划批准记录绑定，必须重新执行 approve-plan")
         if iteration.get("planApprovalVersion") != IMPORTED_PLAN_APPROVAL_VERSION:
-            errors.append("导入基线项目必须使用 plan-approval-v2-analysis 审批记录")
+            errors.append("导入基线项目必须使用绑定交付选择的 v3 审批记录")
     expected = plan_approval_id(
         project,
         str(iteration["name"]),
@@ -615,14 +643,40 @@ def validate_plan_approval(project: Path) -> list[str]:
         startup_hash,
         claude_hash,
         analysis_hash,
+        iteration.get("approvedDeliverables"),
+        startup_approval["sha256"] if startup_approval else None,
     )
     if iteration.get("planApprovalId") != expected:
         errors.append("计划审批记录校验失败，必须由 approve-plan 重新生成")
     return errors
 
 
+def sync_interaction_document_navigation(project: Path, enabled: bool) -> None:
+    """Update the single generated navigation flag without rewriting the shell."""
+    path = project / 'js/delivery-nav.js'
+    if not path.is_file() or path.is_symlink():
+        return
+    text = path.read_text(encoding='utf-8')
+    _, executable = control_preflight().delivery_javascript_text(text)
+    pattern = r'(?m)^([ \t]*(?:var|let|const)[ \t]+includeInteractionDoc[ \t]*=[ \t]*)(true|false)([ \t]*;[ \t]*)$'
+    matches = list(re.finditer(pattern, executable))
+    if len(matches) != 1 or len(re.findall(r'\bincludeInteractionDoc\s*=(?!=)', executable)) != 1:
+        # A legacy dynamic navigation or a modified shell must be reviewed by
+        # the existing navigation gate; never blindly replace arbitrary JS.
+        return
+    match = matches[0]
+    desired = str(enabled).lower()
+    if match.group(2) != desired:
+        path.write_text(text[:match.start(2)] + desired + text[match.end(2):], encoding='utf-8')
+
+
 def approve_plan(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve()
+    try:
+        startup_approval = control_preflight().confirmed_path_approval(project)
+    except (OSError, ValueError) as error:
+        print(f"- ERROR: {error}")
+        return 1
     current_stage = current_workflow_stage(project)
     if current_stage != "s2" and not args.reapprove_existing:
         print("- ERROR: approve-plan 默认只能在 S2 执行；旧项目补录必须显式使用 --reapprove-existing。")
@@ -655,8 +709,13 @@ def approve_plan(args: argparse.Namespace) -> int:
         return 1
 
     approved_at = datetime.now().isoformat(timespec="seconds")
+    approved_deliverables = {
+        "interactionDoc": bool(args.with_interaction_doc),
+        "annotations": bool(args.with_annotations),
+    }
     startup_hash = file_sha256(project / STARTUP_PLAN_PATH)
     claude_hash = file_sha256(project / CLAUDE_PATH)
+    paths_hash = startup_approval["sha256"] if startup_approval else None
     approval_id = plan_approval_id(
         project,
         iteration_name,
@@ -666,6 +725,8 @@ def approve_plan(args: argparse.Namespace) -> int:
         startup_hash,
         claude_hash,
         analysis_hash,
+        approved_deliverables,
+        paths_hash,
     )
     mark_iteration_flags(
         project,
@@ -683,11 +744,12 @@ def approve_plan(args: argparse.Namespace) -> int:
         planApprovalVersion=IMPORTED_PLAN_APPROVAL_VERSION if analysis_hash else PLAN_APPROVAL_VERSION,
         planApprovalId=approval_id,
         startupPlanFrozenAt=approved_at,
-        requestedDeliverables={
-            "interactionDoc": bool(args.with_interaction_doc),
-            "annotations": bool(args.with_annotations),
-        },
+        **({"approvedStartupPathsSha256": paths_hash} if paths_hash else {}),
+        approvedDeliverables=approved_deliverables,
+        requestedDeliverables=approved_deliverables,
+        optionalDeliverableRequests=[],
     )
+    sync_interaction_document_navigation(project, approved_deliverables['interactionDoc'])
     freeze_startup_plan(project, approved_at)
     write_loop_status(
         project,
@@ -740,25 +802,46 @@ def request_deliverables(args: argparse.Namespace) -> int:
     workflow = load_json(workflow_path)
     iteration = workflow.setdefault("currentIteration", {})
     current = requested_deliverables(project)
-    current["interactionDoc"] = current["interactionDoc"] or bool(args.interaction_doc)
-    current["annotations"] = current["annotations"] or bool(args.annotations)
+    new_annotations = bool(args.annotations) and not current["annotations"]
+    new_document = bool(args.interaction_doc) and not current['interactionDoc']
+    restart_stage = ("s6" if new_annotations and stage in {"s7", "s8", "s9", "none"}
+                     else "s7" if new_document and stage in {"s7", "s8", "s9", "none"}
+                     else "s9" if stage == "none" else None)
+    flags = {"interactionDoc": bool(args.interaction_doc), "annotations": bool(args.annotations)}
+    current = {key: current[key] or flags[key] for key in current}
     iteration["requestedDeliverables"] = current
-    iteration["optionalDeliverableRequest"] = {
-        "requestedAt": datetime.now().isoformat(timespec="seconds"),
+    record = {
+        "requestedAt": datetime.now().isoformat(timespec="microseconds"),
         "requestedBy": requested_by,
         "evidence": evidence,
+        "deliverables": flags,
+        "restartStage": restart_stage,
     }
-    if stage == "none":
-        workflow_stages(workflow)["s9"] = "pending"
-        workflow["stage"] = "s9"
+    requests = iteration.setdefault("optionalDeliverableRequests", [])
+    previous_id = requests[-1]["requestId"] if requests else iteration["planApprovalId"]
+    record["requestId"] = control_preflight().deliverable_request_id(iteration["planApprovalId"], previous_id, record)
+    requests.append(record)
+    if restart_stage:
+        for number in range(int(restart_stage[1:]), 10):
+            workflow_stages(workflow)[f"s{number}"] = "pending"
+            append_stage_log(project, f"S{number}", "none", "invalidated",
+                             f"Optional request {record['requestId']}", "", "", "none", evidence)
+        workflow["stage"] = restart_stage
+    if restart_stage in {"s6", "s7"}:
+        workflow['verificationEpoch'] = record['requestId'][:16]
+        log = project / "memory/verification-log.md"
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write(f"\n<!-- verification-epoch: {record['requestId']} -->\n")
     write_json(workflow_path, workflow)
+    if new_document:
+        sync_interaction_document_navigation(project, True)
     print(
         "Optional deliverables requested: "
         f"interactionDoc={str(current['interactionDoc']).lower()}, "
         f"annotations={str(current['annotations']).lower()}."
     )
-    if stage == "none":
-        print("Workflow reopened at S9; generate only the requested outputs, then complete S9 again.")
+    if restart_stage:
+        print(f"Workflow reopened at {restart_stage.upper()}; complete the affected stages again.")
     return 0
 
 
@@ -790,18 +873,31 @@ def archive_iteration_state(project: Path, iteration_name: str) -> Path:
 
 
 def begin_iteration(args: argparse.Namespace) -> int:
+    from startup_paths import initialization_pending
+
     project = Path(args.project).expanduser().resolve()
-    if current_workflow_stage(project) != "none":
-        print("- ERROR: begin-iteration 只用于已经完成并进入 none 终态的项目；首次项目直接从 S0 开始。")
-        return 1
-    dirty = final_dirty_report(project)
-    if dirty.get("dirty"):
-        print("- ERROR: 当前终态文件已变化，请先完成 final 复验再开始新一轮。")
-        return 1
     iteration_name = args.iteration_name.strip()
     if not iteration_name:
         print("- ERROR: 必须提供新一轮迭代名称。")
         return 1
+    resuming = initialization_pending(project)
+    current = current_workflow_stage(project)
+    if not resuming:
+        try:
+            control_preflight().confirmed_path_approval(project)
+        except (OSError, ValueError) as error:
+            print(f"- ERROR: {error}")
+            return 1
+        if current != "none":
+            print("- ERROR: begin-iteration 只用于已经完成并进入 none 终态的项目；首次项目直接从 S0 开始。")
+            return 1
+        if final_dirty_report(project).get("dirty"):
+            print("- ERROR: 当前终态文件已变化，请先完成 final 复验再开始新一轮。")
+            return 1
+    elif current not in {"none", "s0"}:
+        print("- ERROR: 暂停的初始化不处于终态或 S0，请先核对项目的初始化记录。")
+        return 1
+
     scaffolder = (
         project
         / RUNTIME_PACKAGE_ROOT
@@ -810,7 +906,9 @@ def begin_iteration(args: argparse.Namespace) -> int:
     if not scaffolder.exists():
         print("- ERROR: 项目运行包缺少新迭代重置工具；请先从最新 loop 执行 --sync-runtime。")
         return 1
-    archive = archive_iteration_state(project, iteration_name)
+    # The scaffolder owns pending setup and validates the exact request and
+    # path receipt before doing any work. Resume it without a second archive.
+    archive = None if resuming else archive_iteration_state(project, iteration_name)
     command = [
         sys.executable,
         str(scaffolder),
@@ -825,11 +923,352 @@ def begin_iteration(args: argparse.Namespace) -> int:
     if result.returncode:
         print(result.stdout)
         print(result.stderr, file=sys.stderr)
-        print(f"- ERROR: 新迭代初始化失败；原状态已归档到 {archive}", file=sys.stderr)
+        message = "- ERROR: 新迭代初始化尚未完成"
+        if archive is not None:
+            message += f"，原状态已归档到 {archive}"
+        if initialization_pending(project):
+            message += "。修正报错后用原迭代名重试 begin-iteration"
+        print(message, file=sys.stderr)
         return result.returncode
-    print(f"Iteration archived at: {archive}")
-    print("New iteration initialized at S0.")
+    if archive is not None:
+        print(f"Iteration archived at: {archive}")
+    if resuming:
+        print("Interrupted iteration setup resumed at S0.")
+    else:
+        print("New iteration initialized at S0.")
     return 0
+
+
+# Deliberately narrower than begin-iteration: an active restart must not call
+# migrate/reset_base_state, copy memory, reset annotations, or touch business UI.
+RESTART_OVERWRITE_PATHS = (
+    "config/workflow.json", "config/requirement-analysis.json",
+    "memory/loop-status.md", "memory/circuit-state.json",
+)
+RESTART_APPEND_PATHS = ("memory/stage-log.md", "memory/verification-log.md")
+RESTART_CONTROL_PATHS = frozenset(RESTART_OVERWRITE_PATHS + RESTART_APPEND_PATHS)
+
+
+def _restart_safe_path(project: Path, relative: str) -> Path:
+    path = project / relative
+    for part in (path, *path.parents):
+        if part.is_symlink():
+            raise ValueError(f"restart-active 拒绝符号链接控制路径：{relative}")
+        if part == project:
+            break
+    path.resolve().relative_to(project)
+    if path.exists() and not path.is_file():
+        raise ValueError(f"restart-active 控制路径必须是普通文件：{relative}")
+    return path
+
+
+def _restart_atomic_write(path: Path, content: bytes, mode: int = 0o644) -> None:
+    """The only overwrite primitive used by the restart transaction."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=path.name + ".restart-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _restart_append(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("ab") as handle:
+        handle.write(content)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _restart_protected_hashes(project: Path, archive: Path | None = None) -> dict[str, dict]:
+    """Hash all non-control files, including inputs and pre-existing history.
+
+    Tool caches and dependency trees are outside the business preservation
+    contract. Symlinks are hashed as links and never traversed.
+    """
+    result: dict[str, dict] = {}
+    def refuse_unreadable(error: OSError) -> None:
+        raise error
+    for directory, names, files in os.walk(project, followlinks=False, onerror=refuse_unreadable):
+        base = Path(directory)
+        names[:] = [name for name in names if name not in {".git", "node_modules", "__pycache__"}
+                    and base / name != project / "tools"
+                    and (archive is None or base / name != archive)]
+        for name in files + [name for name in names if (base / name).is_symlink()]:
+            path = base / name
+            relative = path.relative_to(project).as_posix()
+            if relative in RESTART_CONTROL_PATHS:
+                continue
+            result[relative] = {"sha256": snapshot_file_hash(path), "mode": path.lstat().st_mode & 0o7777}
+    return result
+
+
+def _restart_json_bytes(value: dict) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def restart_active(args: argparse.Namespace) -> int:
+    """Prepare S0 for an approved replacement baseline without rebuilding UI.
+
+    This command never imports the baseline or approves a plan. Those actions
+    remain owned by import_analysis.py and the normal S0-S9 stage commands.
+    """
+    lock_handle = None
+    try:
+        raw_project = Path(args.project).expanduser().absolute()
+        # Resolve only after rejecting a symlink in the supplied project path.
+        if any(part.is_symlink() for part in (raw_project, *raw_project.parents)):
+            raise ValueError("restart-active 项目路径不允许符号链接")
+        project = raw_project.resolve()
+        if not project.is_dir():
+            raise ValueError("restart-active 项目目录不存在")
+        for relative in RESTART_CONTROL_PATHS:
+            _restart_safe_path(project, relative)
+        # The transaction directory is the sole new history subtree.
+        for relative in (".loop-history", ".loop-history/restarts"):
+            path = project / relative
+            if path.is_symlink() or (path.exists() and not path.is_dir()):
+                raise ValueError(f"restart-active 拒绝不安全历史目录：{relative}")
+        if args.apply:
+            # Lock an existing preserved marker, never create another lock
+            # artifact. Different approval files must not race two restarts.
+            import fcntl
+            marker = _restart_safe_path(project, "project-version.json")
+            lock_handle = marker.open("rb")
+            try:
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError("当前项目另有重接事务运行；未执行任何写入") from exc
+
+        approved_by = args.approved_by.strip()
+        reason = args.reason.strip()
+        iteration_name = args.iteration_name.strip()
+        if not approved_by or not reason or not iteration_name:
+            raise ValueError("必须提供明确的 approved-by、reason 和 iteration-name")
+        evidence_path = Path(args.approval_evidence).expanduser().absolute()
+        if any(part.is_symlink() for part in (evidence_path, *evidence_path.parents)) or not evidence_path.is_file():
+            raise ValueError("approval-evidence 必须是真实普通文件，不能为符号链接")
+        evidence = evidence_path.read_bytes()
+        if len(re.sub(r"\s", "", evidence.decode("utf-8"))) < 60:
+            raise ValueError("approval-evidence 必须包含至少 60 个非空白字符的真实用户授权记录")
+        expected_manifest = args.manifest_sha256.strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_manifest):
+            raise ValueError("manifest-sha256 必须是 64 位小写 SHA-256")
+
+        # Import lazily; the official verifier is read-only and checks G1/G2/G3,
+        # package contents, the current ledger reference and the fingerprint.
+        sys.dont_write_bytecode = True
+        from import_analysis import verify_package
+        from project_versions import reference, validate_reference
+        raw_package = Path(args.package).expanduser().absolute()
+        if any(part.is_symlink() for part in (raw_package, *raw_package.parents)):
+            raise ValueError("待接入包路径不允许符号链接")
+        package = raw_package.resolve()
+        verified = verify_package(package)
+        if verified.manifest_sha256 != expected_manifest:
+            raise ValueError("待接入包 manifest SHA-256 与预期不一致")
+        old_ref = reference(project)
+        new_ref = verified.handoff.get("project_version")
+        if not isinstance(old_ref, dict) or not isinstance(new_ref, dict):
+            raise ValueError("安全重接要求项目与新包均有 project-version 绑定")
+        if any(not old_ref.get(key) or old_ref.get(key) != new_ref.get(key)
+               for key in ("project_id", "version_id")):
+            raise ValueError("待接入包必须与当前原型属于同一项目、同一版本")
+        # version_id is an opaque ledger key (for example VERSION-001), not
+        # the business label. Obtain that label through the official read-only
+        # reference validator rather than deriving it from the key.
+        version_record = validate_reference(new_ref, "analysis", approved=False)
+        registry_label = version_record.get("label")
+        if not isinstance(registry_label, str) or not registry_label.strip():
+            raise ValueError("待接入包的版本台账缺少有效 label")
+        version_label = verified.handoff.get("project", {}).get("version")
+        if version_label is not None and version_label != registry_label:
+            raise ValueError("待接入包的项目版本说明与 project-version 绑定不一致")
+
+        workflow = load_json(project / "config/workflow.json")
+        if workflow.get("workflow") != "prototype-loop" or not workflow.get("projectId"):
+            raise ValueError("当前项目缺少有效 prototype-loop workflow/projectId")
+        restart_id = hashlib.sha256(_restart_json_bytes({
+            "projectId": workflow["projectId"], "version": old_ref["version_id"],
+            "manifest": expected_manifest, "evidenceSha256": hashlib.sha256(evidence).hexdigest(),
+        })).hexdigest()[:20]
+        previous = workflow.get("restartProvenance", {})
+        if previous.get("restartId") == restart_id:
+            receipt_path = _restart_safe_path(project, str(previous.get("receipt") or ""))
+            receipt = load_json(receipt_path)
+            if receipt.get("status") == "applied" and receipt.get("restartId") == restart_id:
+                print(json.dumps({"status": "already-applied", "restartId": restart_id,
+                                  "receipt": str(receipt_path)}, ensure_ascii=False))
+                return 0
+            raise ValueError("已有重接来源但缺少成功回执，拒绝重复归档")
+        if str(workflow.get("stage") or "").lower() not in {s.lower() for s in STAGES}:
+            raise ValueError("restart-active 仅用于活动 S0-S9；终态仍使用 begin-iteration")
+        old_analysis = load_json(project / ANALYSIS_CONFIG_PATH)
+        if old_analysis.get("manifestSha256") == expected_manifest:
+            raise ValueError("相同需求包无须重接；请继续当前迭代")
+
+        # Only four small controls are backed up. Logs retain their original
+        # prefix in place and record a length/hash for truncation on rollback.
+        originals: dict[str, tuple[bytes | None, int]] = {}
+        for relative in RESTART_OVERWRITE_PATHS:
+            path = project / relative
+            content = path.read_bytes() if path.exists() else None
+            if content is not None and len(content) > 1024 * 1024:
+                raise ValueError(f"控制文件超过最小事务大小上限：{relative}")
+            originals[relative] = (content, path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        logs = {}
+        for relative in RESTART_APPEND_PATHS:
+            path = project / relative
+            logs[relative] = {"exists": path.exists(), "bytes": path.stat().st_size if path.exists() else 0,
+                              "sha256": file_sha256(path) if path.exists() else hashlib.sha256(b"").hexdigest()}
+        protected = _restart_protected_hashes(project)
+        archive = project / ".loop-history/restarts" / restart_id
+        if archive.exists():
+            raise ValueError("同授权与包的事务目录已存在但不是成功状态，请先检查其回滚回执")
+        receipt_relative = (archive / "receipt.json").relative_to(project).as_posix()
+        report = {"status": "dry-run", "restartId": restart_id, "project": str(project),
+                  "package": str(package), "baselineId": verified.baseline_id,
+                  "manifestSha256": expected_manifest, "projectVersion": old_ref,
+                  "approvedBy": approved_by, "approvalEvidence": str(evidence_path),
+                  "approvalEvidenceSha256": hashlib.sha256(evidence).hexdigest(),
+                  "reason": reason, "iterationName": iteration_name,
+                  "overwritePaths": list(RESTART_OVERWRITE_PATHS),
+                  "appendOnlyPaths": list(RESTART_APPEND_PATHS),
+                  "protectedFileCount": len(protected), "receipt": receipt_relative,
+                  "next": "官方 import-analysis 后依序 S0-S9；S2 仍须新计划授权，不继承旧 pass"}
+        if not args.apply:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+
+        # All validation precedes the first mutation. Do not silently reuse a
+        # changed approval file or a concurrently changed control/log prefix.
+        if evidence_path.read_bytes() != evidence or _restart_protected_hashes(project) != protected:
+            raise ValueError("授权依据或受保护文件并发变化，未执行重接")
+        for relative, (content, _) in originals.items():
+            path = project / relative
+            if (path.read_bytes() if path.exists() else None) != content:
+                raise ValueError(f"控制文件并发变化，未执行重接：{relative}")
+        for relative, entry in logs.items():
+            path = project / relative
+            if (path.exists() != entry["exists"] or
+                    (path.exists() and file_sha256(path) != entry["sha256"])):
+                raise ValueError(f"日志并发变化，未执行重接：{relative}")
+        archive.mkdir(parents=True, exist_ok=False)
+        receipt = {**report, "status": "prepared", "createdAt": datetime.now().astimezone().isoformat(),
+                   "supersededIteration": {**workflow.get("currentIteration", {}), "status": "superseded"},
+                   "originalStage": workflow.get("stage"), "appendRollback": logs,
+                   "protectedHashes": protected, "originalControls": {}}
+        for relative, (content, mode) in originals.items():
+            receipt["originalControls"][relative] = {"exists": content is not None, "mode": mode,
+                "sha256": hashlib.sha256(content).hexdigest() if content is not None else None}
+        write_json(archive / "receipt.json", receipt)
+        changed = False
+        try:
+            for relative, (content, mode) in originals.items():
+                if content is not None:
+                    _restart_atomic_write(archive / "controls" / relative, content, mode)
+            updated = dict(workflow)
+            updated.update(stage="s0", stages={stage.lower(): "pending" for stage in STAGES},
+                           frozenArtifacts={}, verificationEpoch=restart_id[:16])
+            # Drop all old approval/deliverable/confirmation fields, not just
+            # planConfirmed, so none can validate against the replacement.
+            updated["currentIteration"] = {"name": iteration_name, "status": "draft",
+                "planConfirmed": False, "projectRulesWritten": False, "memoryInitialized": False,
+                "requestedDeliverables": {key: workflow.get("currentIteration", {}).get(
+                    "requestedDeliverables", {}).get(key) is True
+                    for key in ("interactionDoc", "annotations")}}
+            updated["restartProvenance"] = {"restartId": restart_id, "receipt": receipt_relative,
+                "expectedManifestSha256": expected_manifest, "baselineId": verified.baseline_id}
+            outputs = {
+                "config/workflow.json": _restart_json_bytes(updated),
+                "config/requirement-analysis.json": _restart_json_bytes({"schemaVersion": 1,
+                    "mode": "none", "status": "not-imported", "pendingManifestSha256": expected_manifest,
+                    "pendingBaselineId": verified.baseline_id}),
+                "memory/circuit-state.json": _restart_json_bytes({"threshold": 3, "failures": []}),
+                "memory/loop-status.md": ("# Loop 状态\n\n当前阶段：S0。已按明确授权重接准备，旧轮为 superseded。\n"
+                    "业务文件和旧输入包保持原位；新包尚未导入，计划尚未重新批准。\n"
+                    f"事务回执：{receipt_relative}\n").encode("utf-8"),
+            }
+            changed = True
+            for relative, content in outputs.items():
+                _restart_atomic_write(project / relative, content, originals[relative][1])
+            ts = datetime.now().isoformat(timespec="seconds")
+            entries = []
+            for stage in STAGES:
+                entries.append(f"\ndate: {ts}\nwriter: tools/loop_run.py\nrecord_id_version: project-salted-v2\n"
+                    f"record_id: {_record_id(project, stage, ts)}\npreflight_result_hash: none\nstage: {stage}\n"
+                    f"stage_name: {STAGE_NAMES[stage]}\ninput_artifacts: {verified.baseline_id}\n"
+                    f"output_artifacts: {receipt_relative}\npreflight: none\ngate_result: invalidated\n"
+                    f"decision: restart-active {restart_id}; old iteration superseded\nnext_stage: {stage}\n"
+                    f"blocked_by: 新包正式导入及 S0-S9 门禁\nnotes: {reason.replace(chr(10), ' ')}\n")
+            _restart_append(project / "memory/stage-log.md", "".join(entries).encode("utf-8"))
+            _restart_append(project / "memory/verification-log.md",
+                            f"\n<!-- verification-epoch: {restart_id[:16]} -->\n".encode("utf-8"))
+            if _restart_protected_hashes(project, archive) != protected:
+                raise ValueError("受保护业务、inputs 或既有 history 哈希发生变化")
+            receipt.update(status="applied", protectedFilesUnchanged=True,
+                           appliedAt=datetime.now().astimezone().isoformat())
+            write_json(archive / "receipt.json", receipt)
+        except Exception as exc:
+            rollback_errors = []
+            if changed:
+                # Restore via the primitive's original implementation, separate
+                # from transaction fault injection at the write wrapper.
+                for relative, (content, mode) in originals.items():
+                    try:
+                        path = project / relative
+                        if content is None:
+                            path.unlink(missing_ok=True)
+                        else:
+                            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".restore-")
+                            try:
+                                with os.fdopen(fd, "wb") as handle:
+                                    handle.write(content); handle.flush(); os.fsync(handle.fileno())
+                                os.chmod(temporary, mode)
+                                os.replace(temporary, path)
+                            finally:
+                                if os.path.exists(temporary): os.unlink(temporary)
+                    except Exception as failure:
+                        rollback_errors.append(f"{relative}: {failure}")
+                for relative, entry in logs.items():
+                    try:
+                        path = project / relative
+                        if path.exists():
+                            with path.open("r+b") as handle:
+                                if hashlib.sha256(handle.read(entry["bytes"])).hexdigest() != entry["sha256"]:
+                                    raise ValueError("原日志前缀被并发改写，拒绝截断")
+                                handle.truncate(entry["bytes"]); handle.flush(); os.fsync(handle.fileno())
+                            if not entry["exists"]: path.unlink()
+                        elif entry["exists"]:
+                            raise ValueError("原日志被删除")
+                    except Exception as failure:
+                        rollback_errors.append(f"{relative}: {failure}")
+            try:
+                protected_after = _restart_protected_hashes(project, archive)
+                if protected_after != protected:
+                    differences = [key for key in sorted(set(protected) | set(protected_after))
+                                   if protected.get(key) != protected_after.get(key)]
+                    rollback_errors.append("受保护文件发生变化；未擅自恢复业务文件：" + ", ".join(differences[:20]))
+            except Exception as failure:
+                rollback_errors.append(f"受保护文件回滚后核验失败：{failure}")
+            receipt.update(status="rollback-incomplete" if rollback_errors else "rolled-back",
+                           error=str(exc), rollbackErrors=rollback_errors)
+            write_json(archive / "receipt.json", receipt)
+            raise ValueError(f"重接失败，已尝试恢复；回执 {receipt_relative}；{exc}；回滚错误 {rollback_errors}") from exc
+        print(json.dumps({**report, "status": "applied", "protectedFilesUnchanged": True}, ensure_ascii=False, indent=2))
+        return 0
+    except Exception as exc:
+        print(f"- ERROR: restart-active: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if lock_handle is not None:
+            lock_handle.close()
 
 
 def normalize_stage(value: str) -> str:
@@ -898,7 +1337,7 @@ def classify_error(error: str) -> tuple[str, str, str]:
         return (
             "agent",
             "字段级资料未完成",
-            "让 Agent 阅读 API 文档、参考项目或截图，提取字段、枚举、页面位置、展示规则，写入 memory/field-map.md。",
+            "导入模式先核对冻结基线与物化结果；事实缺口回需求分析 Loop，不直接改写冻结字段。非导入模式按已确认资料补齐字段映射。",
         )
     if any(marker in error for marker in ["项目记忆基线", "memory/project.md", "decisions.md"]):
         return (
@@ -1280,8 +1719,133 @@ def rollback_workflow_stage(project: Path, stage: str) -> bool:
     return True
 
 
+def reopen_stage(args: argparse.Namespace) -> int:
+    project = Path(args.project).expanduser().resolve()
+    stage = normalize_stage(args.stage)
+    current = current_workflow_stage(project)
+    if stage not in {"S6", "S7"} or current not in {"s6", "s7", "s8", "s9", "none"}:
+        print("- ERROR: reopen 仅允许已到实施区段的项目回 S6/S7")
+        return 1
+    if not args.reason.strip() or (current != "none" and STAGES.index(stage) > STAGES.index(current.upper())):
+        print("- ERROR: reopen 不允许向前跳阶段，且必须提供原因")
+        return 1
+    from project_versions import register_change, VersionError
+    try:
+        register_change(project, getattr(args, "change_id", None), "product", args.reason,
+                        str(project / "memory/change-log.md"), [stage])
+    except VersionError as exc:
+        print(f"- ERROR: {exc}")
+        return 1
+    path = project / "config/workflow.json"
+    value = load_json(path)
+    value["stage"] = stage.lower()
+    for affected in STAGES[STAGES.index(stage):]:
+        workflow_stages(value)[affected.lower()] = "pending"
+    value["verificationEpoch"] = hashlib.sha256((datetime.now().isoformat() + args.reason + os.urandom(16).hex()).encode()).hexdigest()[:16]
+    value.setdefault("reopens", []).append({"from": current, "to": stage.lower(), "reason": args.reason, "at": datetime.now().isoformat()})
+    # Keep historical evidence; the new epoch prevents its reuse.
+    write_json(path, value)
+    print(f"Reopened {stage}; downstream verification invalidated.")
+    return 0
+
+
+def append_verification_record(path: Path, record: dict) -> None:
+    entry = "\n## Fresh verification assertion\n" + "".join(f"- {key}: {value}\n" for key, value in record.items())
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(entry)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def record_failed_verification(project: Path, path: Path, record: dict) -> bool:
+    """Retire active receipts before recording the failed check."""
+    from project_versions import VersionError, reference, revoke, transaction, version, write
+
+    ref = reference(project)
+    if not ref:
+        append_verification_record(path, record)
+        return False
+    registry = ref["registry"]
+    with transaction(registry) as ledger:
+        if ledger is None or ledger.get("project_id") != ref["project_id"]:
+            raise VersionError("项目版本台账不可用或项目身份不一致")
+        current = version(ledger, ref["version_id"])
+        stages = current["stages"]
+        product = stages.get("product")
+        active_owner = product is not None and product.get("root") == str(project)
+        if active_owner:
+            # A recovered check can approve the same source bytes. Reserve a new
+            # receipt ID while preserving upstream approval and immutable history.
+            current["revision"] += 1
+            if "analysis" in stages:
+                stages["analysis"]["revision"] = current["revision"]
+            for stage in ("product", "development"):
+                revoke(current, stage, "02 verification failed")
+            # Persist the revocation before the local log append, while holding
+            # the ledger lock so another bind cannot overtake the failure.
+            write(registry, ledger)
+        append_verification_record(path, record)
+    return active_owner
+
+
+def record_verification(args: argparse.Namespace) -> int:
+    project = Path(args.project).expanduser().resolve()
+    gate = control_preflight()
+    record = load_json(Path(args.record_json))
+    required = {"Step", "Scope", "Result", "Local URL / File", "Tool", "Command / Check", "Passed", "Failed", "Evidence", "Consecutive Failures"}
+    if (not isinstance(record, dict) or not required.issubset(record)
+            or record["Scope"] not in ("step", "diagram", "global") or record["Result"] not in ("pass", "fail")):
+        print("- ERROR: 必须提供完整的新验证记录 JSON；不接受旧日志批量盖章")
+        return 1
+
+    normalized: dict[str, str] = {}
+    for key, raw in record.items():
+        value = str(raw)
+        if (not key.strip() or ":" in key or key.strip().startswith("-")
+                or len(f"x{key}x".splitlines()) != 1 or len(f"x{value}x".splitlines()) != 1):
+            print("- ERROR: 验证记录的字段和值必须在同一行")
+            return 1
+        field = gate.VERIFICATION_RECORD_KEYS.get(key.strip().lower().replace(" ", "_"))
+        if field:
+            if field in normalized or field in {"content_digest", "verification_epoch"}:
+                print(f"- ERROR: 验证记录字段重复或由脚本管理：{key}")
+                return 1
+            normalized[field] = value.strip()
+    errors = gate.verification_record_errors(normalized, set(gate.extract_step_ids(project)))
+    if errors:
+        for error in errors:
+            print(f"- ERROR: {error}")
+        return 1
+
+    # The Markdown reader treats Date and Step as record boundaries.
+    date_fields = [key for key in record if key.strip().lower() in {"date", "timestamp"}]
+    record = {key: record[key] for key in date_fields + ["Step"] + [
+        key for key in record if key not in date_fields and key != "Step"
+    ]}
+    content, epoch = gate.verification_binding(project)
+    record.update({"Content Digest": content, "Verification Epoch": epoch})
+    path = project / "memory/verification-log.md"
+    from project_versions import VersionError
+    try:
+        if record["Result"] == "fail":
+            if record_failed_verification(project, path, record):
+                print("已撤销当前产品和下游开发资格；正式交付文件保留供历史查看。")
+        else:
+            append_verification_record(path, record)
+    except (VersionError, OSError, KeyError, TypeError, ValueError) as error:
+        print(f"- ERROR: 记录验证结果或更新交付资格失败：{error}")
+        return 1
+    print("Verification assertion recorded for current content; caller remains responsible for actual checks.")
+    return 0
+
+
 def complete_stage(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve()
+    try:
+        control_preflight().confirmed_path_approval(project)
+    except (OSError, ValueError) as error:
+        print(f"- ERROR: {error}")
+        return 1
     stage = normalize_stage(args.stage)
     force = getattr(args, "force", False)
 
@@ -1317,11 +1881,7 @@ def complete_stage(args: argparse.Namespace) -> int:
                 )
                 print(output)
                 return 1
-            rolled = rollback_workflow_stage(project, stage)
-            if rolled:
-                print(f"Workflow stage rolled back to {stage} (--force).")
-            else:
-                print(f"Workflow stage is already {stage}.")
+            print(f"Rechecking {stage} without changing workflow; use reopen for repairs.")
         else:
             current = current_workflow_stage(project) or "unknown"
             output = f"- ERROR: 当前 workflow.stage={current}，不能完成 {stage}。如需回退并重新完成，请使用 --force。"
@@ -1547,6 +2107,11 @@ def dispatch(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve()
     workflow = load_json(project / "config" / "workflow.json")
     raw_stage = str(workflow.get("stage") or "s0").strip().lower()
+    try:
+        control_preflight().confirmed_path_approval(project, workflow)
+    except (OSError, ValueError) as error:
+        print(json.dumps({"project": str(project), "stage": raw_stage, "error": str(error)}, ensure_ascii=False))
+        return 1
     if raw_stage == "none":
         payload = {
             "project": str(project),
@@ -1598,6 +2163,15 @@ def dispatch(args: argparse.Namespace) -> int:
         "finalDirty": final_dirty_report(project),
         "nextAction": "读取 skill 和 contract 指向的项目内文件；完成本阶段产物后交回总控运行 complete。",
     }
+    if (stage in {"S4", "S6", "S7", "S8"}
+            and load_json(project / "config/project.json").get("uiProfile") == "ant-admin@1"):
+        source = "skill-library/prototype-design-style/SKILL.md"
+        payload["supportSkills"] = [*info["supportSkills"], "prototype-design-style"]
+        payload["designStyle"] = {
+            "skill": dispatch_resource_path(project, source),
+            "available": dispatch_resource_available(project, source),
+        }
+        payload["nextAction"] = "读取 skill、contract（如有）和 designStyle.skill 后执行；完成产物后交回总控。"
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
@@ -1606,6 +2180,15 @@ def status(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve()
     workflow = load_json(project / "config" / "workflow.json")
     stages = workflow_stages(workflow)
+    payload = {"project": str(project), "stage": workflow.get("stage"), "stages": stages, "toolVersion": LOOP_TOOL_VERSION}
+    try:
+        approval = control_preflight().confirmed_path_approval(project, workflow)
+    except (OSError, ValueError) as error:
+        payload["startupPaths"] = {"status": "blocked", "reason": str(error)}
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+    if approval:
+        payload["startupPaths"] = {"status": "approved", "entry": approval["entry"]}
     if not has_blocking_status(project):
         write_loop_status(
             project,
@@ -1614,7 +2197,8 @@ def status(args: argparse.Namespace) -> int:
             output="",
             next_step="请根据当前阶段运行 `tools/loop_run.py check` 或让 Agent 继续处理阻塞项。",
         )
-    print(json.dumps({"project": str(project), "stage": workflow.get("stage"), "stages": stages, "toolVersion": LOOP_TOOL_VERSION, "finalDirty": final_dirty_report(project)}, ensure_ascii=False, indent=2))
+    payload["finalDirty"] = final_dirty_report(project)
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1652,6 +2236,17 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    reopen_parser = subparsers.add_parser("reopen", help="Reopen S6/S7 and invalidate downstream evidence")
+    reopen_parser.add_argument("project")
+    reopen_parser.add_argument("--stage", type=normalize_stage, required=True)
+    reopen_parser.add_argument("--reason", required=True)
+    reopen_parser.add_argument("--change-id")
+    reopen_parser.set_defaults(func=reopen_stage)
+    record_parser = subparsers.add_parser("record-verification", help="Append a fresh assertion bound to content and epoch")
+    record_parser.add_argument("project")
+    record_parser.add_argument("--record-json", required=True)
+    record_parser.set_defaults(func=record_verification)
+
     status_parser = subparsers.add_parser("status", help="Print workflow status")
     status_parser.add_argument("project", nargs="?", default=".")
     status_parser.set_defaults(func=status)
@@ -1667,6 +2262,19 @@ def main() -> int:
     begin_parser.add_argument("project", nargs="?", default=".")
     begin_parser.add_argument("--iteration-name", required=True)
     begin_parser.set_defaults(func=begin_iteration)
+
+    restart_parser = subparsers.add_parser(
+        "restart-active", help="Dry-run an approved minimal active-iteration restart; --apply writes controls only",
+    )
+    restart_parser.add_argument("project", nargs="?", default=".")
+    restart_parser.add_argument("--iteration-name", required=True)
+    restart_parser.add_argument("--reason", required=True)
+    restart_parser.add_argument("--approved-by", required=True)
+    restart_parser.add_argument("--approval-evidence", required=True)
+    restart_parser.add_argument("--package", required=True)
+    restart_parser.add_argument("--manifest-sha256", required=True)
+    restart_parser.add_argument("--apply", action="store_true", help="Explicitly apply after successful read-only validation")
+    restart_parser.set_defaults(func=restart_active)
 
     approval_parser = subparsers.add_parser(
         "approve-plan",
@@ -1733,6 +2341,12 @@ def main() -> int:
     complete_parser.set_defaults(func=complete_stage)
 
     args = parser.parse_args()
+    if args.func not in {status, dispatch, complete_stage, approve_plan, begin_iteration}:
+        try:
+            control_preflight().confirmed_path_approval(Path(args.project).expanduser().resolve())
+        except (OSError, ValueError) as error:
+            print(f"- ERROR: {error}")
+            return 1
     return args.func(args)
 
 

@@ -1,0 +1,235 @@
+.admin-shell {
+  --color-primary: #1677ff;
+  --color-primary-hover: #0958d9;
+  --color-bg-page: #f0f2f5;
+  --admin-sidebar-width: 244px;
+  display: grid;
+  grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: 58px minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+}
+
+.admin-shell__header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  background: var(--color-bg-white);
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.admin-shell__brand {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.admin-shell .app-sidebar {
+  width: auto;
+  min-width: 0;
+  background: #2f4050;
+  border-right: 0;
+}
+
+.admin-shell .nav-link,
+.admin-shell .nav-link--group {
+  min-height: 42px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-shell .nav-link:hover,
+.admin-shell .nav-link:focus-visible {
+  background: #344b5e;
+  color: #fff;
+}
+
+.admin-shell .nav-link[aria-current="page"] {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.admin-shell .nav-link--group {
+  background: #263746;
+}
+
+.admin-shell .nav-link--group::after {
+  content: '›';
+  margin-left: auto;
+}
+
+.admin-shell details[open] > .nav-link--group::after {
+  content: '⌄';
+}
+
+.admin-shell .nav-list--sub .nav-link {
+  min-height: 36px;
+}
+
+.admin-shell .app-main {
+  min-width: 0;
+  padding: 22px 24px 32px;
+}
+
+.admin-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-page__heading h1 {
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.admin-panel {
+  min-width: 0;
+  padding: 16px;
+  background: var(--color-bg-white);
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+}
+
+.admin-panel h2 {
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-page__actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.admin-page__toolbar {
+  margin-bottom: 12px;
+}
+
+.admin-page label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.admin-page :is(input, select, textarea) {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  color: inherit;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+}
+
+.admin-page .btn {
+  height: 34px;
+  font-size: 13px;
+}
+
+.admin-page thead th {
+  height: 44px;
+  padding: 8px 14px;
+  background: #fafafa;
+}
+
+.admin-page tbody td {
+  height: 52px;
+  padding: 8px 14px;
+}
+
+.admin-page table {
+  font-size: 13px;
+}
+
+.admin-table-area {
+  overflow-x: auto;
+}
+
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.admin-span-row {
+  grid-column: 1 / -1;
+}
+
+.admin-workbench {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) minmax(180px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.admin-empty {
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.admin-page .admin-error {
+  color: var(--color-danger);
+}
+
+.admin-page .admin-status {
+  margin-top: 8px;
+}
+
+.admin-page .admin-status:empty {
+  display: none;
+}
+
+.admin-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(760px, 82vw);
+  max-height: 100vh;
+  padding: 16px;
+  border: 0;
+}
+
+.admin-drawer::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.admin-shell :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1180px) {
+  .admin-shell {
+    --admin-sidebar-width: 232px;
+  }
+
+  .admin-workbench {
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr);
+  }
+
+  .admin-workbench [data-rtl-region="context"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 840px) {
+  .admin-shell {
+    --admin-sidebar-width: 176px;
+  }
+
+  .admin-fields,
+  .admin-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
