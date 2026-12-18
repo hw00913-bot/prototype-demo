@@ -54,6 +54,15 @@ window.createJdTaskView = function (card, actions, helpers) {
     const channel = ['外呼通道', () => line];
     const result = ['最终外呼结果', r => r.latest.status, r => badge(r.latest.connected ? '已呼叫' : '未接通', r.latest.status)];
     const records = ['操作', null, () => action('records', '通话记录', 'jd-row-action')];
+    if (tab === '已分配') {
+      // 按记录定义：已分配为已落库、待提交京东的待分发名单。
+      return [
+        ['客户姓名', name[1], r => '<input class="jd-pick" type="checkbox" aria-label="选择' + esc(r.name) + '"' +
+          (selected.has(r.phone) ? ' checked' : '') + '> ' + cell(r.name)],
+        number, ['号码分配时间', r => r.importedAt], ['等待提交时间', r => waitText(r.importedAt)],
+        ['操作', null, () => action('remove', '移除', 'jd-row-action jd-remove')]
+      ];
+    }
     if (tab === '待呼叫') return [number, name, submitted, count,
       ['等待呼叫时长', r => waitText(r.submittedAt, r.waitAsOf)], ['正在排队通道', () => line],
       ['执行状态', r => ({ ready: '待呼叫', waiting: '队列中', running: '呼叫中' }[r.execStatus] || '待呼叫')]];
@@ -66,34 +75,30 @@ window.createJdTaskView = function (card, actions, helpers) {
       return [number, name, submitted, ['已拨打次数', count[1]], [reason + '原因', r => r.result.status],
         ['京东状态码', r => r.result.code], [reason + '时间', r => r.result.startTime]];
     }
-    return [
-      ['客户姓名', name[1], r => (r.group === '待提交' ?
-        '<input class="jd-pick" type="checkbox" aria-label="选择' + esc(r.name) + '"' +
-        (selected.has(r.phone) ? ' checked' : '') + '> ' : '') + cell(r.name)],
-      number, ['号码分配时间', r => r.importedAt], count,
-      ['最近一次结果', r => r.result?.status || r.group,
-        r => badge(r.latest && !r.latest.connected ? '未接通' : r.group, r.result?.status || r.group)],
-      ['最近拨打时间', r => r.latest?.startTime], ['提交状态', r => r.group === '待提交' ? '已等待 ' + waitText(r.importedAt) : '已提交'],
-      ['操作', null, r => r.latest ? records[2]() : r.group === '待提交' ?
-        action('remove', '移除', 'jd-row-action jd-remove') : action('locate', r.group === '待呼叫' ? '排队详情' : '查看原因', 'jd-row-action')]
-    ];
+    return [number, name, submitted];
   }
 
   function renderToolbar(tab, matches) {
     const actions = [];
     const primary = 'btn btn-primary';
     if (tab === '已分配') {
-      if (!card.assigned && jd.status !== 'stopped') actions.push(action('example', '导入分类示例（10 人）'));
+      // 已分配为待分发名单：示例/手动导入落在商里，提交京东后流转至待呼叫。
+      if (!api.roster(card).length && jd.status !== 'stopped') actions.push(action('example', '导入分类示例（10 人）'));
       actions.push(action('upload', '手动导入', primary));
       if (card.draft) {
-        actions.push(action('submit', '提交京东', 'btn btn-default', !selected.size || jd.status === 'stopped'));
-        actions.push(action('removeMany', '批量移除', 'btn btn-default', !selected.size));
+        const submitHint = selected.size ? '' : '请先在列表勾选待提交的号码';
+        actions.push(action('submit', '提交京东', 'btn btn-default', !selected.size || jd.status === 'stopped',
+          jd.status === 'stopped' ? '京东任务已结束，无法提交京东' : submitHint));
       }
+      const removeHint = card.draft ? (selected.size ? '' : '请先在列表勾选待提交的号码')
+        : '已分配为待分发名单：手动导入时勾选「仅暂存到已分配」的号码会先落在这里';
+      actions.push(action('removeMany', '批量移除', 'btn btn-default', !selected.size, removeHint));
     } else {
       if (tab !== '待呼叫') actions.push(action('export', '导出', primary, !matches.length));
     }
     const hint = {
-      '已分配': card.draft ? '，待提交 ' + card.draft + ' 人' : card.assigned ? '，仅未提交的号码可移除' : '，可导入示例查看各类名单',
+      '已分配': card.draft ? '，传入成功待提交 ' + card.draft + ' 人，勾选后可提交京东或移除' :
+        '，暂无待分发号码；导入时勾选「仅暂存到已分配」的号码会先落在这里，提交京东后进入待呼叫',
       '待呼叫': '，已交京东排队，无法在中台单独终止',
       '已呼叫': '，点击拨打次数查看逐通明细',
       '已过滤': '，已拦截的号码不计入通话',

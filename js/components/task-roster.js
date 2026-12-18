@@ -23,9 +23,9 @@ window.createOutboundTaskView = function (card, actions) {
     return '<span class="jd-roster-badge jd-' + color + '">' + cell(text) + '</span>';
   }
 
-  function action(code, label, style = 'btn btn-default', disabled = false) {
+  function action(code, label, style = 'btn btn-default', disabled = false, title = '') {
     return '<button type="button" data-task-action="' + code + '" class="' + style + '"' +
-      (disabled ? ' disabled' : '') + '>' + label + '</button>';
+      (disabled ? ' disabled' : '') + (title ? ' title="' + esc(title) + '"' : '') + '>' + label + '</button>';
   }
 
   function waitText(value, asOf = Date.now()) {
@@ -43,7 +43,9 @@ window.createOutboundTaskView = function (card, actions) {
       selected.clear();
     }
     const rows = api.roster(card);
-    matches = rows.filter(r => (targetKey === null || rowKey(r) === targetKey) && (tab === '已分配' || r.group === tab) &&
+    // 已分配按记录定义只展示待提交（待分发）号码；其余页签按各自分组展示。
+    matches = rows.filter(r => (targetKey === null || rowKey(r) === targetKey) &&
+      r.group === (tab === '已分配' ? '待提交' : tab) &&
       (!query || r.name.includes(query) || r.outId?.includes(query) || r.detailId?.includes(query) || r.phone.includes(query) || mask(r.phone).includes(query)));
     if (tab === '呼叫失败') matches.sort((a,b) => b.submittedAt.localeCompare(a.submittedAt) || b.result.startTime.localeCompare(a.result.startTime));
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));

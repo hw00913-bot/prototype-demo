@@ -129,8 +129,9 @@
   function updateCounts(state) {
     const rows = roster(state.card);
     const count = group => rows.filter(row => row.group === group).length;
+    // 已分配按记录定义取「已落库、待提交京东」的待分发名单，不含已提交客户。
     Object.assign(state.card, {
-      assigned: rows.length, draft: state.drafts.size, pending: count('待呼叫'),
+      assigned: state.drafts.size, draft: state.drafts.size, pending: count('待呼叫'),
       called: count('已呼叫'), filtered: count('已过滤'), failed: count('呼叫失败')
     });
   }
@@ -318,7 +319,7 @@
 
   // 示例名单与人工上传共享追加回执、异步回调和补查。示例话单不进入请求参数。
   function importExample(card) {
-    if (card.assigned || !fixture.attempts[card.jd.jobId] || card.jd.status === 'stopped') return;
+    if (states.get(card.id).customers.size || !fixture.attempts[card.jd.jobId] || card.jd.status === 'stopped') return;
     const rows = [fixture.customer];
     const calls = new Map();
     fixture.exampleCalls.forEach((sample, index) => {
@@ -334,7 +335,7 @@
 
   // 分类示例为独立入口。两个排队号码的模拟结果暂留在京东侧，补查时才会回到中台。
   function importRosterExample(card) {
-    if (card.assigned || card.jd.status === 'stopped' || !fixture.attempts[card.jd.jobId]) return;
+    if (states.get(card.id).customers.size || card.jd.status === 'stopped' || !fixture.attempts[card.jd.jobId]) return;
     const rows = fixture.rosterSamples.map((sample, i) => ({
       name: sample.name, phone: '13900002' + String(i + 1).padStart(3, '0')
     }));
@@ -511,9 +512,9 @@
     const filtered = blocked?.value ?? blocked?.count;
     const finished = info.hangupTaskNum + info.IntegersuccessTaskNum;
     const stats = {
-      imported: card.assigned, pending: info.PendingTaskNum, called, totalCalls: calls.length,
+      imported: state.customers.size, pending: info.PendingTaskNum, called, totalCalls: calls.length,
       answered: info.TotalConnectedNum, answerRate: percent(info.TotalConnectedNum, called),
-      filtered: filtered ?? '—', filteredRate: filtered == null ? '—' : percent(filtered, card.assigned),
+      filtered: filtered ?? '—', filteredRate: filtered == null ? '—' : percent(filtered, state.customers.size),
       avgDuration: connected.length ? Math.round(info.totalCallTime / connected.length) : 0,
       hangupRate: finished > 0 ? percent(info.hangupTaskNum, finished) : '—'
     };
@@ -638,7 +639,7 @@
   function recordsForList() {
     // 任一轮已有名单时，整组预览退出，避免展示尚未补回的重拨及尚未执行的另一轮。
     const live = records();
-    return presetCards.some(card => card.assigned > 0) ? live : previewCalls.concat(live);
+    return presetCards.some(card => states.get(card.id).customers.size > 0) ? live : previewCalls.concat(live);
   }
 
   window.JdYanxiDemo = {
