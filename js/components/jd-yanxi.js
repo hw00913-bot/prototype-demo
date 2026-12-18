@@ -186,7 +186,8 @@
       sessionId, redialTimes, status, startTime, endTime: printTime(endTimestamp), duration: duration + '秒',
       code, group: fixture.filteredByCode[code] ? '已过滤' : rejected ? '呼叫失败' : '已呼叫',
       seconds: duration, connected: code === 5, tags: intentNames(data.intentLabels),
-      hangNode: data.hangNodeName || ''
+      hangNode: data.hangNodeName || '',
+      dialog: Array.isArray(data.dialog) ? data.dialog.filter(function (line) { return line && typeof line.text === 'string'; }) : []
     };
   }
 
@@ -200,7 +201,7 @@
     return {
       phone: data.phone, sessionId: data.sid, statusCode: data.callStatus,
       duration: data.callDuration, startTime: data.startTime, redialTimes: data.redialTimes,
-      intentLabels: data.intentLabels, hangNodeName: data.hangNodeName
+      intentLabels: data.intentLabels, hangNodeName: data.hangNodeName, dialog: data.dialog
     };
   }
 
@@ -342,6 +343,11 @@
     return appendList(card, rows, '京东分类示例.csv', { rosterExample: true });
   }
 
+  const rosterDialog = [
+    { role: '机器人', text: '您好，这里是东风日产门店，跟您同步一下冬季购车优惠活动的信息，方便简单聊两句吗？' },
+    { role: '客户', text: '方便，你说。' },
+    { role: '机器人', text: '本月到店有置换补贴和试驾礼，我帮您登记意向，稍后把详细地址发给您，感谢接听，再见。' }
+  ];
   function simulateRosterResults(state, customers) {
     const jd = state.card.jd;
     const first = fixture.attempts[jd.jobId][0];
@@ -355,7 +361,8 @@
         ...first, callStatus: status, callDuration: sample.callDuration || (status === 5 ? 26 : 0),
         startTime: first.startTime.slice(0, 13) + '-' + String(pending ? 20 + index : index).padStart(2, '0') + '-00',
         intentLabels: sample.intentLabels || (status === 5 ? '有意向,车型价格' : ''),
-        hangNodeName: sample.hangNodeName || (status === 5 ? '会话结束' : '')
+        hangNodeName: sample.hangNodeName || (status === 5 ? '会话结束' : ''),
+        dialog: status === 5 ? rosterDialog : undefined
       });
       if (fixture.statusByPhone[status]) state.remoteRecords.push(data);
       if (pending) {
@@ -529,7 +536,7 @@
       tenantId: Number(jd.tenantId), botId: data.botId, jobId: data.jobId, execStatus: 'finished',
       customerName: data.userName, customerPhone: data.phone, customerPhoneStatus: String(data.callStatus),
       duration: String(data.callDuration), beginTime: data.startTime.replace(/ (\d\d)-(\d\d)-(\d\d)$/, ' $1:$2:$3'),
-      sessionId: data.sid, redialTimes: data.redialTimes, turnedManual: false, hangupNode: data.hangNodeName,
+      sessionId: data.sid, redialTimes: data.redialTimes, turnedManual: false, hangupNode: data.hangNodeName, dialog: data.dialog,
       intentLabels: intentNames(data.intentLabels).map(intentName => ({
         intentName, intentType: fixture.intentGrades.includes(intentName) ? 'Component' : 'Normal'
       }))
@@ -575,7 +582,7 @@
       const record = normalizeAttempt(state, {
         phone: row.customerPhone, sessionId: row.sessionId, statusCode: row.customerPhoneStatus,
         duration: row.duration, startTime: row.beginTime || row.latestCallTime, redialTimes: row.redialTimes,
-        intentLabels: row.intentLabels, hangNodeName: row.hangupNode
+        intentLabels: row.intentLabels, hangNodeName: row.hangupNode, dialog: row.dialog
       });
       if (!record) throw new Error('查询回包缺少有效会话明细');
       const priorPhone = pagePhones.get(record.sessionId) || state.records.get(record.sessionId)?.phone;

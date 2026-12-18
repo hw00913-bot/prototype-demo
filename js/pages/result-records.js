@@ -352,9 +352,15 @@
     }).join('');
   }
 
-  /* ===== 详情上下文：大众走 callid 查询，其余平台静态展示 ===== */
+  /* ===== 详情上下文：大众走 callid 查询，阿里/京东用本地话单字段，其余平台静态展示 ===== */
   function resolveDetailContext(item) {
-    if (item.platform === window.JdYanxiDemo.platform) return { item: item, isJd: true };
+    if (item.platform === window.JdYanxiDemo.platform) {
+      var jdSeconds = Number(item.seconds) || 0;
+      return { item: item, isJd: true,
+        dialogRows: Array.isArray(item.dialog) ? item.dialog.filter(function (line) { return line && typeof line.text === 'string'; }) : [],
+        recordingAvailable: item.connected === true,
+        recordingDuration: Math.floor(jdSeconds / 60) + ':' + ('0' + jdSeconds % 60).slice(-2) };
+    }
     if (item.ali) {
       var transcript;
       try { transcript = JSON.parse(item.ali.ConversationRecord || '[]'); }
@@ -403,28 +409,23 @@
     };
   }
 
-  /* ===== 详情：录音播放器 ===== */
+  /* ===== 详情：录音播放器（阿里/京东/大众为本地模拟播放，进度与时长取话单时长） ===== */
   function renderAudioSection(context) {
     if (context.item.ali && /^https:\/\//i.test(context.item.ali.RecordingFileDownloadUrl || '')) {
       return '<div class="record-detail-section-title">通话录音</div><audio controls preload="none" src="' +
         escapeHtml(context.item.ali.RecordingFileDownloadUrl) + '"></audio>';
     }
-    if (context.item.ali || context.isDazhong && !context.recordingAvailable) {
+    if (!context.recordingAvailable) {
       return '<div class="record-detail-section-title" style="margin-bottom:10px;">通话录音</div>' +
         '<div class="record-audio-card"><div class="record-detail-empty" style="width:100%;padding:10px;color:#8c8c8c;text-align:center;">本次未生成录音</div></div>';
     }
-    var pill;
-    if (context.isDazhong) {
-      pill = '<div class="record-audio-pill" title="' + escapeHtml(context.recordingUrl) + '">' +
-        '<button type="button" class="record-audio-play" style="border:none;background:transparent;padding:0;color:#1677ff;font-size:15px;cursor:pointer;" aria-label="播放录音" onclick="window.Pages[\'result-records\'].toggleAudio(this)">&#9654;</button>' +
-        '<span><span class="record-audio-current">0:00</span> / <span class="record-audio-duration">' + escapeHtml(context.recordingDuration || '0:00') + '</span></span>' +
-        '<span class="record-audio-line" style="position:relative;cursor:pointer;" onclick="window.Pages[\'result-records\'].seekAudio(event,this)"><span class="record-audio-progress" style="position:absolute;left:0;top:0;height:100%;width:0;background:#1677ff;"></span></span>' +
-        '<span class="record-audio-volume" title="音量">&#128266;</span>' +
-        '<span class="record-audio-more" title="更多">&#8942;</span>' +
-        '</div>';
-    } else {
-      pill = '<div class="record-audio-pill"><span class="record-audio-play">&#9654;</span><span>0:00 / 0:23</span><span class="record-audio-line"></span><span class="record-audio-volume">&#128266;</span><span class="record-audio-more">&#8942;</span></div>';
-    }
+    var pill = '<div class="record-audio-pill" title="本地演示模拟录音">' +
+      '<button type="button" class="record-audio-play" style="border:none;background:transparent;padding:0;color:#1677ff;font-size:15px;cursor:pointer;" aria-label="播放录音" onclick="window.Pages[\'result-records\'].toggleAudio(this)">&#9654;</button>' +
+      '<span><span class="record-audio-current">0:00</span> / <span class="record-audio-duration">' + escapeHtml(context.recordingDuration || '0:00') + '</span></span>' +
+      '<span class="record-audio-line" style="position:relative;cursor:pointer;" onclick="window.Pages[\'result-records\'].seekAudio(event,this)"><span class="record-audio-progress" style="position:absolute;left:0;top:0;height:100%;width:0;background:#1677ff;"></span></span>' +
+      '<span class="record-audio-volume" title="音量">&#128266;</span>' +
+      '<span class="record-audio-more" title="更多">&#8942;</span>' +
+      '</div>';
     return '<div class="record-detail-section-title" style="margin-bottom:10px;">通话录音</div>' +
       '<div class="record-audio-card">' + pill + '<span class="record-audio-icon">&#127911;</span><span class="record-audio-icon">&#128196;</span></div>';
   }
@@ -553,7 +554,7 @@
     var leftContent;
     if (context.isDazhong && context.state !== 'fetched') {
       leftContent = '<div class="record-detail-empty" style="display:flex;align-items:center;justify-content:center;min-height:220px;margin-top:14px;border:1px dashed #d9d9d9;border-radius:8px;color:#8c8c8c;background:#fafafa;text-align:center;line-height:1.6;">已使用 recordid 查询，详情暂未返回。</div>';
-    } else if (!context.isJd) {
+    } else {
       leftContent = renderAudioSection(context) +
         '<div class="record-detail-transcript">' +
         '<div class="record-detail-section-title" style="margin-bottom:10px;">通话文本</div>' +
@@ -568,7 +569,7 @@
           (item.preset ? '<span class="record-preset">预置示例</span>' : '') +
         '</div>' +
         '<div class="record-detail-body">' +
-          (context.isJd ? '' : '<div class="record-detail-left">' + leftContent + '</div>') +
+          '<div class="record-detail-left">' + leftContent + '</div>' +
           '<div class="record-detail-right"><div class="record-detail-content">' +
             (context.isJd ? renderDetailInfo(item, context) : renderRightPanel(item, context)) + '</div></div>' +
         '</div>' +
@@ -598,6 +599,7 @@
 
   function closeDetail(e) {
     if (e && e.target !== e.currentTarget) return;
+    stopAudioPlayback();
     var backdrop = document.getElementById('recordDetailBackdrop');
     var drawer = backdrop ? backdrop.querySelector('.record-detail-modal') : null;
     if (!backdrop) return;

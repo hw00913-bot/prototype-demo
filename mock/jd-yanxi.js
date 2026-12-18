@@ -96,15 +96,38 @@ window.MockJdYanxi = {
     '81001': [
       { sid: 'demo-81001-01', callStatus: 9, callDuration: 0, redialTimes: 0, startTime: '2026-12-10 10-00-00' },
       { sid: 'demo-81001-02', callStatus: 5, callDuration: 42, redialTimes: 1, startTime: '2026-12-10 10-05-00',
-        intentLabels: '有意向,车型价格,置换补贴', hangNodeName: '会话结束' }
+        intentLabels: '有意向,车型价格,置换补贴', hangNodeName: '会话结束',
+        dialog: [
+          { role: '机器人', text: '您好，这里是东风日产特许经销店，看到您之前关注过我们的车型，想跟您做个简短回访，现在方便吗？' },
+          { role: '客户', text: '方便，我上周看过轩逸，主要想了解一下价格和置换补贴。' },
+          { role: '机器人', text: '好的。轩逸目前有限时优惠，置换用户还能叠加厂家补贴，最高八千元，购车款里直接抵扣。' },
+          { role: '客户', text: '补贴申请麻烦吗？' },
+          { role: '机器人', text: '不麻烦，到店后由销售顾问协助您准备材料，当天就能提交审核。帮您登记一个意向，稍后安排顾问联系您好吗？' },
+          { role: '客户', text: '行，下午联系我吧。' },
+          { role: '机器人', text: '好的，已为您登记下午回访，感谢接听，再见。' }
+        ] }
     ],
     '81002': [
       { sid: 'demo-81002-01', callStatus: 5, callDuration: 35, redialTimes: 0, startTime: '2026-12-10 11-00-00',
-        intentLabels: '高意向,试驾安排,到店路线', hangNodeName: '会话结束' }
+        intentLabels: '高意向,试驾安排,到店路线', hangNodeName: '会话结束',
+        dialog: [
+          { role: '机器人', text: '您好，这里是东风日产门店，冬季试驾季正在预约中，想帮您安排一次试驾，您本周方便到店吗？' },
+          { role: '客户', text: '周六下午有空，你们店怎么走？' },
+          { role: '机器人', text: '门店在滨港路与通达大道交叉口，导航搜“东风日产滨港店”即可，到店报手机号有专人接待。' },
+          { role: '客户', text: '试驾大概多长时间？' },
+          { role: '机器人', text: '全程约四十分钟，含路线讲解和实际道路体验。已为您预约周六下午两点，稍后会把地址和预约码发到您手机。' },
+          { role: '客户', text: '好，那我周六过去。' },
+          { role: '机器人', text: '好的，期待您的到来，再见。' }
+        ] }
     ]
   },
   closedCustomer: { name: '历史演示客户', phone: '13800000003' },
-  closedAttempt: { sid: 'demo-81003-01', callStatus: 5, callDuration: 21, redialTimes: 0, startTime: '2026-12-10 09-05-00' },
+  closedAttempt: { sid: 'demo-81003-01', callStatus: 5, callDuration: 21, redialTimes: 0, startTime: '2026-12-10 09-05-00',
+    dialog: [
+      { role: '机器人', text: '您好，这里是东风日产门店，之前您咨询过的车型现在有优惠，方便跟您同步一下吗？' },
+      { role: '客户', text: '最近不考虑了，先这样。' },
+      { role: '机器人', text: '好的，那不打扰您，后续有活动再联系您，再见。' }
+    ] },
   queryFailure: { code: 'D002', state: '0', message: '模拟查询失败' },
   statusByPhone: {
     5: '已接通', 9: '无人接听', 8: '占线', 7: '关机', 11: '停机', 12: '拒接',
